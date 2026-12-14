@@ -34,13 +34,13 @@ body.cinema{overflow:hidden}
 @media(max-width:550px){#clock{gap:4px;flex-wrap:wrap}#clock label{font-size:12px}.stage.big .labels #state{display:none}#controls{justify-content:center}#controls button{padding:5px 8px}#progress{height:3px}}
 </style>
 <header><a href="./">‹ Evolution utan stege</a><span class="cap">NO-labbet · Populationer</span></header>
-<h1>När skogen torkar</h1><p class="intro">Följ 48 primater på jakt efter mat. Stannar de nära skyddsträden eller söker de sig ut på savannen?</p>
+<h1>När skogen torkar</h1><p class="intro">Alla 48 primater börjar som skickliga klättrare som går på fyra ben. Stannar de nära skyddsträden eller söker de sig ut på savannen?</p>
 <main class="layout"><div class="left"><section class="card stage" id="stage">
 <div class="labels"><strong id="gen"></strong><span id="state"></span><button id="focus">⛶ Helskärm</button></div>
 <div id="field"><canvas id="land" width="1000" height="420" aria-label="Primater i landskapet. Välj en individ under bilden för att se släkten."></canvas></div><div id="elapsed"><div id="progress"></div></div><div id="readout"><span id="where"></span><span id="alive"></span><span id="event"></span><span id="pending" hidden>Nya val gäller nästa generation</span></div>
 <div class="controls"><button id="run">Starta</button><button id="step">+1 generation</button><button id="ten">+10</button><label><span>Tempo </span><select id="speed" aria-label="Tempo"><option value="12000">Lugnt</option><option value="6000" selected>Normal</option><option value="1450">Snabbt</option></select></label></div>
 <div id="clock"><input id="time" type="range" min="0" max="1000" value="0" aria-label="Tid inom generationen"><label><input id="hold" type="checkbox"> Paus i träden</label></div><div id="controls"><button id="crowns" aria-pressed="false">Framhäv träden</button><label>Rovdjur <select id="cats"><option value="0">Av</option><option value="1">1</option><option selected value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><button id="settings">Inställningar</button><button id="repeat">Ny slump</button></div>
-<div id="status" role="status"></div><div id="averagesHead" style="padding:0 16px 12px"><h3>Senaste avslutade generation</h3><p id="stats"></p><div id="cmp" hidden><div class="row" style="background:#edf1e8;padding:10px;border-radius:10px;margin:6px 0"><span>Fångade med träd <b id="yesTree"></b></span><span>Utan träd <b id="noTree"></b></span></div><p class="fine" id="actual"></p></div></div><div class="hint">Guldmarkerade individer sitter i träden. Tryck på ett djur för att se släkt och energi. <button id="pick">Välj individ</button></div>
+<div id="status" role="status"></div><div id="averagesHead" style="padding:0 16px 12px"><h3>Senaste avslutade generation</h3><p id="stats"></p><div id="cmp" hidden><div class="row" style="background:#edf1e8;padding:10px;border-radius:10px;margin:6px 0"><span>Fångade med träd <b id="yesTree"></b></span><span>Utan träd <b id="noTree"></b></span></div><p class="fine" id="actual"></p></div></div><div class="hint">Guld visar vilka som sitter i kronan. Gul prick visar spaning. Tryck på ett djur för att se släkt och energi. <button id="pick">Välj individ</button></div>
 </section>
 <section class="card chart"><div class="row"><h2>Populationen</h2><button id="csv">Hämta data</button></div><p id="totals"></p><div id="chart"></div><div class="key"><span class="cool">Alla individer</span><span class="warm">På savannen</span><span>Vågrätt · generation</span></div><p id="genes" class="box"></p></section></div><aside class="card" id="side">
 <h2>Förändra livsmiljön</h2>
@@ -54,6 +54,7 @@ body.cinema{overflow:hidden}
 <label><input id="group" type="checkbox" checked> Söka föda nära andra</label>
 <label><input id="alarm" type="checkbox" checked> Varna grannar</label>
 <label><input id="refuge" type="checkbox" checked> Fly upp i träd</label>
+<label><input id="rest" type="checkbox" checked> Vila i träd efter födosöket</label>
 <label><input id="hunter" type="checkbox"> Rovdjur kan klättra</label>
 <label><input id="cost" type="checkbox"> Pröva avvägning mellan gång och klättring</label>
 <label><input id="mut" type="checkbox" checked> Mutationer</label>
@@ -70,8 +71,10 @@ body.cinema{overflow:hidden}
 <p><b>Födoval.</b> 48 individer börjar i samma skog. Varje individ jämför 16 födoplatser i slumpmässig turordning. Den väger sin uppskattade andel av maten mot resvägen och en extra kostnad för miljöbyte. När gruppbeteende är på ger sällskap en liten bonus. Bedömningarna varierar. Ingen kvot bestämmer hur många som flyttar. Individerna kan välja fel.</p>
 <p><b>Konkurrens.</b> Alla vid samma plats delar på maten, högst 2,45 energienheter per individ. Det som lämnas kvar fylls på med 69 % av platsens kapacitet till nästa generation, upp till taket. Reglagen anger procent av normal kapacitet. Torkans nivå är generationens nummer gånger vald takt, högst 100 %. Ändrad takt räknar om nivån. När torkan ökar försvinner vissa födoplatser i skogen tidigare än andra. På savannen minskar kapaciteten med upp till 40 %.</p>
 <p><b>Jakt.</b> Efter födosöket väljer rovdjuren var sitt byte. Hot upptäcks inom varierande avstånd. Varningar når nära grannar som kan spana eller fly. Matbrist sänker flyktfarten. Individer kan springa till ett ledigt träd om vägen dit inte är för farlig. Tre platser kan bokas per träd. Ett markbundet rovdjur når en bit upp. Ett klättrande rovdjur kan följa efter, men når inte ut på grenarna. Flykten är begränsad till den valda miljön. Snabbsteg och normal uppspelning använder samma förlopp.</p>
-<p><b>Energi och avvägningar.</b> Från maten dras grundbehovet 0,33, resan till maten, rörelsen under jakten, klättringen och eventuell direkt varning. Med avvägningen på kan högre gångindex sänka reskostnaden medan hög klätterförmåga kostar energi att underhålla. Högre klätterindex ger alltid snabbare klättring. Egenskaperna är genetiskt separata. Kostnaderna är hypoteser och alla värden är valda för undervisning.</p>
+<p><b>Vila.</b> När jakten är över kan även andra individer söka en ledig gren i närheten. Turordningen lottas. Resan och klättringen kostar energi. Den som redan klättrar fortsätter upp. Stäng av både flykt till träd och trädvila för ett helt markbundet försök. Tiden på skärmen visar händelsernas ordning, inte ett uppmätt tidsmått för arten.</p>
+<p><b>Energi och avvägningar.</b> Från maten dras grundbehovet 0,33, resan till maten, rörelsen under jakten och på väg till vilan, klättringen och eventuell direkt varning. Med avvägningen på kan högre gångindex sänka reskostnaden medan hög klätterförmåga kostar energi att underhålla. Högre klätterindex ger alltid snabbare klättring. Egenskaperna är genetiskt separata. Kostnaderna är hypoteser och alla värden är valda för undervisning.</p>
 <p><b>Fortplantning.</b> Fångade individer och de som får slut på energi får inga ungar. Antalet ungar blir 0,89 gånger summan av överskotten hos överlevande, avrundat med slump. Två olika föräldrar lottas per unge med vikter efter energiöverskott. Modellen tillåter parning mellan områden även när byte av födoplats är spärrat. Ungen börjar nära den första förälderns matplats. Hela vuxengenerationen ersätts. Om färre än två individer kan bli föräldrar dör populationen ut.</p>
+<p><b>Startpopulationen.</b> Alla går på fyra ben och klättrar bra. Gångindex varierar från 1 till 3 och klätterindex från 9 till 11 av 12. Upp till 3 visar vi samma fyrfota gång. Högre gångindex ger en mer upprätt hållning. En gul prick visar tillfällig spaning. Bara starten är begränsad. Ungar kan ärva andra kombinationer.</p>
 <p><b>Arv.</b> Sex genpar påverkar gång och sex andra klättring. En kopia per par ärvs från vardera föräldern. Med mutationer på har varje kopia 0,3 % sannolikhet att byta värde. Tillfällig spaning och flykt ändrar inte arvsanlagen. Tidsreglaget visar ett stiliserat utsnitt av en livscykel. En körning varar högst 300 generationer.</p>
 <p>Det här är påhittade primater. Varken det historiska klimatet eller människans utveckling rekonstrueras. <a href="./">Se släktträd och fossil</a> eller jämför med <a href="https://pubmed.ncbi.nlm.nih.gov/36516260/">observationer av schimpanser i Issadalen</a>.</p></details>
 <dialog id="family"><div class="row"><h2>Släktträd</h2><button id="close">Stäng</button></div><p>Följ föräldrarna uppåt. Färgen visar födelsemiljön. Talet under numret är gångindex.</p><select id="people" aria-label="Individ"></select><p id="balance" class="box"></p><div id="ped"></div><p id="inherit"></p><div class="buttons" id="parents"></div><button id="today">Till nuvarande generation</button></dialog>
@@ -85,7 +88,12 @@ let migration=true,phase=0,frame=0,lastTime=0,H=500,stamp='',travel=0,plan=0,tar
 const build=(id,dna,parents=[],changes=0)=>({id,dna,parents,changes,score:dna.slice(0,12).reduce((a,b)=>a+b,0),climb:dna.slice(12).reduce((a,b)=>a+b,0)});
 function founding(){
  let seed=217;const r=()=>((seed=seed*16807%2147483647)/2147483647);
- return Array.from({length:n},(_,i)=>build(i,Array.from({length:24},()=>+(r()<.5))));
+ function trait(common){
+ const alleles=Array(12).fill(common),k=1+Math.floor(3*r());
+ for(let j=0;j<k;j++){let i;do{i=Math.floor(12*r())}while(alleles[i]!==common);alleles[i]=1-common}
+ return alleles
+ }
+ return Array.from({length:n},(_,i)=>build(i,[...trait(0),...trait(1)]));
 }
 const base=founding();
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(v,b)),mix=(a,b,t)=>a+(b-a)*t,ease=t=>t*t*(3-2*t);
@@ -181,14 +189,34 @@ function hunt(group,cfg,seed){
  for(let u of prim)u.frames.push(snapshot(u));
  for(let q of cats)q.frames.push(snapshot(q))
  }
- return {trees,prim,cats,dead,up:prim.filter(u=>!u.lost&&u.z>=.94).length,warned:prim.filter(u=>u.via).length,tries:prim.filter(u=>u.route).length}
+ // Rest after the chase. Keep the hunt outcome separate from later tree use.
+ const escapedUp=prim.filter(u=>!u.lost&&u.z>=.94).length;
+ const order=prim.filter(u=>!u.lost);
+ for(let i=order.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[order[i],order[j]]=[order[j],order[i]]}
+ for(const u of order){
+ u.watch=false;
+ if(u.route||!cfg.rest)continue;
+ const b=trees.filter(b=>b.side===u.side&&b.slots<3&&dist(b,u)<92).sort((a,b)=>dist(a,u)-dist(b,u))[0];
+ if(b){u.route=b;u.slot=[1,0,2][b.slots++]}
+ }
+ for(let k=1;k<=60;k++){
+ for(const u of prim){
+ if(!u.lost&&u.route&&u.z<1){
+ if(dist(u,u.route)>1)move(u,u.route.x,u.route.y,2.7);
+ else u.z=Math.min(1,u.z+.040+.009*group[u.i].climb)
+ }
+ u.frames.push(snapshot(u))
+ }
+ for(const q of cats)q.frames.push(q.frames[80])
+ }
+ return {trees,prim,cats,dead,escapedUp,up:prim.filter(u=>!u.lost&&u.z>=.94).length,warned:prim.filter(u=>u.via).length,tries:prim.filter(u=>u.route).length}
 }
 let cycle,seedWorld,stock,nextId,cursor=0,ended=false,held=false;
 const sum=arr=>arr.reduce((a,b)=>a+b,0);
 const average=(a,k)=>a.length?sum(a.map(v=>v[k]))/a.length:0;
 const foodName=s=>s?'savann':'skogsområde';
 function settings(){
- return {food:[+$('forest').value/100,+$('plain').value/100],dry:+$('dry').value/100,alarm:$('alarm').checked,group:$('group').checked,climber:$('hunter').checked,refuge:$('refuge').checked,mut:$('mut').checked,cost:$('cost').checked,count:+$('cats').value,lock:$('lock').checked}
+ return {rest:$('rest').checked,food:[+$('forest').value/100,+$('plain').value/100],dry:+$('dry').value/100,alarm:$('alarm').checked,group:$('group').checked,climber:$('hunter').checked,refuge:$('refuge').checked,mut:$('mut').checked,cost:$('cost').checked,count:+$('cats').value,lock:$('lock').checked}
 }
 function climate(c,age){return clamp(c.dry*age,0,1)}
 function resources(c,age,previous){
@@ -274,7 +302,7 @@ function snapshot(){
  const alt=hunt(pop,{...cycle.cfg,refuge:!cycle.cfg.refuge},seedWorld+g*9967+73531);
  return {g,altYes:cycle.cfg.refuge?h.dead.size:alt.dead.size,altNo:cycle.cfg.refuge?alt.dead.size:h.dead.size,size:a.length,food0:sum(cycle.patches.slice(0,8).map(f=>f.amount)),food1:sum(cycle.patches.slice(8).map(f=>f.amount)),
  startEast:pop.filter(u=>u.side).length,east:a.filter(u=>u.f.side).length,go:a.filter(u=>u.f.changed&&u.f.side).length,back:a.filter(u=>u.f.changed&&!u.f.side).length,
- up:h.prim.filter(u=>u.z>=.94&&!u.lost).length,lost:h.dead.size,starve:a.filter(u=>u.starved).length,
+ escapedUp:h.escapedUp,up:h.prim.filter(u=>u.z>=.94&&!u.lost).length,lost:h.dead.size,starve:a.filter(u=>u.starved).length,
  warned:h.warned,energy:sum(a.map(x=>x.balance)),score:average(pop,'score'),climb:average(pop,'climb'),births:cycle.children.length,mutations:sum(cycle.children.map(v=>v.changes)),cfg:cycle.cfg}
 }
 function paint(c){
@@ -327,9 +355,10 @@ function background(){
  for(let j of [0,1]){
  let x=j?879:121,size=H>750?25:20;c.fillStyle='#fffcf0ea';c.beginPath();c.roundRect(x-102,12,204,size+18,18);c.fill();c.fillStyle=j?'#813d1b':'#14453b';c.textAlign='center';c.font='bold '+size+'px system-ui';c.fillText((migration?['Skogsområde','Savann']:['Väster','Öster'])[j],x,12+size+2)}
 }
+function posture(index){return clamp((index-3)/9,0,1)}
 function creature(x,y,s,dir,pose,beat,ink,cat){
  const c=ctx,{oval,line,poly}=paint(c);c.save();c.translate(x,y);c.scale(dir*s,s);
- const a=Math.sin(beat),bounce=-Math.abs(a)*1.6;
+ const a=Math.sin(beat),bounce=cat?-Math.abs(a)*1.6:0;
  oval(0,0,cat?37:19,3,'#493b2a38');
  c.translate(0,bounce);
  if(cat){
@@ -340,11 +369,12 @@ function creature(x,y,s,dir,pose,beat,ink,cat){
  for(let j=0;j<10;j++)oval(-20+j*4,-22+(j%3)*3,1.5,1.6,'#503223');
  oval(24,-32,4,4,'#65331e');oval(29,-27,8,7,'#efaa48');oval(34,-24,5,3,'#ffe4b2');oval(37,-25,2,1.5,'#342b22');oval(31,-29,1.3,1.3,'#312c20')
  }else{
- let hip=-12-8*pose,dx=18*(1-pose),dy=hip-6-14*pose;
+ let hip=-15-5*pose,dx=20*(1-pose),dy=-18-22*pose;
  for(let side of [-1,1]){
  let f=side===1?ink:'#353c35',b=side*a*7,lift=Math.max(0,Math.cos(beat)*side*4);
  line(f,5,-2,hip,1+b*.55,hip*.5,-4+b,-1-lift,1+b,-1-lift);
- line(f,4.6,dx,dy,dx+2-b*.65,dy+9,dx+3-b,dy+18-Math.max(0,-side*Math.cos(beat)*3));
+ const hand=dx+2-b,hy=dy+17-Math.max(0,-side*Math.cos(beat)*3);
+ line(f,4.6,dx,dy,dx-3-b*.65,dy+8,hand,hy,hand+3,hy);
  if(side===-1){line(ink,14,0,hip,dx,dy);oval(-2,hip,9,8,ink)}
  }
  oval(dx+3,dy-7,8,8,ink);oval(dx+6,dy-6,5.5,5,'#c79a69');oval(dx+9,dy-4,4.6,3,'#d6ac80');oval(dx+7,dy-8,1.3,1.3,'#211d19');oval(dx-2,dy-6,2.3,2.5,'#af835c')
@@ -353,7 +383,7 @@ function creature(x,y,s,dir,pose,beat,ink,cat){
 }
 function scene(){
  background();ctx.drawImage(bg,0,0,1000,H);
- const t=Math.min(1,phase),j=clamp(Math.round(80*(t-.32)/.63),0,80),scale=clamp(H/630,.59,1.14);
+ const t=Math.min(1,phase),j=clamp(t<.69?Math.round(80*(t-.32)/.37):80+Math.round(60*(t-.69)/.19),0,140),scale=clamp(H/630,.59,1.14);
  const {oval,line,poly}=paint(ctx),Y=y=>H*(.405+.55*y/285),height=clamp(H*.18,60,138);
  const display=(v)=>{let a=v.frames[j];return {...a,y:Y(a.y),x:a.x}};
  const draw=[],isolate=$('crowns').getAttribute('aria-pressed')==='true';
@@ -383,12 +413,12 @@ function scene(){
  if(raised){a.y-=dy;a.x+=((a.slot||0)-1)*Math.max(44*scale,height*.45)*clamp((a.z-.53)/.42);if(a.z>=.94)high++}
  if(a.watch&&t>=.32)watches++;
  if(enemies.has(i)){ctx.beginPath();ctx.ellipse(a.x,a.y+1,23*scale,8*scale,0,0,Math.PI*2);ctx.strokeStyle='#fffbba';ctx.lineWidth=4;ctx.stroke()}
- draw.push({...a,i,pose:raised?.78:a.watch&&t>=.32?.94:v.score/12,beat:raised?a.z*14:((t<.32&&migrates?124:32)*t+u.walk),ink:raised?'#10262c':migration?'#153d37':i<24?'#124c47':'#843c22'});
+ draw.push({...a,i,pose:raised?.78:a.watch&&t>=.32?.94:posture(v.score),beat:raised?a.z*14:((t<.32&&migrates?124:32)*t+u.walk),ink:raised?'#10262c':migration?'#153d37':i<24?'#124c47':'#843c22'});
  return a
  });
  for(let q of targets){
  let a=display(q);
- if(t<.32)continue;
+ if(t<.32||t>=.69)continue;
  a.y-=height*.81*a.z;
  draw.push({...a,cat:true,beat:a.done?0:t*34});
  if(a.done&&j-q.stop<14&&t>.32){ctx.fillStyle=q.caught?'#752810':'#174d3e';ctx.font='bold '+(H>700?29:19)+'px system-ui';ctx.textAlign='center';ctx.fillText(q.caught?'Fångad':'Undkom',clamp(a.x,83,917),a.y-60)}
@@ -402,11 +432,11 @@ function scene(){
  }
  ctx.globalAlpha=1;
  $('progress').style.width=t*100+'%';$('time').value=Math.round(1000*t);
- $('state').textContent=ended?'Sista jakten':t<.32?'Födosök':t<.95&&targets.length?'Jakt och flykt':'Inför fortplantningen';
+ $('state').textContent=ended?'Sista vilan':t<.32?'Födosök':t<.69?(targets.length?'Jakt och flykt':'På marken'):t<1?'Vila':'Inför fortplantningen';
  $('alive').textContent=(popForView()-lost)+' kvar · '+lost+' fångade';
  $('event').textContent=high+' i trädkronorna · '+spots.filter(v=>!v.lost&&v.z>0&&v.z<.94).length+' klättrar';
  $('where').textContent='Savann · '+spots.filter(a=>a.x>=500&&!a.lost).length;
- $('status').textContent=ended?(pop.length?'300 generationer. Sista jakten visas.':'Inga ungar föddes. Bilden visar sista jakten.'):held&&!timer&&phase>=.95?'Paus i träden. Dra tidsreglaget bakåt för att följa en klättring.':'';
+ $('status').textContent=ended?(pop.length?'300 generationer. Sista vilan visas.':'Inga ungar föddes. Bilden visar sista vilan.'):held&&!timer&&phase>=.95?'Paus i träden. Dra tidsreglaget bakåt för att följa en klättring.':'';
  function popForView(){return encounter.prim.length}
 }
 
@@ -491,7 +521,7 @@ function render(){
  for(let k of ['run','ten','step','pick','time'])$(k).disabled=ended;
  $('gen').textContent=ended?(pop.length?'300 generationer':'Populationen dog ut'):'Generation '+g;
  const row=hist.at(-1);
- $('stats').textContent=!row?'Titta på bären. Vilka individer tjänar på en längre resa?':'Generation '+row.g+' hade '+row.size+' individer. '+row.go+' gick till savannen och '+row.back+' till skogsområdet. '+row.up+' nådde kronan, '+row.lost+' fångades och '+row.starve+' andra fick slut på energi. '+row.births+' ungar föddes.';
+ $('stats').textContent=!row?'Titta på bären. Vilka individer tjänar på en längre resa?':'Generation '+row.g+' hade '+row.size+' individer. '+row.go+' gick till savannen och '+row.back+' till skogsområdet. '+row.escapedUp+' nådde trädkronorna under jakten och '+row.up+' satt där vid vilan, '+row.lost+' fångades och '+row.starve+' andra fick slut på energi. '+row.births+' ungar föddes.';
  $('cmp').hidden=!row;
  if(row){
  $('yesTree').textContent=row.altYes;$('noTree').textContent=row.altNo;
@@ -521,8 +551,8 @@ $('defaults').onclick=()=>{for(let e of document.querySelectorAll('input:not(#ti
  $('cats').value=2;reset(true);configure()};
 for(let k of ['forest','plain','dry','alarm','group','hunter','refuge','mut','cost','cats','lock'])$(k).oninput=configure;
 $('csv').onclick=()=>{
- const rows=hist.map(v=>[v.g,v.size,v.startEast,fmt(v.food0),fmt(v.food1),v.go,v.back,v.up,v.lost,v.starve,v.warned,fmt(v.energy),v.births,fmt(v.score),fmt(v.climb),v.mutations,v.altYes,v.altNo,v.cfg.count,...v.cfg.food,v.cfg.dry,...['alarm','group','climber','refuge','mut','cost','lock'].map(k=>+v.cfg[k]),seedWorld].join(';'));
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffGeneration;Antal;Födda savann;Mat skog;Mat savann;Till savann;Till skog;I kronan;Fångade;Energibrist;Varnade;Energibalans;Ungar;Gång;Klättring;Mutationer;Med skydd;Utan skydd;Rovdjur;Föda skog faktor;Föda savann faktor;Torka per generation;Larm;Grupp;Jägare klättrar;Skydd;Mutation;Avvägning;Låst;Slumptal\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='landskap.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
+ const rows=hist.map(v=>[v.g,v.size,v.startEast,fmt(v.food0),fmt(v.food1),v.go,v.back,v.up,v.lost,v.starve,v.warned,fmt(v.energy),v.births,fmt(v.score),fmt(v.climb),v.mutations,v.altYes,v.altNo,v.escapedUp,+v.cfg.rest,v.cfg.count,...v.cfg.food,v.cfg.dry,...['alarm','group','climber','refuge','mut','cost','lock'].map(k=>+v.cfg[k]),seedWorld].join(';'));
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeffGeneration;Antal;Födda savann;Mat skog;Mat savann;Till savann;Till skog;I kronan vid vila;Fångade;Energibrist;Varnade;Energibalans;Ungar;Gång;Klättring;Mutationer;Med skydd;Utan skydd;I kronan under jakten;Trädvila;Rovdjur;Föda skog faktor;Föda savann faktor;Torka per generation;Larm;Grupp;Jägare klättrar;Skydd;Mutation;Avvägning;Låst;Slumptal\r\n'+rows.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='landskap.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)
 };
 
 function family(v){
