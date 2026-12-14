@@ -271,7 +271,7 @@ let encounter,activeCfg;function prepare(){
 }
 function snapshot(){
  const a=cycle.adults,h=cycle.h;
- const alt=hunt(pop,{...cycle.cfg,refuge:!cycle.cfg.refuge},seedWorld+g*9967);
+ const alt=hunt(pop,{...cycle.cfg,refuge:!cycle.cfg.refuge},seedWorld+g*9967+73531);
  return {g,altYes:cycle.cfg.refuge?h.dead.size:alt.dead.size,altNo:cycle.cfg.refuge?alt.dead.size:h.dead.size,size:a.length,food0:sum(cycle.patches.slice(0,8).map(f=>f.amount)),food1:sum(cycle.patches.slice(8).map(f=>f.amount)),
  startEast:pop.filter(u=>u.side).length,east:a.filter(u=>u.f.side).length,go:a.filter(u=>u.f.changed&&u.f.side).length,back:a.filter(u=>u.f.changed&&!u.f.side).length,
  up:h.prim.filter(u=>u.z>=.94&&!u.lost).length,lost:h.dead.size,starve:a.filter(u=>u.starved).length,
