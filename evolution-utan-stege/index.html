@@ -57,7 +57,7 @@
 <figure class="figure"><svg id="plot" class="diagram" viewBox="0 0 760 300" role="img" aria-labelledby="plotTitle plotDesc"><title id="plotTitle">Andel med varianten över generationer</title><desc id="plotDesc">Populationerna börjar med samma andel. Resultaten anges också i siffror under diagrammet.</desc></svg></figure>
 <div class="sim-readout"><div class="pop"><small>Population A</small><strong id="pctA">20 %</strong></div><div class="pop b"><small>Population B</small><strong id="pctB">20 %</strong></div></div>
 <p class="ann" id="simStatus" role="status">Generation 0 av 40.</p>
-<details class="rule"><summary>Vad antar modellen?</summary><p>Modellen börjar med 20 % med en tänkt ärftlig variant. Vid lika villkor får båda varianterna lika många avkommor i genomsnitt. När den valda varianten gynnas eller missgynnas får dess bärare i genomsnitt 15 % fler respektive färre avkommor. Med slump på dras 100 individer i varje ny generation; då kan andelen röra sig även utan skillnad i avkomma. Inget genflöde, inga nya mutationer, bara en förenklad variant. Talen är påhittade och säger inget om den historiska hastigheten eller det verkliga antalet gener.</p></details>
+<details class="rule"><summary>Vad antar modellen?</summary><p>Modellen börjar med 20 % med en tänkt ärftlig variant. Vid lika villkor får båda varianterna lika många avkommor i genomsnitt. När den valda varianten gynnas eller missgynnas får dess bärare i genomsnitt 15 % fler respektive färre avkommor. Med slump på dras 100 individer i varje ny generation; då kan andelen röra sig även utan skillnad i avkomma. Inget genflöde, inga nya mutationer, bara en förenklad variant. Talen är påhittade och säger inget om den historiska hastigheten eller det verkliga antalet gener. En andel under 1 % är inte samma sak som 0 %. Utan slump kan en missgynnad variant bli mycket ovanlig utan att försvinna helt i modellen. Med slump kan varianten försvinna ur populationen.</p></details>
 </article>
 <aside class="card side"><p class="eyebrow">Välj · förutsäg · jämför</p><h2>Vad händer med andelen?</h2><p>Tänk dig en ärftlig variant som i vissa villkor underlättar effektiv tvåbent gång. Om bärarna i just de villkoren i genomsnitt får fler ungar som kan föra varianten vidare, kan den bli vanligare.</p><div class="lesson"><strong>Prova det här</strong><p>Kör först A med fördel och B utan skillnad. Förutsäg vad som händer om du byter villkor mellan A och B. Kör sedan båda på <strong>Ingen skillnad</strong> och jämför med och utan slump. Ändrar du villkor börjar båda om på samma startandel.</p></div><p>Populationerna A och B är <strong>inte</strong> människors och schimpansers historiska grenar. Modellen visar en möjlig mekanism, inte hur två arter uppstod eller hur människor faktiskt började gå på två ben.</p></aside>
 </div>
@@ -135,6 +135,14 @@ by('treePlay').onclick=()=>{if(treeTimer){stopTree();drawTree();return;}if(Numbe
 const weights={fav:1.15,neutral:1,cost:.85};
 function expected(p,w){if(w===1||p<=0||p>=1)return p;return p*w/(p*w+(1-p));}
 function nextFrequency(p,w,randomDrift,rng=Math.random){const q=expected(p,w);if(!randomDrift)return q;let sum=0;for(let i=0;i<100;i++)if(rng()<q)sum++;return sum/100;}
+
+function showPercent(p,spoken=false){
+ if(p<=0)return spoken?'0 procent':'0 %';
+ if(p>=1)return spoken?'100 procent':'100 %';
+ if(p<0.01)return spoken?'mindre än 1 procent':'<1 %';
+ if(p>0.99)return spoken?'mer än 99 procent':'>99 %';
+ return Math.round(100*p)+(spoken?' procent':' %');
+}
 const curves={A:[.2],B:[.2]};
 let simTimer=null;
 function drawModel(say=true){
@@ -146,8 +154,8 @@ function drawModel(say=true){
  const plot=(vals,c,dash,rect)=>{const n=vals.length-1, px=x(n), py=y(vals[n]);return '<polyline points="'+vals.map((z,i)=>x(i).toFixed(2)+','+y(z).toFixed(2)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3" '+(dash?'stroke-dasharray="7 5" ':'')+'stroke-linejoin="round"/>'+
  (rect?'<rect x="'+(px-3.5)+'" y="'+(py-3.5)+'" width="7" height="7" fill="'+c+'"/>':'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+c+'"/>');};
  s.innerHTML=core+[0,.25,.5,.75,1].map(n=>line(left,y(n),right,y(n))+label(left-6,y(n)+4,n*100+' %','end')).join('')+[0,10,20,30,40].map(n=>line(x(n),bottom,x(n),bottom+5)+label(x(n),bottom+17,n)).join('')+plot(curves.A,'#226052',false,false)+plot(curves.B,'#9b422a',true,true);
- const g=curves.A.length-1, a=Math.round(100*curves.A[g]),b=Math.round(100*curves.B[g]);by('pctA').textContent=a+' %';by('pctB').textContent=b+' %';by('one').disabled=g>=40;by('simPlay').disabled=g>=40;
- const desc='Generation '+g+' av 40. A: '+a+' %. B: '+b+' %.'+(g===40?' Börja om för att jämföra nya villkor.':'');
+ const g=curves.A.length-1, a=curves.A[g], b=curves.B[g];by('pctA').textContent=showPercent(a);by('pctB').textContent=showPercent(b);by('one').disabled=g>=40;by('simPlay').disabled=g>=40;
+ const desc='Generation '+g+' av 40. A: '+showPercent(a,true)+'. B: '+showPercent(b,true)+'.'+(g===40?' Börja om för att jämföra nya villkor.':'');
  if(say||!simTimer)by('simStatus').textContent=desc;by('plotDesc').textContent=desc+' A visas som heldragen grön linje, B som streckad brun linje.';
 }
 function stopModel(){if(simTimer){clearInterval(simTimer);simTimer=null;}by('simPlay').textContent=curves.A.length>1?'Fortsätt simulering':'Starta simulering';}
