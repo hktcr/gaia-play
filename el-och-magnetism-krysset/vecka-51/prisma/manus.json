@@ -1,0 +1,296 @@
+[
+  {
+    "id": "v1",
+    "question": "Vilken del öppnar eller sluter kretsen när du släcker och tänder en lampa? Skriv det korta namnet.",
+    "script": "Vilken del öppnar eller sluter kretsen när du släcker och tänder en lampa? Skriv det korta namnet.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h2",
+    "question": "En elektriskt styrd brytare. I en vanlig modell drar en elektromagnet i en kontakt.",
+    "script": "En elektriskt styrd brytare. I en vanlig modell drar en elektromagnet i en kontakt.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v3",
+    "question": "Omvandlar rörelseenergi till elektrisk energi genom induktion.",
+    "script": "Omvandlar rörelseenergi till elektrisk energi genom induktion.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h4",
+    "question": "Vilken storhet anger hur mycket energi som överförs per sekund?",
+    "script": "Vilken storhet anger hur mycket energi som överförs per sekund?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v5",
+    "question": "Enheten för effekt.",
+    "script": "Enheten för effekt.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v6",
+    "question": "Vilket fysikord betyder att dra till sig, som en nordpol och en sydpol gör?",
+    "script": "Vilket fysikord betyder att dra till sig, som en nordpol och en sydpol gör?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v7",
+    "question": "Enheten för spänning.",
+    "script": "Enheten för spänning.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h8",
+    "question": "Omvandlar elektrisk energi till rörelse med hjälp av magnetiska krafter.",
+    "script": "Omvandlar elektrisk energi till rörelse med hjälp av magnetiska krafter.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v9",
+    "question": "Vilket skydd bryter strömmen när skillnaden mellan strömmen ut och strömmen tillbaka blir för stor?",
+    "script": "Vilket skydd bryter strömmen när skillnaden mellan strömmen ut och strömmen tillbaka blir för stor?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v10",
+    "question": "Hur är två lampor kopplade om de sitter i var sin gren mellan samma två punkter? Skriv namnet på kopplingen.",
+    "script": "Hur är två lampor kopplade om de sitter i var sin gren mellan samma två punkter? Skriv namnet på kopplingen.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h11",
+    "question": "Används för att höja eller sänka en växelspänning, ofta med två spolar kring en gemensam järnkärna.",
+    "script": "Används för att höja eller sänka en växelspänning, ofta med två spolar kring en gemensam järnkärna.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h12",
+    "question": "Du för in en magnet i en spole. Det magnetiska flödet genom spolen ändras. Vad kallas fenomenet som gör att en spänning då uppstår?",
+    "script": "Du för in en magnet i en spole. Det magnetiska flödet genom spolen ändras. Vad kallas fenomenet som gör att en spänning då uppstår?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v13",
+    "question": "Instrument med en magnetisk nål som kan hjälpa oss hitta riktningen.",
+    "script": "Instrument med en magnetisk nål som kan hjälpa oss hitta riktningen.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v14",
+    "question": "Vilken lag beskriver sambandet mellan spänning, ström och resistans i ett vanligt motstånd? Skriv ihop de två orden.",
+    "script": "Vilken lag beskriver sambandet mellan spänning, ström och resistans i ett vanligt motstånd? Skriv ihop de två orden.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h15",
+    "question": "I ett vanligt kopplingsschema ritas den som ett kryss i en cirkel.",
+    "script": "I ett vanligt kopplingsschema ritas den som ett kryss i en cirkel.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v16",
+    "question": "Vilket instrument kopplar du i serie med en lampa för att mäta strömmen genom lampan?",
+    "script": "Vilket instrument kopplar du i serie med en lampa för att mäta strömmen genom lampan?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h17",
+    "question": "Instrument som mäter spänningen mellan två punkter.",
+    "script": "Instrument som mäter spänningen mellan två punkter.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v18",
+    "question": "En lyftkran lyfter järnskrot med en magnet som styrs av strömmen genom en spole. Vad kallas magneten?",
+    "script": "En lyftkran lyfter järnskrot med en magnet som styrs av strömmen genom en spole. Vad kallas magneten?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h19",
+    "question": "En elektrisk väg med komponenter, till exempel batteri, brytare och lampa.",
+    "script": "En elektrisk väg med komponenter, till exempel batteri, brytare och lampa.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v19",
+    "question": "Vad kallas det när strömmen kan ta en väg med mycket låg resistans förbi till exempel en lampa?",
+    "script": "Vad kallas det när strömmen kan ta en väg med mycket låg resistans förbi till exempel en lampa?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h20",
+    "question": "Vilket fysikord betyder att stöta bort, som två likadana magnetpoler gör?",
+    "script": "Vilket fysikord betyder att stöta bort, som två likadana magnetpoler gör?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h21",
+    "question": "Två lampor har samma spänning över sig. Vilken elektrisk egenskap är större hos den lampa som det går mindre ström genom?",
+    "script": "Två lampor har samma spänning över sig. Vilken elektrisk egenskap är större hos den lampa som det går mindre ström genom?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v22",
+    "question": "Skyddar ledningarna genom att bryta kretsen om strömmen är för stor tillräckligt länge.",
+    "script": "Skyddar ledningarna genom att bryta kretsen om strömmen är för stor tillräckligt länge.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h23",
+    "question": "Elektrisk ström som regelbundet byter riktning.",
+    "script": "Elektrisk ström som regelbundet byter riktning.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v24",
+    "question": "Material där laddningar kan röra sig lätt, till exempel en metall.",
+    "script": "Material där laddningar kan röra sig lätt, till exempel en metall.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h25",
+    "question": "Vilken rödaktig metall leder ström bra och används ofta i elektriska ledningar?",
+    "script": "Vilken rödaktig metall leder ström bra och används ofta i elektriska ledningar?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v26",
+    "question": "Positivt laddad partikel i atomkärnan.",
+    "script": "Positivt laddad partikel i atomkärnan.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h27",
+    "question": "Elektrisk ström som behåller samma riktning, som i en enkel batterikrets.",
+    "script": "Elektrisk ström som behåller samma riktning, som i en enkel batterikrets.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h28",
+    "question": "Lagrar kemisk energi och ger en spänning mellan två poler.",
+    "script": "Lagrar kemisk energi och ger en spänning mellan två poler.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h29",
+    "question": "Vad kallas en magnet som behåller sin magnetism utan att vara ansluten till en strömkälla?",
+    "script": "Vad kallas en magnet som behåller sin magnetism utan att vara ansluten till en strömkälla?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h30",
+    "question": "Vad kallas kopplingen när två lampor sitter efter varandra så att samma ström går genom båda?",
+    "script": "Vad kallas kopplingen när två lampor sitter efter varandra så att samma ström går genom båda?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h31",
+    "question": "Vad överförs från batteriet till lampan och avges som ljus och värme? Storheten mäts i joule.",
+    "script": "Vad överförs från batteriet till lampan och avges som ljus och värme? Storheten mäts i joule.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h32",
+    "question": "Vilket grundämne har den kemiska beteckningen Fe och används ofta som kärna i en elektromagnet?",
+    "script": "Vilket grundämne har den kemiska beteckningen eff e och används ofta som kärna i en elektromagnet?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v33",
+    "question": "Den magnetiska pol som en magnets nordpol dras mot.",
+    "script": "Den magnetiska pol som en magnets nordpol dras mot.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h34",
+    "question": "Vilken tunn del i en glödlampa blir så het att den lyser?",
+    "script": "Vilken tunn del i en glödlampa blir så het att den lyser?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v35",
+    "question": "Hur beskriver du en enkel krets när brytarens kontakter är isär och strömmen inte kan gå runt?",
+    "script": "Hur beskriver du en enkel krets när brytarens kontakter är isär och strömmen inte kan gå runt?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h36",
+    "question": "Vad finns runt både en stavmagnet och en strömförande ledare och kan få en kompassnål att vrida sig?",
+    "script": "Vad finns runt både en stavmagnet och en strömförande ledare och kan få en kompassnål att vrida sig?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v36",
+    "question": "Vad kallas vart och ett av de två områden nära stavmagnetens ändar där magnetens verkan är starkast?",
+    "script": "Vad kallas vart och ett av de två områden nära stavmagnetens ändar där magnetens verkan är starkast?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h37",
+    "question": "Ledande tråd lindad i flera varv. Den kan ge ett magnetfält när ström går genom den.",
+    "script": "Ledande tråd lindad i flera varv. Den kan ge ett magnetfält när ström går genom den.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h38",
+    "question": "Vilken storhet mäts i volt och anger hur mycket energi som överförs per enhet laddning mellan två punkter?",
+    "script": "Vilken storhet mäts i volt och anger hur mycket energi som överförs per enhet laddning mellan två punkter?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h39",
+    "question": "Enheten för ström.",
+    "script": "Enheten för ström.",
+    "approved_sha256": null
+  },
+  {
+    "id": "v40",
+    "question": "Vad kallas ett föremål som har en nordpol och en sydpol och kan dra till sig järn?",
+    "script": "Vad kallas ett föremål som har en nordpol och en sydpol och kan dra till sig järn?",
+    "approved_sha256": null
+  },
+  {
+    "id": "v41",
+    "question": "Vilken negativt laddad partikel kan röra sig fritt mellan atomerna i en metall?",
+    "script": "Vilken negativt laddad partikel kan röra sig fritt mellan atomerna i en metall?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h42",
+    "question": "Förbinder komponenter. I kopplingsschemat ritas den oftast som ett streck.",
+    "script": "Förbinder komponenter. I kopplingsschemat ritas den oftast som ett streck.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h43",
+    "question": "Vilken pol på kompassnålen pekar ungefär mot geografiskt norr när bara jordens magnetfält påverkar nålen?",
+    "script": "Vilken pol på kompassnålen pekar ungefär mot geografiskt norr när bara jordens magnetfält påverkar nålen?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h44",
+    "question": "Vad kallas en linje som ritas med pilar för att visa magnetfältets riktning längs linjen?",
+    "script": "Vad kallas en linje som ritas med pilar för att visa magnetfältets riktning längs linjen?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h45",
+    "question": "Vilken elektrisk storhet anger hur mycket laddning som passerar genom ett tvärsnitt av en ledare per sekund?",
+    "script": "Vilken elektrisk storhet anger hur mycket laddning som passerar genom ett tvärsnitt av en ledare per sekund?",
+    "approved_sha256": null
+  },
+  {
+    "id": "h46",
+    "question": "Material där elektrisk laddning har svårt att förflytta sig, till exempel torr plast.",
+    "script": "Material där elektrisk laddning har svårt att förflytta sig, till exempel torr plast.",
+    "approved_sha256": null
+  },
+  {
+    "id": "h47",
+    "question": "Hur beskriver du en krets där det finns en obruten väg för strömmen hela vägen runt?",
+    "script": "Hur beskriver du en krets där det finns en obruten väg för strömmen hela vägen runt?",
+    "approved_sha256": null
+  }
+]
