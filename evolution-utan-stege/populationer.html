@@ -383,7 +383,7 @@ function scene(){
  if(raised){a.y-=dy;a.x+=((a.slot||0)-1)*Math.max(44*scale,height*.45)*clamp((a.z-.53)/.42);if(a.z>=.94)high++}
  if(a.watch&&t>=.32)watches++;
  if(enemies.has(i)){ctx.beginPath();ctx.ellipse(a.x,a.y+1,23*scale,8*scale,0,0,Math.PI*2);ctx.strokeStyle='#fffbba';ctx.lineWidth=4;ctx.stroke()}
- draw.push({...a,i,pose:raised?.78:a.watch&&t>=.32?.94:pop[i].score/12,beat:raised?a.z*14:((t<.32&&migrates?124:32)*t+u.walk),ink:raised?'#10262c':migration?'#153d37':i<24?'#124c47':'#843c22'});
+ draw.push({...a,i,pose:raised?.78:a.watch&&t>=.32?.94:v.score/12,beat:raised?a.z*14:((t<.32&&migrates?124:32)*t+u.walk),ink:raised?'#10262c':migration?'#153d37':i<24?'#124c47':'#843c22'});
  return a
  });
  for(let q of targets){
