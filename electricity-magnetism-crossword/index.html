@@ -37,7 +37,33 @@ main{width:min(100%,115rem);max-width:none;padding-inline:clamp(.65rem,1.65vw,2r
 .cover h1{overflow-wrap:anywhere}
 @media(max-width:600px){.magnet .cover h1{font-size:clamp(1.46rem,7.6vw,2.2rem)}.cover{grid-template-columns:minmax(0,1fr) 17%}#active{font-size:1rem;line-height:1.32;padding:.6rem;margin-bottom:.5rem}.scroll{max-height:39dvh}.word-entry{flex-wrap:wrap}.word-entry label{flex-basis:10rem}}
 }
-</style></head><body class="magnet">
+</style><style id="fullscreen-edge-spacing">
+@media screen {
+  #play:fullscreen {
+    --edge:clamp(5px,.55vw,8px);
+    padding:var(--edge);
+    padding-top:max(var(--edge),env(safe-area-inset-top,0px));
+    padding-right:max(var(--edge),env(safe-area-inset-right,0px));
+    padding-bottom:max(var(--edge),env(safe-area-inset-bottom,0px));
+    padding-left:max(var(--edge),env(safe-area-inset-left,0px));
+    overflow:auto;
+    overscroll-behavior:contain;
+  }
+  #play:fullscreen .desk {gap:var(--edge)}
+  #play:fullscreen .puzzle, #play:fullscreen aside {padding:clamp(6px,.65vw,10px)}
+  #play:fullscreen #active, #play:fullscreen .board-head, #play:fullscreen .tools {
+    min-width:0;
+    overflow-wrap:anywhere;
+  }
+  #play:fullscreen .scroll {max-height:min(68dvh,max(7rem,calc(100dvh - 12rem)))}
+  #play:fullscreen .clue-column {max-height:min(80dvh,max(9rem,calc(100dvh - 7rem)))}
+}
+@media screen and (max-width:820px) {
+  #play:fullscreen .scroll {max-height:min(43dvh,max(7rem,calc(100dvh - 12rem)))}
+  #play:fullscreen .clue-column {max-height:39dvh}
+}
+</style>
+</head><body class="magnet">
 <main><header class="cover"><div><p class="kicker">SCIENCE / ELECTRICITY &amp; MAGNETISM</p><h1>Electricity and magnetism crossword</h1><p class="lead">From closed circuits to magnetic fields, motors and generators.</p></div><div class="art"><svg aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 315 236">
  <g opacity=".8"><polygon points="15,159 59,50 173,15 277,47 303,154 239,212 123,227 49,205" fill="#213e48"/><polygon points="15,159 59,50 108,91 70,157 49,205" fill="#284c56"/><polygon points="59,50 173,15 174,59 108,91" fill="#2d505b"/><polygon points="173,15 277,47 239,87 174,59" fill="#315763"/><polygon points="277,47 303,154 239,212 250,142 239,87" fill="#274c59"/><polygon points="15,159 70,157 123,227 49,205" fill="#24424d"/><polygon points="70,157 130,183 239,212 123,227" fill="#183543"/><polygon points="174,59 239,87 250,142 190,169 130,183 108,91" fill="#254950"/></g>
  <g fill="none" stroke="#91c6cb" stroke-width="1.45" stroke-linejoin="round"><path opacity=".67" d="M94 90L65 63 91 42 138 40 180 49 217 69 235 101"/><path opacity=".64" d="M91 105L75 87 105 67 149 63 191 72 215 86 228 110"/><path opacity=".66" d="M97 143L75 161 93 180 134 196 186 200 229 181 252 153 245 126"/><path opacity=".63" d="M108 137L96 152 122 171 167 182 207 172 232 145 233 122"/><path d="M45 177h18l13 13h23m142 6h23l12-13h13" opacity=".54"/></g>
