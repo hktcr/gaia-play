@@ -1,4 +1,6 @@
 "use strict";
+const descriptions=["Mörk fågel med vit bröstlapp vadar i en vinterbäck.","En fågel gömmer ett frö i en stam.","Ett enda tvådelat spår i snö utan måttskala.","Ett frö i en spricka på trädets yta.","En röd fågel arbetar med näbben mot en kotte.","En grankvist med smala gröna blad och en brun kotte.","En liten brun kärna med en tunn vinge under kotten.","Svampar på en sönderfallande stam.","En isbit vid vattenytan, sedd från sidan.","Ett litet djur tittar ut ur ett rör av sandkorn.","Gröna kuddar med skaft och sporkapslar.","Djurets tvådelade fötter sjunker ner i snön.","Årsringar i en stam framför ett grönt lövverk.","Två likadana kärl med olika mycket snö på locken.","Ett stoppur och en fågel vid en kotte.","Långa, spetsiga knoppar på en kal kvist.","Två frösamlingar. Använd talen i frågan.","En bäck mellan branta skogsklädda sidor.","Genomskärning av snö över gröna växter.","Blågrå fågel med svart ögonstreck på väg nedför en stam.","Ljuset faller på gröna bokblad i maj.","En våt stock vid bäcken och en torr under ett klippöverhäng.","En spetsig brun knopp med överlappande skydd.","En fallen stam med rotvälta.","Lövträd med kala grenar i en snöig sluttning."];
+const photo=i=>"assets/nordiskt/"+String(i+1).padStart(2,"0")+".webp";
 const scenes={
   bock:["Bokskogen","Vinterljus mellan grå stammar och torra bruna blad i en bokskog."],
   back:["Bäcken i ravinen","En mörk fågel med vit bröstlapp på en sten intill strömmande vatten med is vid kanterna."],
@@ -25,7 +27,7 @@ const sources={
 };
 const q=id=>document.getElementById(id);
 const narration=q("narration"), buttonListen=q("listen");
-function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
+function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label;q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
 buttonListen.addEventListener("click",async()=>{
  if(!narration.paused){ narration.pause();audioState("Fortsätt","Pausad");return }
  const requested=narration.getAttribute("src");
@@ -110,7 +112,7 @@ function refresh(fromGrid=false){
   q("tally").textContent=q("progress").value+" av "+clues.length+" lösta";
   for(const [i,b] of seq.entries()){b.hidden=!!st.filter&&clues[i].scene!==st.filter;b.setAttribute("aria-current",String(i===st.active))}
   markerButtons.forEach((b,i)=>{b.classList.toggle("selected",i===st.active);b.classList.toggle("faded",!!st.filter&&clues[i].scene!==st.filter);});
-  q("explain").hidden=!solved(cur);if(fromGrid)wordView(cur);save();
+  updateTrail(cur);q("explain").hidden=!solved(cur);if(fromGrid)wordView(cur);save();
 }
 function open(i,scroll=false){
  const x=clues[i];if(!x)return;
@@ -121,14 +123,14 @@ function open(i,scroll=false){
  }
  if(st.filter&&x.scene!==st.filter){st.filter="";q("scene").value=""}
  const media=q("sceneimg").parentElement;
- if(media.dataset.scene!==x.scene){q("sceneimg").src="assets/"+x.scene+".webp";media.dataset.scene=x.scene;media.classList.remove("playing")}
- q("sceneimg").alt=scenes[x.scene][1];q("panel").dataset.scene=x.scene;q("motion").hidden=!["back","sno","bock"].includes(x.scene)||matchMedia("(prefers-reduced-motion: reduce)").matches;
- q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0]+" · "+x.kind;
+ if(media.dataset.index!==String(i)){q("sceneimg").src=photo(i);media.dataset.index=String(i);media.dataset.scene=x.scene;media.classList.remove("playing")}
+ q("preview").src=q("sceneimg").src;q("preview").alt=descriptions[i];q("sceneimg").alt=descriptions[i];q("panel").dataset.scene=x.scene;q("motion").hidden=!["back","sno","bock"].includes(x.scene)||matchMedia("(prefers-reduced-motion: reduce)").matches;
+ q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0]+" · "+x.kind;
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
  q("question-title").textContent=x.title;q("question").textContent=x.q;
  q("readtask").hidden=!x.kind.includes("Läs");
  q("source").href=sources[x.ref][1];q("source").textContent=sources[x.ref][0]+" ↗";
- wordView(x);q("caption").textContent=x.q+(["BOK","GRANFRÖ","KORSNÄBB","KNOPPFJÄLL","BARK"].includes(x.a)?" Läs detaljbeskrivningen i frågan. Bilden visar miljön på avstånd.":"");
+ wordView(x);q("caption").textContent=x.q;
  q("jump").textContent=x.i+(x.d?" ↓ ":" → ")+x.title+"  ›";q("length").textContent="("+x.a.length+" bokstäver)";
  q("hint").textContent=x.hint;q("why").textContent=x.why;q("helps").open=false;
  q("math").hidden=x.num===null;q("num").value=st.math[i]??"";
@@ -167,7 +169,7 @@ window.addEventListener("resize",redrawSize);
 q("motion").onclick=()=>{const m=q("motion").parentElement;m.classList.remove("playing");void m.offsetWidth;m.classList.add("playing")};
 q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;st.values={};st.solved=[];st.math={};st.filter="";q("scene").value="";for(const v of cells.values())v.el.classList.remove("err");say(q("gridnote"),"");open(0);};
 const mediaDialog=q("media-dialog");
-function showMedia(i){open(i,false);if(!mediaDialog.open)mediaDialog.showModal();}
+function showMedia(i){if(i!==st.active)open(i,false);if(!mediaDialog.open)mediaDialog.showModal();}
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 q("media-close").addEventListener("click",()=>mediaDialog.close());
 mediaDialog.addEventListener("close",()=>{
@@ -176,4 +178,40 @@ mediaDialog.addEventListener("close",()=>{
  audioState(narration.currentTime>0&&!narration.ended?"Fortsätt":"Lyssna","");
  q("sceneimg").parentElement.classList.remove("playing");
 });
+
+const prompts={
+ back:"Om bäcken fryser helt i natt, var skulle du leta efter fågeln i morgon? Motivera ditt val.",
+ sno:"Hur skulle du fotografera ett nytt spår så att en kompis kan uppskatta djurets storlek?",
+ forrad:"Ett gömt frö blir aldrig hämtat. Vilka två olika saker kan hända med det?",
+ kotte:"Varför kan en näbb som fungerar bra på en kotte vara sämre på att fånga en mygga?",
+ ved:"Vilka skulle förlora sin livsmiljö om vi tog bort alla döda stammar?",
+ bock:"Hur skulle du känna igen samma träd i februari och i juni?"
+};
+const stops=new Map();
+for(const id of ["back","forrad","sno","kotte","ved","bock"]){
+ const b=document.createElement("button");
+ b.innerHTML='<img alt="" src="'+photo({back:0,forrad:1,sno:2,kotte:5,ved:7,bock:24}[id])+'"><span>'+scenes[id][0]+'</span><small></small>';
+ b.onclick=()=>{st.filter=id;q("scene").value=id;const first=clues.findIndex(x=>x.scene===id&&!solved(x));open(first<0?clues.findIndex(x=>x.scene===id):first,true)};
+ stops.set(id,b);q("trail").append(b);
+}
+function updateTrail(cur){
+ for(const [id,b] of stops){
+  const words=clues.filter(x=>x.scene===id), n=words.filter(solved).length,done=n===words.length;
+  b.setAttribute("aria-current",String(id===cur.scene));b.classList.toggle("earned",done);
+  b.lastChild.textContent=done?"✓ Fältmärke":n+" / "+words.length;
+  if(id===cur.scene)q("mission").textContent=done?"✓ Fältmärke! Fundera vidare. "+prompts[id]:"";
+ }
+ q("finish").hidden=!clues.every(solved);
+ q("random").disabled=clues.every(solved);
+ seq.forEach((b,i)=>b.classList.toggle("ready",solved(clues[i])));
+}
+q("random").onclick=()=>{
+ let pool=clues.filter(x=>!solved(x)&&x!==clues[st.active]);
+ if(pool.length)open(clues.indexOf(pool[Math.floor(Math.random()*pool.length)]),true);
+ else open(clues.findIndex(x=>!solved(x)),true);
+};
+q("play").onclick=()=>buttonListen.click();
+q("restart").onclick=()=>{narration.currentTime=0;if(narration.paused)buttonListen.click()};
+q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.playbackRate<1?1.15:1;narration.defaultPlaybackRate=narration.playbackRate=rate;q("speed").textContent=String(rate).replace(".",",")+"×"};
+narration.addEventListener("timeupdate",()=>{if(Number.isFinite(narration.duration))q("time").textContent=Math.floor(narration.currentTime)+" / "+Math.ceil(narration.duration)+" s"});
 redrawSize();open(st.active);
