@@ -1,6 +1,7 @@
 "use strict";
 const descriptions=["Mörk fågel med vit bröstlapp vadar i en vinterbäck.","En fågel gömmer ett frö i en stam.","Ett enda tvådelat spår i snö utan måttskala.","Ett frö i en spricka på trädets yta.","En röd fågel arbetar med näbben mot en kotte.","En grankvist med smala gröna blad och en brun kotte.","En liten brun kärna med en tunn vinge under kotten.","Svampar på en sönderfallande stam.","En isbit vid vattenytan, sedd från sidan.","Ett litet djur tittar ut ur ett rör av sandkorn.","Gröna kuddar med skaft och sporkapslar.","Djurets tvådelade fötter sjunker ner i snön.","Årsringar i en stam framför ett grönt lövverk.","Två likadana kärl med olika mycket snö på locken.","Ett stoppur och en fågel vid en kotte.","Långa, spetsiga knoppar på en kal kvist.","Två frösamlingar. Använd talen i frågan.","En bäck mellan branta skogsklädda sidor.","Genomskärning av snö över gröna växter.","Blågrå fågel med svart ögonstreck på väg nedför en stam.","Ljuset faller på gröna bokblad i maj.","En våt stock vid bäcken och en torr under ett klippöverhäng.","En spetsig brun knopp med överlappande skydd.","En fallen stam med rotvälta.","Lövträd med kala grenar i en snöig sluttning."];
-const photo=i=>"assets/nordiskt/"+String(i+1).padStart(2,"0")+".webp";
+const photo=i=>DATA.clues[i].img??("assets/nordiskt/"+String(i+1).padStart(2,"0")+".webp");
+const altFor=i=>DATA.clues[i].alt??descriptions[i];
 const scenes={
   bock:["Bland träden","Vinterljus mellan grå stammar och torra bruna blad i en bokskog."],
   back:["Vid bäcken","En mörk fågel med vit bröstlapp på en sten intill strömmande vatten med is vid kanterna."],
@@ -10,6 +11,21 @@ const scenes={
   ved:["Den fallna stammen","En liggande stock med mjuk ved, gröna kuddar och svampar intill löv på marken."]
 };
 const sources={
+  stromfoto:["Naturmorgon · Strömstare","https://www.sverigesradio.se/artikel/stromstare-cinclus-cinclus"],
+  vedfukt:["LIFE Bridging the Gap · Död ved","https://handbok.lifebridgingthegap.se/kapitel/dod-ved/"],
+  harefoto:["Lunds universitet · Vem har trampat runt?","https://fragaenbiolog.blogg.lu.se/vem-har-trampat-runt-i-den-olandska-natten/"],
+  fotosv:["Naturskyddsföreningen · Vattnets kretslopp och fotosyntesen","https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/"],
+  laag:["Länsstyrelsen · Naturskog med döda träd","https://www.lansstyrelsen.se/norrbotten/besoksmal/naturreservat/iskusvaara.html"],
+  gran:["Skogskunskap · Gran","https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/gran-picea-abies/"],
+  larv:["Göteborgs universitet · Nattsländor","https://virtue.gmbl.se/sv/artgrupper/fresh-water/nattslandor-trichoptera"],
+  knoppsv:["Lunds naturskola · Boken","https://intranatet.lund.se/oppet-innehall/forskola-och-skola/naturskolan/pedagogiska-aktiviteter/vaxter/boken"],
+  spartips:["Naturhistoriska riksmuseet · Spår efter däggdjur","https://www.nrm.se/fakta-om-naturen/djur/daggdjur/spar-efter-daggdjur"],
+  faser:["SMHI · Vattnets olika faser","https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser"],
+  smidens:["SMHI · Snöns densitet","https://www.smhi.se/kunskapsbanken/meteorologi/sno/snons-densitet-vatteninnehall-och-tyngd"],
+  smiis:["SMHI · Is på sjöar och vattendrag","https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag"],
+  strom:["Naturskyddsföreningen · Strömstaren","https://kak.naturskyddsforeningen.se/artiklar/stromstaren/"],
+  kortnot:["Fågeln.se · Nötväcka","https://fageln.se/notvacka/"],
+  kortkors:["Naturmorgon · Mindre korsnäbb","https://www.sverigesradio.se/artikel/mindre-korsnabb-loxia-curvirostra"],
   bok:["Skogskunskap · Bok","https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/bok-fagus-sylvatica/"],
   knopp:["Washington State University · Basic Botany, avsnittet Buds (engelska)","https://extension.wsu.edu/pnw-gardeners-handbook/basic-botany/"],
   foto:["OpenStax · Overview of Photosynthesis (engelska)","https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"],
@@ -37,46 +53,71 @@ buttonListen.addEventListener("click",async()=>{
 narration.addEventListener("ended",()=>audioState("Lyssna igen","Uppläsningen är slut"));
 narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte hämtas."));
 
-const {clues,width,height}=DATA, key="vinterspor:soderasen:v1";
+const {clues,width,height}=DATA, key="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
 const st={values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{}};
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
-try{const old=JSON.parse(localStorage.getItem(key));if(old&&typeof old==="object"){st.drafts=old.drafts||{};st.numbers=old.numbers||{};st.values=old.values??{};st.solved=Array.isArray(old.solved)?old.solved:[];st.math=old.math??{};st.active=Number.isInteger(old.active)&&clues[old.active]?old.active:0}}catch{}
+try{let newStore=localStorage.getItem(key);let old=null;try{old=JSON.parse(newStore)}catch{newStore=null}if(!old){newStore=null;old=JSON.parse(localStorage.getItem(legacyKey))}if(old&&!newStore&&old.values){const [dr,dc]=DATA.migration;old.values=Object.fromEntries(Object.entries(old.values).map(([k,v])=>{const [r,c]=k.split(":").map(Number);return [[r+dr,c+dc].join(":"),v]}));}if(old&&typeof old==="object"){st.drafts=old.drafts||{};st.numbers=old.numbers||{};st.values=old.values??{};st.solved=Array.isArray(old.solved)?old.solved:[];st.math=old.math??{};st.active=Number.isInteger(old.active)&&clues[old.active]?old.active:0}}catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
 const spelling=x=>coords(x).map(k=>st.values[k]??"").join("");
-const solved=x=>st.solved.includes(clues.indexOf(x))&&spelling(x)===x.a;
+const solved=x=>st.solved.includes(clues.indexOf(x))&&spelling(x)===x.a&&(x.num===null||Number(st.math[clues.indexOf(x)])===x.num);
 for(const [i,x] of clues.entries()) for(const [j,k] of coords(x).entries()){
   if(!cells.has(k))cells.set(k,{members:[],starts:[],want:x.a[j]});
   const c=cells.get(k);c.members.push(i);if(j===0)c.starts.push(i);
 }
 q("progress").max=clues.length;
 for(const [k,[name]] of Object.entries(scenes)) q("scene").add(new Option(name,k));
-const board=q("board");board.style.setProperty("--w",width);
+const board=q("board");board.style.setProperty("--w",width);const feedbackKeys=new Set();
 for(let r=0;r<height;r++)for(let c=0;c<width;c++){
   const k=[r,c].join(":"), v=cells.get(k), el=document.createElement("div");
   if(!v){el.className="void";board.append(el);continue;}
   const t=document.createElement("input");t.inputMode="text";t.autocomplete="off";t.spellcheck=false;t.dataset.key=k;
   t.setAttribute("aria-label",v.members.map(i=>clues[i].i+" "+(clues[i].d?"lodrätt":"vågrätt")).join(" / ")+" · rad "+(r+1)+", kolumn "+(c+1));
-  t.value=st.values[k]??"";el.className="tile";el.append(t);v.el=el;v.input=t;
-  if(v.starts.length){const badge=document.createElement("span");badge.className="digit";badge.textContent=clues[v.starts[0]].i;el.append(badge);}
+  t.tabIndex=-1; t.value=st.values[k]??"";el.className="tile";el.append(t);v.el=el;v.input=t;
+  if(v.starts.length){
+    const starts=document.createElement("div");starts.className="word-starts";
+    for(const idx of v.starts){
+      const clue=clues[idx], b=document.createElement("button");b.type="button";
+      b.dataset.clue=idx;b.className="word-start";b.textContent=clue.i+(clue.d?"↓":"→");
+      b.title="Visa bilden och frågan: "+clue.title;b.setAttribute("aria-label",clue.i+(clue.d?" lodrätt: ":" vågrätt: ")+clue.title+". Visa bild och fråga");
+      b.addEventListener("click",()=>{open(idx,true);if(matchMedia("(max-width:700px)").matches)q("question-title").focus({preventScroll:true})});
+      starts.append(b);
+    }el.append(starts);
+  }
   let repeat=false;
   t.addEventListener("pointerdown",()=>{repeat=v.members.includes(st.active)&&document.activeElement===t});
 
   t.addEventListener("click",()=>{choose(v.members,repeat);t.select()});
   t.addEventListener("focus",()=>{if(!v.members.includes(st.active))choose(v.starts.length?v.starts:v.members,false)});
-  t.addEventListener("input",()=>{if(locked(v)){t.value=v.want;step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
+  t.addEventListener("input",()=>{clearGridFeedback();if(locked(v)){t.value=v.want;step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
   t.addEventListener("keydown",ev=>{
-    if(ev.key===" "&&v.members.length>1){ev.preventDefault();choose(v.members,true)}
-    if(ev.key==="Enter"){ev.preventDefault();showBoard(false);q("word").focus()}
+   if((ev.key===" ")&&v.members.length>1&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();choose(v.members,true);return}
+   if(ev.key==="Enter"){ev.preventDefault();checkGridWord();return;}
+   if(ev.key==="Escape"){ev.preventDefault();q("jump").focus();return;}
     if(ev.key==="Backspace"&&!t.value){ev.preventDefault();step(k,-1)}
     const a={ArrowUp:[-1,0],ArrowDown:[1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[ev.key];
-    if(a){ev.preventDefault();cells.get([r+a[0],c+a[1]].join(":"))?.input.focus()}
+    if(a){ev.preventDefault();const direction=a[0]?1:0;const directional=v.members.find(i=>clues[i].d===direction);if(directional!==undefined&&directional!==st.active)open(directional,false); const next=cells.get([r+a[0],c+a[1]].join(":"));next?.input.focus();next?.input.select();}
   });
   board.append(el);
 }
 for(const [i,x] of clues.entries()){const btn=document.createElement("button");btn.type="button";btn.textContent=x.i+(x.d?" ↓ ":" → ")+x.title;btn.onclick=()=>open(i,true);q("sequence").append(btn);seq.push(btn)}
-for(const [name,url] of new Map(Object.values(sources).map(z=>[z[0],z[1]]))){const li=document.createElement("li"),a=document.createElement("a");a.textContent=name;a.href=url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);q("refs").append(li)}
-function choose(av,repeat){let now=av.indexOf(st.active);const i=now<0?av[0]:repeat&&av.length>1?av[(now+1)%av.length]:st.active;open(i,false);}
+for(const [name,url] of new Map(clues.map(x=>sources[x.ref]))){const li=document.createElement("li"),a=document.createElement("a");a.textContent=name;a.href=url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);q("refs").append(li)}
+function choose(av,repeat){let now=av.indexOf(st.active);const i=now<0?av[0]:repeat&&av.length>1?av[(now+1)%av.length]:st.active;if(i!==st.active)open(i,false);}
+function clearGridFeedback(){for(const k of feedbackKeys){cells.get(k)?.el.classList.remove("partial","err");}feedbackKeys.clear();}
+function focusCurrent(){showBoard(true);const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
+function describeWrong(x, chars){
+ clearGridFeedback(); let right=0, wrong=0, missing=0;
+ coords(x).forEach((k,i)=>{const v=cells.get(k), ch=chars[i];if(!ch){missing++;return;}const ok=ch===x.a[i];if(ok)right++;else wrong++;if(!locked(v)){v.el.classList.add(ok?"partial":"err");feedbackKeys.add(k);}});
+ return [right+" på rätt plats",wrong+" fel",missing+" tomma rutor"].join(" · ");
+}
+function acceptWord(x){clearGridFeedback();delete st.drafts[st.active];coords(x).forEach((k,i)=>st.values[k]=x.a[i]);if(!st.solved.includes(st.active))st.solved.push(st.active);refresh(true);}
+function checkGridWord(){
+ const x=clues[st.active], chars=coords(x).map(k=>st.values[k]??"");
+ if(x.num!==null&&Number(st.math[st.active])!==x.num){showBoard(false);say(q("numfeedback"),"Kontrollera talet först.",false);q("num").focus();return;}
+ if(chars.join("")===x.a){acceptWord(x);say(q("gridnote"),"Rätt! Hela ordet stämmer.",true);}
+ else say(q("gridnote"),describeWrong(x,chars),false);
+}
+q("checkwordgrid").onclick=checkGridWord;
 function step(k,move){const a=coords(clues[st.active]);let pos=a.indexOf(k)+move;while(a[pos]&&locked(cells.get(a[pos])))pos+=move;const next=cells.get(a[pos]);if(next){next.input.focus();next.input.select();}}
 function say(el,s,ok=null){el.textContent=s;el.className=ok===true?"good":ok===false?"bad":""}
 function locked(v){return v.members.some(i=>solved(clues[i]))}
@@ -104,7 +145,7 @@ function revealWord(){
 }
 function refresh(fromGrid=false){
   const cur=clues[st.active], keys=new Set(coords(cur));
-  for(const [k,v] of cells){v.el.classList.toggle("member",keys.has(k));v.el.classList.toggle("outside",!!st.filter&&!v.members.some(i=>clues[i].scene===st.filter));v.el.classList.toggle("current",k===cur.r+":"+cur.c);v.el.classList.toggle("done",locked(v));v.input.readOnly=locked(v);if(v.input.value!==(st.values[k]??""))v.input.value=st.values[k]??""}
+  const entry=coords(cur).find(k=>!locked(cells.get(k)))??coords(cur)[0];for(const [k,v] of cells){v.input.tabIndex=k===entry?0:-1;v.el.classList.toggle("member",keys.has(k));v.el.classList.toggle("outside",!!st.filter&&!v.members.some(i=>clues[i].scene===st.filter));v.el.classList.toggle("current",k===cur.r+":"+cur.c);v.el.classList.toggle("done",locked(v));v.input.readOnly=locked(v);if(v.input.value!==(st.values[k]??""))v.input.value=st.values[k]??""}
   q("progress").value=clues.filter(solved).length;
   q("tally").textContent=q("progress").value+" av "+clues.length+" lösta";
   for(const [i,b] of seq.entries()){b.hidden=!!st.filter&&clues[i].scene!==st.filter;b.setAttribute("aria-current",String(i===st.active))}
@@ -113,36 +154,44 @@ function refresh(fromGrid=false){
  q("word").readOnly=solved(cur);q("word").setAttribute("aria-description",coords(cur).map((k,i)=>locked(cells.get(k))?"Bokstav "+(i+1)+" är "+st.values[k]:"").filter(Boolean).join(". "));
  q("answer").classList.toggle("solved",solved(cur));
  q("cross").hidden=clues.every(solved);
- q("source").textContent=solved(cur)?"Källa":"Öppna källa";
- q("source").title=solved(cur)?sources[cur.ref][0]:"Öppna källan i en ny flik";
+ q("source").textContent=sources[cur.ref][0]+" ↗";
+ q("source").title="Öppnas i en ny flik";
  q("activeword").textContent=cur.i+(cur.d?" ↓ ":" → ")+cur.title;
- q("gridnote").textContent="";
  if(fromGrid)wordView(cur);save();
 }
 function open(i,scroll=false){
  const x=clues[i];if(!x)return;
  if(q("overview").open)q("overview").close();
  if(scroll)showBoard(false);
- st.active=i;
- q("extra").hidden=![6,11].includes(i);
+  const changed=st.active!==i||!q("question-title").textContent;
+  if(changed){clearGridFeedback();say(q("gridnote"),"");}
+  st.active=i;
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(changed&&!reduced)q("panel").animate([{opacity:.58,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:190,easing:"ease-out"});
+  q("extra").hidden=![6,11].includes(i);
  if(!q("extra").hidden)q("detail").src=photo(i===6?4:2);
  
- const track="audio/q"+String(i+1).padStart(2,"0")+".mp3?v=4";
- if(narration.getAttribute("src")!==track){
-   q("restart").hidden=q("speed").hidden=true;narration.pause(); narration.setAttribute("src",track); audioState("Lyssna",""); 
- }
+  const track=x.audio===false||i>=DATA.legacy_count?null:"audio/q"+String(i+1).padStart(2,"0")+".mp3?v=4";
+  if(narration.getAttribute("src")!==track){
+    q("restart").hidden=q("speed").hidden=true;narration.pause();
+    if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
+    audioState("Lyssna","");
+  }
+  q("play").hidden=buttonListen.hidden=!track;
+  q("noaudio").hidden=!!track;
  if(st.filter&&x.scene!==st.filter){st.filter="";q("scene").value=""}
  const media=q("sceneimg").parentElement;
  if(media.dataset.index!==String(i)){q("sceneimg").src=photo(i);media.dataset.index=String(i);media.dataset.scene=x.scene;media.classList.remove("playing")}
- q("preview").src=photo(i);q("preview").alt=descriptions[i];q("sceneimg").alt=descriptions[i];q("panel").dataset.scene=x.scene;q("motion").hidden=!["back","sno","bock"].includes(x.scene)||matchMedia("(prefers-reduced-motion: reduce)").matches;
+ q("preview").src=photo(i);q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=!["back","sno","bock"].includes(x.scene)||matchMedia("(prefers-reduced-motion: reduce)").matches;
  q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0];
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
- q("question-title").textContent=x.title;q("question").textContent=x.q;
+ q("question-title").textContent=x.title;q("question").textContent=x.q;q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);
 
- q("source").href=sources[x.ref][1];
+  q("source").href=sources[x.ref][1];q("source").title=sources[x.ref][0];
+  q("scene-label").hidden=i<DATA.legacy_count;q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
  wordView(x);q("caption").textContent=x.q;
  q("length").textContent=x.a.length+" bokstäver";
- q("hint").textContent=x.hint;q("why").textContent=x.why;q("hint").hidden=true;q("help").setAttribute("aria-expanded","false");if(i===16)q("hint").textContent="Två förhållanden är lika. Vad heter en sådan likhet? Ordet börjar på P.";
+ q("hint").textContent=x.hint;q("why").textContent=x.why;q("hint").hidden=true;q("help").setAttribute("aria-expanded","false");
  q("panel").classList.toggle("mathView",x.num!==null);q("math").hidden=x.num===null;q("num").value=st.numbers[i]??st.math[i]??"";
  say(q("feedback"),"");say(q("numfeedback"),"");refresh();
  if(!cells.has(document.activeElement.dataset.key))revealWord();
@@ -162,17 +211,15 @@ q("answer").addEventListener("submit",e=>{
  const typed=letter(q("word").value);
  if(typed!==x.a){
  const clash=coords(x).findIndex((k,i)=>locked(cells.get(k))&&typed[i]!==st.values[k]);
- const msg=typed.length!==x.a.length?"Du har skrivit "+typed.length+" bokstäver. Ordet har "+x.a.length+".":clash>=0?"Bokstav "+(clash+1)+" behöver vara "+x.a[clash]+" för att passa i krysset.":"Försök igen. Du kan få en ledtråd ovanför svaret.";
- say(q("feedback"),msg,false);q("word").focus();return;
+ const msg=typed.length!==x.a.length?"Du har skrivit "+typed.length+" bokstäver. Ordet har "+x.a.length+".":clash>=0?"Titta på korsningen vid bokstav "+(clash+1)+".":"Försök igen.";
+ say(q("feedback"),msg+" "+describeWrong(x,[...typed]),false);q("word").focus();return;
  }
- delete st.drafts[st.active];
- coords(x).forEach((k,i)=>{st.values[k]=x.a[i];cells.get(k).el.classList.remove("err")});
- if(!st.solved.includes(st.active))st.solved.push(st.active);
- say(q("feedback"),"Rätt! "+x.a.toLocaleLowerCase("sv")+" passar.",true);refresh(true);q("explain").scrollIntoView({block:"nearest"});
+ acceptWord(x);
+ say(q("feedback"),"Rätt! "+x.a.toLocaleLowerCase("sv")+" passar.",true);refresh(true);q("explain").scrollIntoView({block:"nearest"});q("why").focus({preventScroll:true});
 });
 q("checkall").onclick=()=>{q("overview").close();showBoard(true);
  for(const [i,x] of clues.entries())if(spelling(x)===x.a&&(x.num===null||Number(st.math[i])===x.num))if(!st.solved.includes(i))st.solved.push(i);
- for(const [k,v] of cells)v.el.classList.toggle("err",!!st.values[k]&&st.values[k]!==v.want);
+ clearGridFeedback();for(const [k,v] of cells)if(st.values[k]&&st.values[k]!==v.want){v.el.classList.add("err");feedbackKeys.add(k);}
  refresh(true);say(q("gridnote"),q("progress").value+" lösta frågor. Felaktiga bokstäver är markerade. Räknefrågor behöver också ett kontrollerat tal.");
 };
 q("scene").onchange=()=>{st.filter=q("scene").value;refresh()};
@@ -181,22 +228,26 @@ function showBoard(on){
  document.body.classList.toggle("boardMode",on);
  redrawSize();if(on)revealWord();
 }
-q("jump").onclick=()=>showBoard(false);
-q("backgrid").onclick=()=>showBoard(true);
+q("jump").onclick=()=>{showBoard(false);q("question-title").focus({preventScroll:true});};
+q("backgrid").onclick=focusCurrent;
+q("writegrid").onclick=focusCurrent;
+for(const [i,x] of clues.entries()) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title,String(i)));
+q("choose-word").onchange=()=>{open(Number(q("choose-word").value),false);if(matchMedia("(max-width:700px)").matches){showBoard(false);q("question-title").focus({preventScroll:true})}};
 q("fit").onclick=()=>{st.fit=!st.fit;q("fit").setAttribute("aria-pressed",String(st.fit));q("fit").textContent=st.fit?"Förstora":"Visa hela";redrawSize();revealWord()};
 function redrawSize(){
  const box=board.parentElement;
  if(!box.clientWidth)return;
  const w=(box.clientWidth-16)/width-1,h=(box.clientHeight-16)/height-1;
- const size=st.fit?Math.min(w,h):Math.min(42,w);
+ const size=st.fit?Math.min(w,h):Number(q("grid-size").value);
  board.style.setProperty("--tile",Math.max(11,Math.floor(size))+"px");
  board.classList.toggle("tiny",size<24);
 }
+q("grid-size").addEventListener("input",()=>{st.fit=false;q("fit").setAttribute("aria-pressed","false");q("fit").textContent="Visa hela";redrawSize();revealWord()});
 window.addEventListener("resize",()=>{redrawSize();revealWord()});
 q("motion").onclick=()=>{const m=q("motion").parentElement;m.classList.remove("playing");void m.offsetWidth;m.classList.add("playing")};
 q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;st.values={};st.drafts={};st.numbers={};st.solved=[];st.math={};st.filter="";q("scene").value="";for(const v of cells.values())v.el.classList.remove("err");say(q("gridnote"),"");open(0,true);};
 const mediaDialog=q("media-dialog");
-function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=descriptions[i];if(i!==st.active)open(i,false);if(!mediaDialog.open)mediaDialog.showModal();}
+function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(i!==st.active)open(i,false);if(!mediaDialog.open)mediaDialog.showModal();}
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 q("extra").onclick=()=>{const j=st.active===6?4:2;q("sceneimg").src=photo(j);q("sceneimg").alt=descriptions[j];mediaDialog.showModal()};
 let closingTrack;mediaDialog.addEventListener("beforetoggle",e=>{if(e.newState==="closed")closingTrack=narration.getAttribute("src")});
@@ -239,7 +290,7 @@ q("random").onclick=()=>{
  if(pool.length)open(clues.indexOf(pool[Math.floor(Math.random()*pool.length)]),true);
  else open(clues.findIndex(x=>!solved(x)),true);
 };
-q("play").onclick=()=>{q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
+q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
 q("restart").onclick=()=>{narration.currentTime=0;if(narration.paused)buttonListen.click()};
 q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.playbackRate<1?1.15:1;narration.defaultPlaybackRate=narration.playbackRate=rate;q("speed").textContent=String(rate).replace(".",",")+"×"};
 narration.addEventListener("timeupdate",()=>{if(Number.isFinite(narration.duration))q("time").textContent=Math.floor(narration.currentTime)+" / "+Math.ceil(narration.duration)+" s"});
@@ -255,6 +306,6 @@ q("cross").onclick=()=>{
  if(next!=null)open(next,true)
 };
 q("full").hidden=!document.fullscreenEnabled;
-q("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{q("full").hidden=true}};
-document.addEventListener("fullscreenchange",()=>{q("full").title=document.fullscreenElement?"Lämna helskärm":"Helskärm";q("full").setAttribute("aria-label",q("full").title)});
-redrawSize();open(st.active);
+q("full").onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{say(q("gridnote"),"Helskärm är inte tillgängligt just nu.",false);}};
+document.addEventListener("fullscreenchange",()=>{q("full").title=document.fullscreenElement?"Lämna helskärm":"Helskärm";q("full").setAttribute("aria-label",q("full").title);redrawSize();revealWord()});
+if(matchMedia("(max-width:700px)").matches)showBoard(true);redrawSize();open(st.active);
