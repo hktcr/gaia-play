@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f5f2e9">
+<meta name="description" content="Interaktiv NO-simulering om människans släktträd, fossila spår och naturligt urval i två populationer.">
+<title>Evolution utan stege · NO-labbet</title>
+<style>
+:root{color-scheme:light;--bg:#f4f1e8;--paper:#fffdf7;--ink:#172a27;--muted:#52645f;--wash:#e7eee6;--line:#cbd5c8;--green:#226052;--rust:#9b422a;--blue:#354d77;--pale:#f7ecdb;--rail:#929f90;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;font-size:16px;background:var(--bg);color:var(--ink)}*{box-sizing:border-box}[hidden]{display:none!important}body{margin:0}button,input,select{font:inherit}button,select{min-height:44px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);padding:.55rem .85rem;font-weight:650}button{cursor:pointer}button:disabled{opacity:.52;cursor:default}button:hover:not(:disabled){background:var(--wash);border-color:#708b80}a{color:var(--green);text-underline-offset:.2em}button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #226052;outline-offset:3px}input[type=range]{accent-color:var(--green);min-height:35px;width:100%;margin:0}input[type=checkbox]{accent-color:var(--green);width:1.15rem;height:1.15rem}p{line-height:1.55}.wrap{max-width:1450px;margin:auto;padding:0 clamp(12px,3vw,46px) 2rem}.top{position:relative;display:grid;grid-template-columns:1fr minmax(180px,23%);gap:.6rem;align-items:end;padding:clamp(16px,3.8vw,52px) 0 1.1rem;border-bottom:1px solid var(--line)}.eyebrow{font-size:.77rem;letter-spacing:.14em;text-transform:uppercase;font-weight:780;color:var(--green);margin:0}.top h1{font:500 clamp(2.5rem,5.6vw,5.1rem)/.98 Georgia,serif;letter-spacing:-.043em;margin:.26em 0 .11em}.lead{font-size:clamp(1rem,1.8vw,1.24rem);max-width:64ch;margin:.62rem 0 0}.lead strong{color:var(--green)!important}.top-right{justify-self:end;display:grid;gap:.45rem;justify-items:end}.top-right svg{width:min(190px,15vw);height:auto;color:#657e70}.mini{font-size:.86rem;color:var(--muted);margin:0}.navigation{display:flex;gap:.5rem;flex-wrap:wrap;margin:1.05rem 0}.tab{text-align:left}.tab[aria-selected=true]{border-color:var(--ink);background:var(--ink);color:white}.tab[aria-selected=true]:hover{background:#29443e;color:white}.tab .num{font-variant-numeric:tabular-nums;opacity:.72;margin-right:.32rem}.layout{display:grid;grid-template-columns:minmax(0,1.8fr) minmax(250px,1fr);gap:clamp(.65rem,1.6vw,1.25rem);align-items:start}.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:clamp(.8rem,2vw,1.34rem);min-width:0}.card.main-card{padding:clamp(.65rem,1.75vw,1.3rem)}h2{font:500 clamp(1.7rem,3.25vw,2.7rem)/1.07 Georgia,serif;letter-spacing:-.016em;margin:.3rem 0 .75rem}h3{font-size:1.02rem;margin:.5rem 0 .34rem}label{font-weight:650}output{font-variant-numeric:tabular-nums}.controlbar{display:flex;flex-wrap:wrap;align-items:end;gap:.45rem .7rem}.primary{background:var(--green);color:white;border-color:var(--green)}.primary:hover:not(:disabled){background:#164a3e;color:white}.slider-wrap{flex:1 1 270px;min-width:0}.row{display:flex;justify-content:space-between;align-items:center;gap:.4rem;flex-wrap:wrap}.stamp{font-size:.875rem;border-radius:20px;padding:.18rem .62rem;background:var(--wash);color:#24483d;font-weight:700}.diagram{display:block;width:100%;height:auto;overflow:visible;user-select:none}.diagram text{font-family:system-ui,sans-serif;fill:var(--ink);font-weight:650}.figure{margin:.5rem 0 .6rem}.timeline-note{min-height:3rem;padding:.65rem .82rem;background:var(--wash);border-radius:8px;margin:.4rem 0 0}.legend{display:flex;flex-wrap:wrap;gap:.25rem .95rem;margin:.55rem 0;font-size:.88rem;color:var(--muted)}.swatch{display:inline-block;width:19px;border-top:3px solid var(--green);vertical-align:middle;margin-right:.28rem}.swatch.b{border-color:var(--rust);border-top-style:dashed}.swatch.historical{border-color:var(--rail);border-top-style:dotted}.side p{margin:.4rem 0 .8rem}.lesson{padding:.75rem .84rem;background:var(--pale);border-left:3px solid #ae724c;border-radius:6px;margin-top:.85rem}.lesson p{margin:.24rem 0}.truth{padding:.7rem 0;border-top:1px solid var(--line)}.truth:last-child{padding-bottom:0}.truth p{margin:.16rem 0 .33rem}.fact-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.75rem}.fact{position:relative}.fact[aria-pressed=true]{background:var(--wash);border-color:var(--green)}.factno{display:block;font:500 clamp(1.3rem,3vw,2.1rem) Georgia,serif;color:var(--green);margin-bottom:.22rem}.facts button{width:100%;text-align:left}.fact-detail{margin-top:.75rem;min-height:13rem}.proof-columns{display:grid;grid-template-columns:1fr 1fr;gap:1rem}.proof-columns>div{border-top:1px solid var(--line);padding-top:.2rem}.step-line{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:.65rem}.choice label{display:block;margin-bottom:.3rem}.choice select{width:100%;white-space:normal}.sim-actions{margin-top:.8rem}.sim-readout{display:grid;grid-template-columns:1fr 1fr;gap:.6rem}.pop{padding:.56rem .65rem;background:var(--wash);border-left:3px solid var(--green);border-radius:6px}.pop.b{background:#f5e8e1;border-left-color:var(--rust)}.pop strong{font-size:1.32rem;font-variant-numeric:tabular-nums;white-space:nowrap}.pop small{color:var(--muted);display:block}.ann{min-height:2.6rem;color:var(--muted);font-size:.92rem;margin:.6rem 0 0}.rule{margin-top:.66rem;font-size:.93rem}.rule summary,.sources summary{font-weight:750;cursor:pointer}.rule p{margin-bottom:0}.sources{margin-top:1rem;font-size:.92rem}.sources ul{padding-left:1.25rem}.sources li{padding:.37rem 0;line-height:1.45}.question-workers{display:grid;gap:.6rem}.question-workers button{display:block;width:100%;text-align:left}.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.nojs{margin:1rem 0}.screen-note{font-size:.86rem;color:var(--muted);margin:.4rem 0}.controls-top{margin-bottom:.6rem}.closing{font-size:.88rem;color:var(--muted);margin:.8rem 0 0}.full-mode{background:var(--bg);overflow:auto;width:100%;height:100%}.full-mode .top{padding:1rem 0 .65rem}.full-mode .top h1{font-size:clamp(2rem,4vw,3.5rem)}.full-mode .top-right svg{display:none}
+@media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr) auto;align-items:end}.top-right svg{display:none}.top-right button{padding:.42rem .52rem}.lead{font-size:.99rem}.fact-detail{min-height:0}}
+@media(max-width:480px){.top{grid-template-columns:minmax(0,1fr)}.top-right{justify-items:start;justify-self:start;margin-top:.15rem}.navigation{gap:.3rem}.tab{padding:.45rem .55rem;font-size:.88rem}.tab .num{display:none}.fact-grid,.proof-columns{grid-template-columns:1fr}.factno{display:inline;margin-right:.4rem;font-size:1.2rem}.step-line{gap:.45rem}.tab{flex:1 1 auto}.controlbar button{font-size:.91rem;padding:.44rem .6rem}.sim-actions{gap:.4rem}}
+@media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="lesson" class="full-mode"><div class="wrap">
+<header class="top">
+<div><p class="eyebrow">NO-labbet · Evolution · Högstadiet</p><h1>Evolution utan stege</h1><p class="lead">Människan härstammar inte från dagens schimpanser. <strong>Vi är människoapor och delar en förfader med dem.</strong> Följ grenarna och testa hur en ärftlig egenskap kan bli vanligare.</p></div>
+<div class="top-right"><svg viewBox="0 0 185 79" aria-hidden="true"><path d="M7 67h31c20 0 26-10 43-20l24-17h69M40 66c19 0 31 1 47 4h88M107 30c17 0 25-16 40-20h28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="67" r="4" fill="currentColor"/><circle cx="175" cy="70" r="4" fill="#9b422a"/><circle cx="175" cy="10" r="4" fill="currentColor"/><circle cx="175" cy="30" r="4" fill="#354d77"/></svg><button id="full" type="button" hidden>Helskärm</button></div>
+</header>
+<nav class="navigation" role="tablist" aria-label="Välj moment">
+<button class="tab" id="tab-tree" aria-selected="true" aria-controls="tree" role="tab"><span class="num">01</span> Släktträdet</button>
+<button class="tab" id="tab-fossil" aria-selected="false" aria-controls="fossil" role="tab" tabindex="-1"><span class="num">02</span> Fossilspåren</button>
+<button class="tab" id="tab-model" aria-selected="false" aria-controls="model" role="tab" tabindex="-1"><span class="num">03</span> Urvalslabbet</button>
+</nav>
+<noscript><p class="card nojs">Interaktionen behöver JavaScript. Huvudidén: människor och dagens schimpanser är släktingar, inte förfader och efterkommande.</p></noscript>
+<section id="tree" role="tabpanel" aria-labelledby="tab-tree">
+<div class="layout">
+<article class="card main-card">
+<p class="eyebrow">Gemensam förfader · separata grenar</p><h2>Följ grenarna framåt</h2>
+<div class="controlbar controls-top"><div class="slider-wrap"><div class="row"><label for="time">Tid i släktträdet</label><output class="stamp" id="timeLabel" for="time">Idag</output></div><input id="time" type="range" min="0" max="90" value="90" step="1"></div><button id="treeStart" type="button">Till början</button><button id="treePlay" type="button" class="primary">Spela tiden</button></div>
+<figure class="figure"><svg class="diagram" id="treeSvg" role="img" aria-labelledby="treeSvgTitle treeSvgDesc" viewBox="0 0 760 343"><title id="treeSvgTitle">Förenklat släktträd med gorillagrenen, schimpansernas och bonoboernas gren samt människogrenen</title><desc id="treeSvgDesc">Grenarna är lika nutida. Streckningen visar vilka linjer som nåtts vid den valda tiden. Den gemensamma förfaderpopulationens exakta ålder och utseende är osäkra.</desc></svg><figcaption id="treeNote" class="timeline-note" aria-live="polite"></figcaption></figure>
+<p class="screen-note">Schemat visar bara ett utsnitt. Förgreningarnas form är förenklad; bara intervallet för människors och schimpansers/bonoboers gemensamma ursprung är särskilt markerat. Ma betyder miljoner år sedan.</p>
+</article>
+<aside class="card side">
+<p class="eyebrow">Stanna upp</p><h2>Från samma gren?</h2>
+<div class="truth"><h3>Inte dagens apor</h3><p>En schimpans är inte en oförändrad bild av hur vår gemensamma förfader såg ut. Även schimpansers och bonoboers gren har förändrats sedan den skildes från vår.</p></div>
+<div class="truth"><h3>Förfadern var en population</h3><p>En del av en äldre population fick färre ungar tillsammans med en annan del över tid. När genflödet minskade kunde grupperna efter hand utvecklas åt olika håll.</p></div>
+<div class="lesson"><strong>Fråga klassen</strong><p>Om en människa och en schimpans följer sina respektive grenar bakåt, var möts de?</p></div>
+</aside>
+</div>
+</section>
+<section id="fossil" role="tabpanel" aria-labelledby="tab-fossil" hidden>
+<div class="layout">
+<article class="card main-card facts"><p class="eyebrow">Skillnad på fynd och förklaring</p><h2>Vad kan spåren visa?</h2>
+<div id="facts" class="fact-grid"><button class="fact" type="button" aria-pressed="true" data-fact="0"><span class="factno">4,4 miljoner år</span><em>Ardipithecus</em></button><button class="fact" type="button" aria-pressed="false" data-fact="1"><span class="factno">3,66 miljoner år</span>Laetolis fotspår</button><button class="fact" type="button" aria-pressed="false" data-fact="2"><span class="factno">Nutid</span>Energin vid gång</button></div>
+<div class="fact-detail card" aria-live="polite"><p class="eyebrow" id="factType"></p><h3 id="factTitle"></h3><div class="proof-columns"><div><h3>Det här stöder belägget</h3><p id="factKnown"></p></div><div><h3>Det visar inte</h3><p id="factUnknown"></p></div></div><a id="factSource" target="_blank" rel="noopener noreferrer">Läs källan</a></div>
+</article>
+<aside class="card side"><p class="eyebrow">Gång först</p><h2>Gå är inte samma sak som springa</h2><p>En individ kan resa sig utan att dess arvsanlag ändras. Evolutionär förändring handlar om att <strong>ärftliga varianter</strong> blir vanligare eller ovanligare över generationerna.</p><p>Mer regelbunden gång på två ben utvecklades långt före vår art. Varför den först gynnades vet vi inte säkert. Långdistanslöpning är en annan fråga och ska inte förklara de tidigaste stegen här.</p><details class="rule"><summary>Kan löpning ha gynnats senare?</summary><p>Ett förslag är att tidiga arter i släktet <em>Homo</em> senare utvecklade drag som gjorde uthållig löpning lättare. Författarna pekar bland annat på hur kroppen stabiliseras vid löpning. Det är en hypotes om ett senare skeende, inte belägg för att de första tvåbenta formerna uppstod för att de behövde springa. <a href="https://www.nature.com/articles/nature03052" target="_blank" rel="noopener noreferrer">Bramble &amp; Lieberman (2004)</a>.</p></details><div class="lesson"><strong>Fråga klassen</strong><p>Vad skulle du behöva veta utöver fotspåren för att förklara <em>varför</em> tvåbent gång blev vanligare?</p></div></aside>
+</div>
+</section>
+<section id="model" role="tabpanel" aria-labelledby="tab-model" hidden>
+<div class="layout">
+<article class="card main-card"><p class="eyebrow">Tankeexperiment · inte en rekonstruktion</p><h2>Samma start, olika villkor</h2>
+<div class="step-line"><div class="choice"><label for="envA">Villkor i population A</label><select id="envA"><option value="fav" selected>Varianten gynnas</option><option value="neutral">Ingen skillnad</option><option value="cost">Varianten missgynnas</option></select></div><div class="choice"><label for="envB">Villkor i population B</label><select id="envB"><option value="fav">Varianten gynnas</option><option value="neutral" selected>Ingen skillnad</option><option value="cost">Varianten missgynnas</option></select></div></div>
+<div class="controlbar sim-actions"><button type="button" id="simPlay" class="primary">Starta simulering</button><button type="button" id="one">En generation</button><button type="button" id="reset">Börja om</button><label class="row"><input type="checkbox" id="drift"> Lägg till slump</label></div>
+<div class="legend" aria-hidden="true"><span><i class="swatch"></i>Population A, heldragen</span><span><i class="swatch b"></i>Population B, streckad</span></div>
+<figure class="figure"><svg id="plot" class="diagram" viewBox="0 0 760 300" role="img" aria-labelledby="plotTitle plotDesc"><title id="plotTitle">Andel med varianten över generationer</title><desc id="plotDesc">Populationerna börjar med samma andel. Resultaten anges också i siffror under diagrammet.</desc></svg></figure>
+<div class="sim-readout"><div class="pop"><small>Population A</small><strong id="pctA">20 %</strong></div><div class="pop b"><small>Population B</small><strong id="pctB">20 %</strong></div></div>
+<p class="ann" id="simStatus" role="status">Generation 0 av 40.</p>
+<details class="rule"><summary>Vad antar modellen?</summary><p>Modellen börjar med 20 % med en tänkt ärftlig variant. Vid lika villkor får båda varianterna lika många avkommor i genomsnitt. När den valda varianten gynnas eller missgynnas får dess bärare i genomsnitt 15 % fler respektive färre avkommor. Med slump på dras 100 individer i varje ny generation; då kan andelen röra sig även utan skillnad i avkomma. Inget genflöde, inga nya mutationer, bara en förenklad variant. Talen är påhittade och säger inget om den historiska hastigheten eller det verkliga antalet gener.</p></details>
+</article>
+<aside class="card side"><p class="eyebrow">Välj · förutsäg · jämför</p><h2>Vad händer med andelen?</h2><p>Tänk dig en ärftlig variant som i vissa villkor underlättar effektiv tvåbent gång. Om bärarna i just de villkoren i genomsnitt får fler ungar som kan föra varianten vidare, kan den bli vanligare.</p><div class="lesson"><strong>Prova det här</strong><p>Kör först A med fördel och B utan skillnad. Förutsäg vad som händer om du byter villkor mellan A och B. Kör sedan båda på <strong>Ingen skillnad</strong> och jämför med och utan slump. Ändrar du villkor börjar båda om på samma startandel.</p></div><p>Populationerna A och B är <strong>inte</strong> människors och schimpansers historiska grenar. Modellen visar en möjlig mekanism, inte hur två arter uppstod eller hur människor faktiskt började gå på två ben.</p></aside>
+</div>
+</section>
+<section class="card sources" aria-label="Källor och lärarstöd"><details><summary>Källor och lärarstöd</summary><ul>
+<li><a href="https://humanorigins.si.edu/education/frequently-asked-questions" target="_blank" rel="noopener noreferrer">Smithsonian Human Origins: gemensamt ursprung och släktträd</a>. Uppskattning för människans och schimpanslinjens gemensamma ursprung: 6–8 miljoner år.</li>
+<li><a href="https://doi.org/10.1126/science.1175831" target="_blank" rel="noopener noreferrer">Lovejoy m.fl. (2009), <em>Science</em>: bäcken och lårben hos <em>Ardipithecus ramidus</em></a>. Anatomins kombination av drag och vad den kan säga om rörelsesättet.</li>
+<li><a href="https://www.nature.com/articles/s41586-021-04187-7" target="_blank" rel="noopener noreferrer">McNutt m.fl. (2021), <em>Nature</em>: tvåbenta gångspår i Laetoli</a>. Jämför avtryck från olika spårsträckor; håll isär själva fyndet och artbestämningen.</li>
+<li><a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC1941460/" target="_blank" rel="noopener noreferrer">Sockol, Raichlen &amp; Pontzer (2007), <em>PNAS</em>: gångens energiåtgång</a>. Mätningar på nutida människor och schimpanser; möjlig mekanism, inte ett test av historiens orsak.</li>
+</ul><p><strong>Förslag för projektorn:</strong> Börja med släktträdet. Låt elever förutsäga vilken andel som ökar i urvalslabbet innan du trycker på Starta. Avsluta med skillnaden mellan vad ett fotspår kan visa och vad en modell kan förklara.</p></details></section>
+<p class="closing">Fristående NO-material. Sidan samlar inte in elevsvar.</p>
+</div></div>
+<script>
+'use strict';
+const by=id=>document.getElementById(id);
+const tabs=['tree','fossil','model'];
+function setTab(name,focus=false){
+  stopTree(); stopModel();
+  tabs.forEach(k=>{const on=k===name,b=by('tab-'+k);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;by(k).hidden=!on;if(on&&focus)b.focus();});
+  if(name==='model')drawModel(false);if(name==='tree')drawTree(false);
+}
+tabs.forEach((name,i)=>{const b=by('tab-'+name);b.addEventListener('click',()=>setTab(name));b.addEventListener('keydown',e=>{let j;if(e.key==='ArrowRight')j=(i+1)%3;if(e.key==='ArrowLeft')j=(i+2)%3;if(e.key==='Home')j=0;if(e.key==='End')j=2;if(j!==undefined){e.preventDefault();setTab(tabs[j],true);}});});
+const full=by('full');
+if(document.fullscreenEnabled){full.hidden=false;full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await by('lesson').requestFullscreen();}catch(e){full.textContent='Helskärm ej tillgänglig';}};document.addEventListener('fullscreenchange',()=>full.textContent=document.fullscreenElement?'Lämna helskärm':'Helskärm');}
+const facts=[
+ {type:'Fossila ben · Etiopien',title:'Drag för både tvåbent gång och klättring',known:'Bäcken och andra delar hos Ardipithecus ramidus har tolkats som en kombination av anpassningar för tvåbent gång på marken och fortsatt rörelse i träd.',unknown:'Vi ser inte exakt hur individen gick. Fossilet visar inte att arten var vår direkta förfader eller vad som först gynnade tvåbent gång.',source:'https://doi.org/10.1126/science.1175831'},
+ {type:'Fossila fotavtryck · Tanzania',title:'Fotspår efter gång på två ben',known:'Spåren vid Laetoli visar att tidiga släktingar i människogrenen gick på två ben för 3,66 miljoner år sedan. Det är belägg för rörelsesättet.',unknown:'Spåren visar inte när beteendet uppstod första gången, varför det blev vanligare eller vem som var direkt förfader till oss.',source:'https://www.nature.com/articles/s41586-021-04187-7'},
+ {type:'Nutida mätning · Tänkbar mekanism',title:'Effektiv gång kan spara energi',known:'I ett försök krävde människors gång mindre energi än schimpansernas. Det visar att kroppens form och gångsätt påverkar hur mycket energi det kostar att förflytta sig.',unknown:'Nutida schimpanser är inte våra förfäder. Försöket visar inte att energibesparing var den första drivkraften, och testade gång, inte löpning.',source:'https://pmc.ncbi.nlm.nih.gov/articles/PMC1941460/'}
+];
+function selectFact(i){const f=facts[i];document.querySelectorAll('[data-fact]').forEach((b,j)=>b.setAttribute('aria-pressed',j===i?'true':'false'));for(const [k,id] of [['type','factType'],['title','factTitle'],['known','factKnown'],['unknown','factUnknown']])by(id).textContent=f[k];by('factSource').href=f.source;}
+document.querySelectorAll('[data-fact]').forEach(b=>b.onclick=()=>selectFact(Number(b.dataset.fact)));selectFact(0);
+let treeTimer=null;
+const tx=by('time');
+const formatTime=t=>t===90?'Idag':(9-t/10).toLocaleString('sv-SE',{maximumFractionDigits:1})+' miljoner år sedan';
+function drawTree(announce=true){
+ const s=by('treeSvg'), t=Number(tx.value), narrow=s.clientWidth>0&&s.clientWidth<590;
+ const w=narrow?390:760,h=narrow?286:343, x0=26, end=narrow?284:612, span=end-x0, x=t=>x0+span*t/90;
+ const gor=46,ch=narrow?96:109,bo=narrow?144:160,hu=narrow?218:259,original=narrow?139:166,stem=narrow?170:190,pan=(ch+bo)/2;
+ const seg=[
+  {d:'M'+x(0)+' '+original+'H'+x(9),color:'#536c60'},
+  {d:'M'+x(9)+' '+original+'C'+x(16)+' '+original+' '+x(19)+' '+gor+' '+x(34)+' '+gor+'H'+end,color:'#354d77'},
+  {d:'M'+x(9)+' '+original+'C'+x(13)+' '+original+' '+x(15)+' '+stem+' '+x(20)+' '+stem,color:'#536c60'},
+  {d:'M'+x(20)+' '+stem+'C'+x(29)+' '+stem+' '+x(36)+' '+pan+' '+x(46)+' '+pan+'H'+x(72),color:'#226052'},
+  {d:'M'+x(72)+' '+pan+'C'+x(77)+' '+pan+' '+x(78)+' '+ch+' '+x(81)+' '+ch+'H'+end,color:'#226052'},
+  {d:'M'+x(72)+' '+pan+'C'+x(77)+' '+pan+' '+x(78)+' '+bo+' '+x(81)+' '+bo+'H'+end,color:'#226052'},
+  {d:'M'+x(20)+' '+stem+'C'+x(31)+' '+stem+' '+x(37)+' '+hu+' '+x(49)+' '+hu+'H'+end,color:'#9b422a'},
+  {d:'M'+x(76)+' '+hu+'C'+x(80)+' '+hu+' '+x(81)+' '+(hu+23)+' '+x(84)+' '+(hu+23),color:'#9b422a',side:true}
+ ];
+ const line=(d,col,w,dash='')=>'<path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
+ const yAxis=h-28; const fs=narrow?12:15;const axisMarks=[[0,'9 Ma'],[30,'6 Ma'],[60,'3 Ma'],[90,'Idag']];
+ function label(a,b,v,size=fs,anchor='start',style=''){return '<text x="'+a+'" y="'+b+'" font-size="'+size+'" text-anchor="'+anchor+'" style="'+style+'">'+v+'</text>';}
+ s.setAttribute('viewBox','0 0 '+w+' '+h);
+ const first=s.querySelector('title').outerHTML+s.querySelector('desc').outerHTML;
+ const point=(a,b,f)=>'<circle cx="'+a+'" cy="'+b+'" r="4" fill="'+f+'"/>';
+ s.innerHTML=first+
+   '<defs><clipPath id="treeClip"><rect x="0" y="0" width="'+(x(t)+1)+'" height="'+h+'"/></clipPath></defs>'+
+   '<rect x="'+x(10)+'" y="21" width="'+(x(30)-x(10))+'" height="'+(yAxis-22)+'" rx="8" fill="#e9eee2"/>'+
+   label((x(10)+x(30))/2,16,narrow?'8–6 Ma':'ca 8–6 miljoner år',narrow?10:12,'middle','fill:#31564c')+
+   seg.map(k=>line(k.d,'#bfc9be',2,'3 6')).join('')+
+   '<g clip-path="url(#treeClip)">'+seg.map(k=>line(k.d,k.color,k.side?2.4:3.3,k.side?'3 5':'')).join('')+'</g>'+
+   (t>=20?point(x(20),stem,'#314b42'):'')+
+   (t>=84?label(x(84)+3,hu+28,'×',narrow?13:18,'start','fill:#9b422a'):'')+
+   [[gor,'Gorillor','#354d77'],[ch,'Schimpanser','#226052'],[bo,'Bonoboer','#226052'],[hu,'Människor','#9b422a']].map(([y,name,col])=>point(end,y,t===90?col:'#9aab9e')+label(end+9,y+4,name,fs,'start','fill:'+(t===90?col:'#53645d'))).join('')+
+   '<path d="M'+x(t)+' 29V'+(yAxis+1)+'" stroke="#718477" stroke-width="1" stroke-dasharray="2 5"/>'+line('M'+x0+' '+yAxis+'H'+end,'#849487',1)+
+   axisMarks.map(([n,v])=>line('M'+x(n)+' '+yAxis+'v5','#849487',1)+label(x(n),yAxis+19,v,narrow?10:12,'middle')).join('');
+ const pretty=formatTime(t);by('timeLabel').textContent=pretty;tx.setAttribute('aria-valuetext',pretty);
+ if(announce||!treeTimer){
+  const n=t<10?'I början av utsnittet finns en gemensam äldre gren. Det här är ingen bild av hur populationen såg ut.':t<30?'Den skuggade zonen visar ett ungefärligt intervall på 8–6 miljoner år. Människogrenen och grenen som senare ger schimpanser och bonoboer skildes åt under en lång process.':t<90?'Grenarna fortsätter att utvecklas. Flera andra linjer har också funnits i människogrenen. Krysset i schemat är en symbol för en utdöd sidogren, inte en viss art.':'Idag finns alla fyra namngivna grupper. Ingen av dem är förfader till någon av de andra. Spola tillbaka och följ grenarna till mötet.';
+  if(by('treeNote').textContent!==n)by('treeNote').textContent=n;
+ }
+}
+function stopTree(){if(treeTimer){clearInterval(treeTimer);treeTimer=null;}by('treePlay').textContent='Spela tiden';by('treeNote').setAttribute('aria-live','polite');}
+tx.oninput=()=>{stopTree();drawTree();};by('treeStart').onclick=()=>{stopTree();tx.value=0;drawTree();};
+by('treePlay').onclick=()=>{if(treeTimer){stopTree();drawTree();return;}if(Number(tx.value)===90)tx.value=0;drawTree();by('treePlay').textContent='Pausa tiden';by('treeNote').setAttribute('aria-live','off');treeTimer=setInterval(()=>{tx.value=String(Number(tx.value)+1);drawTree(false);if(Number(tx.value)>=90){stopTree();drawTree();}},95);};
+const weights={fav:1.15,neutral:1,cost:.85};
+function expected(p,w){if(w===1||p<=0||p>=1)return p;return p*w/(p*w+(1-p));}
+function nextFrequency(p,w,randomDrift,rng=Math.random){const q=expected(p,w);if(!randomDrift)return q;let sum=0;for(let i=0;i<100;i++)if(rng()<q)sum++;return sum/100;}
+const curves={A:[.2],B:[.2]};
+let simTimer=null;
+function drawModel(say=true){
+ const s=by('plot'), narrow=s.clientWidth>0&&s.clientWidth<590,w=narrow?390:760,h=narrow?232:300, left=48, bottom=h-29, right=w-26,scale=(right-left)/40, top=20, y=n=>bottom-(bottom-top)*n, x=i=>left+scale*i;
+ const core=s.querySelector('title').outerHTML+s.querySelector('desc').outerHTML;
+ const line=(ax,ay,bx,by)=>'<line x1="'+ax+'" x2="'+bx+'" y1="'+ay+'" y2="'+by+'" stroke="#b9c9bf" stroke-width="1"/>';
+ const label=(x,y,v,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+(narrow?11:13)+'" text-anchor="'+anchor+'">'+v+'</text>';
+ s.setAttribute('viewBox','0 0 '+w+' '+h);
+ const plot=(vals,c,dash,rect)=>{const n=vals.length-1, px=x(n), py=y(vals[n]);return '<polyline points="'+vals.map((z,i)=>x(i).toFixed(2)+','+y(z).toFixed(2)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3" '+(dash?'stroke-dasharray="7 5" ':'')+'stroke-linejoin="round"/>'+
+ (rect?'<rect x="'+(px-3.5)+'" y="'+(py-3.5)+'" width="7" height="7" fill="'+c+'"/>':'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+c+'"/>');};
+ s.innerHTML=core+[0,.25,.5,.75,1].map(n=>line(left,y(n),right,y(n))+label(left-6,y(n)+4,n*100+' %','end')).join('')+[0,10,20,30,40].map(n=>line(x(n),bottom,x(n),bottom+5)+label(x(n),bottom+17,n)).join('')+plot(curves.A,'#226052',false,false)+plot(curves.B,'#9b422a',true,true);
+ const g=curves.A.length-1, a=Math.round(100*curves.A[g]),b=Math.round(100*curves.B[g]);by('pctA').textContent=a+' %';by('pctB').textContent=b+' %';by('one').disabled=g>=40;by('simPlay').disabled=g>=40;
+ const desc='Generation '+g+' av 40. A: '+a+' %. B: '+b+' %.'+(g===40?' Börja om för att jämföra nya villkor.':'');
+ if(say||!simTimer)by('simStatus').textContent=desc;by('plotDesc').textContent=desc+' A visas som heldragen grön linje, B som streckad brun linje.';
+}
+function stopModel(){if(simTimer){clearInterval(simTimer);simTimer=null;}by('simPlay').textContent=curves.A.length>1?'Fortsätt simulering':'Starta simulering';}
+function stepModel(say=true){if(curves.A.length>=41)return;for(const k of ['A','B']){const c=curves[k];c.push(nextFrequency(c.at(-1),weights[by('env'+k).value],by('drift').checked));}if(curves.A.length===41){stopModel();say=true;}drawModel(say);}
+function resetModel(){stopModel();curves.A=[.2];curves.B=[.2];by('simPlay').textContent='Starta simulering';drawModel();}
+by('one').onclick=()=>{stopModel();stepModel();};by('reset').onclick=resetModel;
+by('simPlay').onclick=()=>{if(simTimer){stopModel();drawModel();return;}if(curves.A.length>=41)return;by('simPlay').textContent='Pausa simulering';simTimer=setInterval(()=>stepModel(false),195);stepModel(false);};
+for(const id of ['envA','envB','drift'])by(id).addEventListener('change',()=>{resetModel();by('simStatus').textContent='Villkoren ändrades. Båda populationerna börjar om på 20 %.';});
+window.addEventListener('resize',()=>{if(!by('tree').hidden)drawTree(false);if(!by('model').hidden)drawModel(false);});
+drawTree();drawModel();
+</script>
+</body></html>
