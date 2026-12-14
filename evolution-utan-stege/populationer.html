@@ -1,0 +1,172 @@
+<!doctype html><html lang="sv"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Två stränder · Evolution utan stege</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1460px;padding:18px 3vw 60px;background:#f6f4ea;color:#19352e;font:16px/1.48 system-ui,sans-serif}h1,h2,h3,p{margin:0}h1,h2{font:normal clamp(36px,4vw,60px)/1.08 Georgia,serif;letter-spacing:-.04em}h2{font-size:27px}h3,small,.cap{font:700 12px/1.5 system-ui;letter-spacing:.09em;text-transform:uppercase;color:#46665a}a{color:#235e53;text-underline-offset:4px}header,.row,.controls,.labels{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}header{border-bottom:1px solid #c9d2c3;padding-bottom:10px;margin-bottom:16px}header a{font-size:14px}button,select{font:600 15px system-ui;min-height:44px;background:#fffef9;color:inherit;border:1px solid #b8c5ba;border-radius:9px;padding:8px 13px;cursor:pointer}button:hover,select:hover{border-color:#126651;background:#edf3e6}button:disabled{opacity:.55;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid #c36525;outline-offset:3px}.dark,#run{background:#164f43;color:white;border-color:#164f43}.dark:hover,#run:hover{background:#2c705e}#run{min-width:110px}.intro{margin:7px 0 18px;max-width:78ch}.layout{display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,26vw,375px);gap:18px;align-items:start}.card,details{min-width:0;background:#fffef9;border:1px solid #d6dacd;border-radius:17px;padding:17px;box-shadow:0 6px 21px #243e2a06}.stage{overflow:hidden;padding:0}.labels{padding:12px 18px}.labels strong{font:normal 24px Georgia}.labels span{color:#53695c;font-size:14px}.controls{justify-content:flex-start;padding:12px;gap:7px}.controls label{margin-left:auto}.controls select{padding-inline:6px}canvas{display:block;width:100%;height:auto;cursor:pointer}.hint{padding:0 16px 13px;font-size:14px;color:#496259}aside{display:grid;gap:14px}aside label{display:block;font-weight:600}output{font-variant-numeric:tabular-nums}input[type=range]{width:100%;margin:0;accent-color:#246956;height:32px;cursor:pointer}#east{accent-color:#a64b27}input[type=checkbox]{width:20px;height:20px;vertical-align:middle;accent-color:#246956}aside p,.fine{font-size:14px;color:#486156}.box{background:#e8f0e5;border-radius:10px;padding:12px;color:#1d483f}.card+.card,details{margin-top:16px}.warm{color:#983f20}.cool{color:#126152}svg{display:block;width:100%}.key{display:flex;gap:15px;flex-wrap:wrap;font-size:14px;font-weight:650}summary{cursor:pointer;font-weight:700}details p,details li{margin-top:10px;max-width:85ch}.buttons{display:flex;gap:6px;flex-wrap:wrap}.buttons button{flex:1;font-size:14px;padding:6px}.sep{border-top:1px solid #d7ddce;padding-top:12px}.num{font:normal 30px Georgia}dialog{border:none;border-radius:17px;color:inherit;background:#fffef9;width:min(94vw,650px);padding:20px}dialog::backdrop{background:#112e29aa}#people{max-width:100%}#ped{margin:12px auto}#record{max-height:200px;overflow:auto}#record li{margin-top:3px}#chart{margin:10px 0}.axis{font-size:13px;color:#4a665a}.controls button{white-space:nowrap}#goal{margin-top:10px}
+@media(max-width:920px){.layout{grid-template-columns:1fr;gap:12px}.left{display:contents}aside{grid-row:2}.chart{grid-row:3}.card+.card{margin-top:0}aside{grid-template-columns:1fr 1fr}aside>*{grid-column:1/-1}aside .hab{grid-column:auto}}
+@media(max-width:560px){body{padding:10px 10px 40px}.labels{padding:10px}.labels strong{font-size:20px}.labels span{font-size:12px}.intro{font-size:15px;margin-bottom:12px}.controls{padding:9px;gap:5px}.controls button,.controls select{padding:6px 8px;font-size:14px}#run{min-width:78px}.controls label{margin:0}.controls label span{display:none}aside{gap:10px}aside .hab{grid-column:1/-1}header{margin-bottom:10px}.card:not(.stage){padding:13px}.hint{font-size:13px;padding:0 10px 10px}.key{gap:6px 12px}.controls{justify-content:space-between}}
+</style>
+<header><a href="./">‹ Evolution utan stege</a><span class="cap">NO-labbet · Populationer</span></header>
+<h1>Två stränder</h1>
+<p class="intro">En population av påhittade primater lever vid en flod. Vad händer med deras sätt att röra sig om floden blir för bred att korsa?</p>
+<main class="layout"><div class="left"><section class="card stage">
+<div class="labels"><strong id="gen"></strong><span id="state"></span></div>
+<canvas id="land" width="1000" height="420" aria-label="Primater vid floden. Välj en individ under bilden för att se släkten."></canvas>
+<div class="controls"><button id="run">Starta</button><button id="step">+1 generation</button><button id="ten">+10</button><label><span>Tempo </span><select id="speed" aria-label="Tempo"><option value="1300">Lugnt</option><option value="650" selected>Normal</option><option value="160">Snabbt</option></select></label></div>
+<div class="row" style="padding:0 16px 10px;font-weight:650;font-size:14px"><span id="av" class="cool"></span><span id="born"></span><span id="ae" class="warm"></span></div><div class="hint">Varje figur är en individ. Klicka på den för att se vilka föräldrar den har. <button id="pick">Välj individ</button></div>
+</section>
+<section class="card chart"><div class="row"><h2>Hur förändras gången?</h2><button id="csv">Hämta data</button></div>
+<p class="fine">Genomsnittligt gångindex från 0 till 12. Högre värde betyder mer tvåbent gång i modellen.</p>
+<div id="chart"></div><div class="key" id="key"></div><p id="goal" class="box"></p></section></div>
+<aside class="card"><h2>Förändra landskapet</h2>
+<p>Öppna marken på ena stranden. Förutsäg vad som händer innan du startar.</p>
+<div class="hab"><label class="row cool" for="west">Väster <output id="wl"></output></label><input id="west" type="range" min="0" max="100" step="5" value="50"></div>
+<div class="hab"><label class="row warm" for="east">Öster <output id="el"></output></label><input id="east" type="range" min="0" max="100" step="5" value="50"></div>
+<button class="dark" id="split">Bredda floden och dela gruppen</button>
+<p id="river"></p>
+<div class="buttons"><button id="contrast">Skog och gräsmark</button><button id="equal">Lika miljöer</button></div>
+<div class="sep"><label><input type="checkbox" id="sel" checked> Naturligt urval</label><label><input type="checkbox" id="mut" checked> Mutationer</label></div>
+<p>Slumpen finns alltid med. Stäng av båda för att undersöka genetisk drift.</p>
+<div class="buttons"><button id="again">Ny slump</button><button id="reset">Börja om</button></div>
+<p>Ny slump behåller startindividerna och dina nuvarande inställningar.</p></aside></main>
+<details open><summary>Pröva i klassen</summary><ol><li>Starta och låt tio generationer gå. Pausa. Välj <b>Skog och gräsmark</b> och bredda floden. Vad tror du händer på respektive strand?</li><li>Gå fram 30 generationer. Jämför gruppernas medelvärden. Välj en individ på vardera sidan och följ arvet bakåt.</li><li>Öppna övergången igen. Hur snabbt förändras skillnaden? Pröva sedan lika miljöer med floden stängd. Upprepa med ny slump.</li></ol></details>
+<details><summary>Händelser i den här körningen</summary><ol id="record"></ol></details>
+<details><summary>Så fungerar modellen och så skiljer den sig från människans historia</summary>
+<p>Var och en av de 48 individerna har sex oberoende genpar. Varje kopia ger noll eller en poäng. Summan styr figurens hållning. Vi antar att högre värden ger en fördel på öppen mark och lägre i skog. Denna förenkling är en hypotes för experimentet. Verklig gång beror på många anatomiska egenskaper, utveckling och beteende.</p>
+<p>I varje generation ersätts alla vuxna av 48 ungar. Till varje unge lottas två olika föräldrar. En förälder kan få många ungar eller inga alls. Vid urval är vikten exp(0,16 × (2p − 1) × (gångindex − 6)), där p är andelen öppen mark. Utan urval är alla vikter lika. Från vardera föräldern ärvs en slumpvald kopia per genpar. Med mutationer på har varje ärvd kopia 0,3 % chans att byta värde oberoende av miljön.</p>
+<p>Vid öppen övergång blandas grupperna helt. Då används strändernas genomsnittliga miljö och föräldrar kan väljas från båda sidor. När floden breddas stannar 24 individer på varje sida. Varje grupp får därefter 24 ungar per generation. Uppdelningen kan ge olika utveckling utan att nya arter bildas. Modellen testar inte reproduktiv isolering.</p>
+<p>En individ som reser sig ändrar inte därmed sina arvsanlag. Människor, schimpanser och bonoboer härstammar från gemensamma förfäder. Ingen av grupperna är målet för evolutionen. Fossil ger stöd för tidig tvåbent gång, men vi vet inte säkert varför den först gynnades. Löpning är en separat fråga.</p>
+<p><a href="./">Utforska släktträdet och fossilen</a> · <a href="https://humanorigins.si.edu/human-characteristics/walking-upright">Smithsonian om tvåbent gång</a> · <a href="https://openstax.org/books/biology-ap-courses/pages/19-2-population-genetics">OpenStax om populationsgenetik</a></p></details>
+<dialog id="family"><div class="row"><h2>Släktträd</h2><button id="close">Stäng</button></div><p>Följ föräldrarna uppåt. Färgen anger strand vid födseln. Talet under numret är gångindex.</p><select id="people" aria-label="Individ"></select><div id="ped"></div><p id="inherit"></p><div class="buttons" id="parents"></div><button id="today">Till nuvarande generation</button></dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),land=$('land'),ctx=land.getContext('2d'),n=48;
+const fmt=x=>x.toFixed(2).replace('.',','),mean=a=>a.reduce((s,x)=>s+x.score,0)/a.length;
+let pop,hist,log,g,timer,isolated=false,spots=[],target;
+const build=(id,dna,parents=[],changes=0)=>({id,dna,parents,changes,score:dna.reduce((a,b)=>a+b,0)});
+function founding(){
+ let seed=217;const r=()=>((seed=seed*16807%2147483647)/2147483647);
+ return Array.from({length:n},(_,i)=>build(i,Array.from({length:12},()=>+(r()<.5))));
+}
+const base=founding();
+function conditions(){return [+ $('west').value,+ $('east').value,isolated,$('sel').checked,$('mut').checked]}
+function generation(old,g,settings,rand=Math.random){
+ const [w,e,split,selection,mutation]=settings;
+ const pools=(split?[old.slice(0,24),old.slice(24)]:[old]).map((a,i)=>{
+ const p=(split?(i?e:w):(w+e)/2)/100;
+ const weights=a.map(x=>selection?Math.exp(.16*(2*p-1)*(x.score-6)):1);
+ function draw(skip=-1){let u=rand()*(weights.reduce((x,y)=>x+y,0)-(weights[skip]||0));
+ for(let j=0;j<a.length;j++)if(j!==skip&&(u-=weights[j])<=0)return j;
+ return skip===a.length-1?0:a.length-1}
+ return ()=>{let j=draw();return [a[j],a[draw(j)]]}});
+ return Array.from({length:n},(_,i)=>{
+ const pair=pools[split&&i>=24?1:0]();let m=0;
+ const dna=Array.from({length:12},(_,k)=>{let b=pair[k%2].dna[2*Math.floor(k/2)+ +(rand()<.5)];if(mutation&&rand()<.003){m++;b=1-b}return b});
+ return build(g*n+i,dna,pair,m)})
+}
+function sample(settings){return {g,settings,all:mean(pop),w:mean(pop.slice(0,24)),e:mean(pop.slice(24)),mut:pop.reduce((s,x)=>s+x.changes,0)}}
+function note(msg){log.push([g,msg]);let li=document.createElement('li');li.textContent='Generation '+g+' · '+msg;$('record').prepend(li)}
+function pause(){clearInterval(timer);timer=null;$('run').textContent='Starta'}
+function start(){pause();timer=setInterval(()=>step(1),+$('speed').value);$('run').textContent='Pausa'}
+function reset(){pause();g=0;pop=base;hist=[sample(conditions())];log=[];$('record').replaceChildren();note('Start med 48 individer. '+description());render()}
+function step(count){for(let i=0;i<count&&g<500;i++){let c=conditions();pop=generation(pop,++g,c);hist.push(sample(c))}
+ if(g===500)pause();render()}
+function description(){let [w,e,s,a,m]=conditions();return 'Öppen mark '+w+' % i väster och '+e+' % i öster. '+(s?'Isolerade grupper. ':'Fri passage. ')+'Urval '+(a?'på':'av')+', mutationer '+(m?'på.':'av.')}
+
+function scene(){
+ const c=ctx,small=land.clientWidth<590,H=small?800:430,W=1000;
+ land.width=W*2;land.height=H*2;c.scale(2,2);
+ const [w,e]=conditions(),col=['#124c47','#843c22'];spots=[];
+ let seed=812;const rand=()=>((seed=seed*16807%2147483647)/2147483647);
+ function poly(fill,...pts){c.beginPath();for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.closePath();c.fillStyle=fill;c.fill()}
+ function oval(x,y,a,b,f,rot=0){c.beginPath();c.ellipse(x,y,a,b,rot,0,Math.PI*2);c.fillStyle=f;c.fill()}
+ function stroke(color,width,...pts){c.beginPath();c.lineCap='round';c.lineJoin='round';c.strokeStyle=color;c.lineWidth=width;for(let i=0;i<pts.length;i+=2)c.lineTo(pts[i],pts[i+1]);c.stroke()}
+ const sky=c.createLinearGradient(0,0,0,H*.47);sky.addColorStop(0,'#afd6d8');sky.addColorStop(1,'#ffecbd');c.fillStyle=sky;c.fillRect(0,0,W,H);
+ oval(678,H*.17,small?60:37,small?60:37,'#fff6ce');
+ for(let j=0;j<3;j++){let pts=[-20,H];for(let x=-20;x<=1060;x+=60)pts.push(x,H*(.17+.052*j+.045*Math.sin(x/86+j*1.6)+rand()*.028));poly(['#a1bbad','#7fa595','#678d73'][j],...pts,1060,H)}
+ function tree(x,y,h){
+ stroke('#5c5340',h*.075,x,y,x-h*.02,y-h*.6,x+h*.09,y-h*.79);
+ stroke('#5c5340',h*.038,x,y-h*.29,x-h*.22,y-h*.71);
+ for(let [a,b,r,f] of [[-.19,.7,.25,'#365f4b'],[.16,.77,.31,'#305d48'],[-.05,.95,.32,'#527c50'],[-.14,1,.21,'#719653']]){
+ let pts=[];for(let j=0;j<8;j++){let t=j*Math.PI/4;pts.push(x+h*(a+r*Math.cos(t)),y-h*(b+.73*r*Math.sin(t)))}poly(f,...pts)}
+ }
+ for(let side of [0,1]){
+ const p=(side?e:w)/100,xx=500*side;
+ c.save();c.beginPath();c.rect(xx,0,500,H);c.clip();
+ const ground=c.createLinearGradient(0,H*.3,0,H);ground.addColorStop(0,'hsl('+(92-53*p)+' 35% 54%)');ground.addColorStop(1,'hsl('+(88-48*p)+' 52% 77%)');c.fillStyle=ground;c.fillRect(xx,H*.31,500,H);
+ for(let j=0;j<120;j++){let x=xx+rand()*500,y=(.32+.67*rand())*H;oval(x,y,rand()*44+5,rand()*5+2,'#fff8cb36');stroke('#5a661e45',2,x,y,x-4,y-8,x+2,y-3,x+6,y-9)}
+ for(let j=0;j<23;j++){let x=xx+60+rand()*380,y=H*(.315+rand()*.036),h=H*(.07+rand()*.18);if(rand()>=p)tree(x,y,h)}
+ c.restore()}
+ const mid=t=>500+22*Math.sin(t*8),radius=t=>(isolated?24:6)*(1+1.4*t);
+ for(let j=0;j<140;j++){let t=j/140,u=t+1/140;for(let [pad,f] of [[7,'#ede2ae'],[0,'#77b3b5']])poly(f,mid(t)-radius(t)-pad,H*(.31+t*.69),mid(t)+radius(t)+pad,H*(.31+t*.69),mid(u)+radius(u)+pad,H*(.31+u*.69)+1,mid(u)-radius(u)-pad,H*(.31+u*.69)+1)}
+ for(let i=0;i<30;i++){let t=rand();oval(mid(t)+radius(t)*(rand()-.5),H*(.31+.69*t),radius(t)*.32,1,'#ffffff8a')}
+ if(!isolated){let x=mid(.5);for(let i=-3;i<=3;i++)stroke('#845f42',5,x+i*7,H*.655-10,x+i*7,H*.655+10)}
+ for(let [side,label] of ['Väster','Öster'].entries()){
+ let x=side?812:20;c.fillStyle='#fffcf0ed';c.beginPath();c.roundRect(x,16,168,small?52:39,18);c.fill();c.fillStyle=col[side];c.textAlign='center';c.font='bold '+(small?32:21)+'px system-ui';c.fillText(label,x+84,small?52:43)}
+ pop.forEach((v,i)=>{
+ const side=+(i>=24),j=i%24,cols=small?4:6,row=Math.floor(j/cols),rows=24/cols;
+ let x=(side?588:18)+(j%cols+.5)*394/cols+(rand()-.5)*12,y=H*(.38+.60*(row+.69)/rows);
+ spots.push({x,y});c.save();c.translate(x,y);let scale=small?1.31:1.04;c.scale((i%3?-1:1)*scale,scale);
+ const p=v.score/12,ink=col[side],hip=-12-8*p,bx=17*(1-p),by=hip-6-14*p;
+ oval(2,1,22,3,'#423d2936');
+ stroke('#3f463f',4,-4,hip,3,hip*.5,5,0,10,0);
+ stroke('#3f463f',4,bx-2,by,bx+4,by+10,bx+1,by+18);
+ stroke(ink,14,0,hip,bx,by);oval(-2,hip,9,8,ink);
+ stroke(ink,5,-2,hip,-6,hip*.55,-10,0,-5,0);
+ stroke(ink,5,bx,by,bx+5,by+9,bx+4,by+18);
+ oval(bx+3,by-7,8,8,ink);oval(bx+8,by-5,5,4,'#e1aa70');oval(bx+7,by-9,1.3,1.3,'#fffbe6');
+ c.restore()})
+}
+function chart(){
+ const last=hist.at(-1),mobile=$('chart').clientWidth<510,W=mobile?360:740,H=mobile?190:222;
+ const x=i=>30+(W-48)*i/Math.max(20,g),y=v=>H-27-v*(H-45)/12;
+ let s='<svg role="img" aria-label="Gångindex över generationerna" viewBox="0 0 '+W+' '+H+'">';
+ const line=(a,b,d,f,col,sw=1,dash='')=>'<path d="M'+a+' '+b+'L'+d+' '+f+'" stroke="'+col+'" stroke-width="'+sw+'" stroke-dasharray="'+dash+'"/>';
+ const txt=(a,b,t)=>'<text x="'+a+'" y="'+b+'" text-anchor="middle" fill="#435b54" font-size="12">'+t+'</text>';
+ for(let v of [0,3,6,9,12])s+=line(30,y(v),W-18,y(v),'#d7dfd8')+txt(13,y(v)+4,v);
+ for(let j=0;j<=4;j++){let v=Math.round(Math.max(20,g)*j/4);s+=txt(x(v),H-6,v)}
+ for(let i=1;i<=g;i++){
+ let a=hist[i-1],b=hist[i],split=b.settings[2];
+ if(split!==a.settings[2])s+=line(x(i-1),18,x(i-1),H-27,'#87988c',1,'3 4');
+ for(let k of split?['w','e']:['all'])s+=line(x(i-1),y(a[a.settings[2]&&split?k:'all']),x(i),y(b[k]),k==='w'?'#16675a':k==='e'?'#b45325':'#354768',2.6,k==='e'&&g<80?'5 2':'');
+ if(!split&&a.settings[2])for(let k of ['w','e'])s+=line(x(i-1),y(a[k]),x(i-1),y(a.all),'#354768')
+ }
+ for(let k of last.settings[2]?['w','e']:['all'])s+='<circle cx="'+x(g)+'" cy="'+y(last[k])+'" r="4" fill="'+(k==='w'?'#16675a':k==='e'?'#b45325':'#354768')+'"/>';
+ $('chart').innerHTML=s+'</svg><div class="axis">Generation</div>';
+ $('key').innerHTML='<span class="cool">Väster '+fmt(last.w)+'</span><span class="warm">Öster '+fmt(last.e)+'</span><span>Alla '+fmt(last.all)+'</span>';
+ $('goal').textContent=(g===500?'Körningen är klar. ':'')+(g===0?'Varje körning börjar med samma 48 individer. Varierar gången redan från början?':(last.settings[2]?'Skillnaden mellan stränderna är '+fmt(Math.abs(last.w-last.e))+' indexenheter. ':'Den blå kurvan visar hela populationen. ')+last.mut+' mutationer i den senaste generationen. '+(last.settings[3]?'Hur mycket kan bero på slumpen?':'Urvalet var avstängt. Vilka förändringar ser du ändå?'))
+}
+function render(){
+ $('gen').textContent='Generation '+g;$('state').textContent=isolated?'Två grupper · 24 + 24':'En grupp · 48 individer';
+ $('wl').textContent=$('west').value+' % öppet';$('el').textContent=$('east').value+' % öppet';
+ $('split').textContent=isolated?'Öppna övergången igen':'Bredda floden och dela gruppen';
+ $('river').textContent=isolated?'Inget genflöde över floden. Från nästa generation visar grönt väster och orange öster.':'Alla kan få ungar med varandra. Den genomsnittliga miljön gäller för hela populationen.';
+ for(let k of ['step','run','ten'])$(k).disabled=g>=500;
+ $('av').textContent='Väster · '+fmt(hist.at(-1).w);
+ $('ae').textContent='Öster · '+fmt(hist.at(-1).e);
+ $('born').textContent=g?new Set(pop.flatMap(u=>u.parents)).size+' av 48 fick ungar':'Gångindex';
+ scene();chart()
+}
+function family(v){
+ target=v;const title=u=>'Nr '+(u.id+1)+' · '+u.score+'/12';
+ let s='<svg viewBox="0 0 400 187" role="img" aria-label="Släktträd med gångindex">';
+ function draw(u,x,y,dist){if(y>40)u.parents.forEach((p,i)=>{const a=x+(i?dist:-dist);s+='<path d="M'+x+' '+y+' L'+a+' '+(y-68)+'" stroke="#90a398" stroke-width="2"/>';draw(p,a,y-68,dist/2)});
+ s+='<rect x="'+(x-46)+'" y="'+(y-23)+'" width="92" height="46" rx="8" fill="'+(u.id%48<24?'#165d51':'#944620')+'"/><g text-anchor="middle" font-size="13" fill="white"><text x="'+x+'" y="'+(y-4)+'">Nr '+(u.id+1)+'</text><text x="'+x+'" y="'+(y+14)+'">'+u.score+' / 12</text></g>'}
+ draw(v,200,161,100);$('ped').innerHTML=s+'</svg>';
+ $('inherit').textContent='Generation '+Math.floor(v.id/n)+'. '+(v.parents.length?'Ärvda genpar efter eventuella mutationer ('+v.changes+'). Första siffran kommer från vänster förälder, andra från höger. ':'Startindivid. ')+v.dna.join('').match(/../g).join(' · ');
+ $('parents').replaceChildren();v.parents.forEach(u=>{let b=document.createElement('button');b.textContent='Följ '+title(u);b.onclick=()=>family(u);$('parents').append(b)});
+ $('today').hidden=pop.includes(v)
+}
+function inspect(i){pause();$('people').replaceChildren(...pop.map((u,j)=>new Option('Nr '+(u.id+1)+' · '+(j<24?'väster':'öster')+' · '+u.score+'/12',j)));$('people').value=i;family(pop[i]);$('family').showModal()}
+land.onclick=ev=>{let r=land.getBoundingClientRect(),x=(ev.clientX-r.left)*1000/r.width,y=(ev.clientY-r.top)*land.height/2/r.height;
+ const d=spots.map(a=>Math.hypot(a.x-x,a.y-y-(land.height>1000?30:18)));let m=Math.min(...d);if(m<55)inspect(d.indexOf(m))};
+$('pick').onclick=()=>inspect(0);$('people').onchange=()=>family(pop[+$('people').value]);$('today').onclick=$('people').onchange;$('close').onclick=()=>$('family').close();
+$('run').onclick=()=>timer?pause():start();$('speed').onchange=()=>{if(timer)start()};
+$('step').onclick=()=>{pause();step(1)};$('ten').onclick=()=>{pause();step(10)};
+function change(){note(description());if(!g)hist[0]=sample(conditions());render()}
+$('split').onclick=()=>{isolated=!isolated;change()};
+for(let k of ['west','east','sel','mut']){$(k).onchange=change;$(k).oninput=render}
+function env(w,e){$('west').value=w;$('east').value=e;change()}
+$('equal').onclick=()=>env(50,50);$('contrast').onclick=()=>env(5,95);
+$('again').onclick=reset;$('reset').onclick=()=>{isolated=false;$('west').value=$('east').value=50;$('sel').checked=$('mut').checked=true;reset()};
+$('csv').onclick=()=>{let lines=['Generation;Öppet väster (%);Öppet öster (%);Isolering;Urval;Mutation på;Medel alla;Medel väster;Medel öster;Antal mutationer',...hist.map(h=>[h.g,...h.settings.map(Number),fmt(h.all),fmt(h.w),fmt(h.e),h.mut].join(';'))];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='tva-strander.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+window.addEventListener('resize',render);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});reset();
+</script></html>
