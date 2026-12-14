@@ -1,8 +1,8 @@
 "use strict";
 const scenes={
-  bock:["Bokskogen","Spetsiga knoppar på en kal kvist i en bokskog med grå stammar."],
+  bock:["Bokskogen","Vinterljus mellan grå stammar och torra bruna blad i en bokskog."],
   back:["Bäcken i ravinen","En mörk fågel med vit bröstlapp på en sten intill strömmande vatten med is vid kanterna."],
-  forrad:["Fröförrådet","En blågrå fågel med mörkt ögonstreck på en grov stam, med ett litet frö i näbben."],
+  forrad:["Fröförrådet","En blågrå fågel med mörkt ögonstreck på en grov stam, med huvudet nedåt."],
   kotte:["Granens kottar","En rödtonad fink vid en gran med långa bruna kottar."],
   sno:["Spår i snön","En rad parade, spetsiga avtryck i ett tunt snötäcke."],
   ved:["Den fallna stammen","En liggande stock med mjuk ved, gröna kuddar och svampar intill löv på marken."]
@@ -37,7 +37,7 @@ narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte h�
 
 const {clues,width,height}=DATA, key="vinterspor:soderasen:v1";
 const cells=new Map, markerSlots=new Map, markerButtons=[], seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
-const st={values:{},solved:[],math:{},active:0,filter:"",fit:false};
+const st={values:{},solved:[],math:{},active:0,filter:"",fit:true};
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
 try{const old=JSON.parse(localStorage.getItem(key));if(old&&typeof old==="object"){st.values=old.values??{};st.solved=Array.isArray(old.solved)?old.solved:[];st.math=old.math??{};st.active=Number.isInteger(old.active)&&clues[old.active]?old.active:0}}catch{}
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
@@ -68,13 +68,15 @@ const board=q("board");board.style.setProperty("--w",width+1);
 for(let r=-1;r<height;r++)for(let c=-1;c<width;c++){
   const k=[r,c].join(":"), v=cells.get(k), el=document.createElement("div");
   if(!v){el.className="void";if(markerSlots.has(k)){el.classList.add("media-square");el.append(createMarker(markerSlots.get(k)));}board.append(el);continue;}
-  const t=document.createElement("input");t.maxLength=1;t.inputMode="text";t.autocomplete="off";t.spellcheck=false;t.dataset.key=k;
+  const t=document.createElement("input");t.inputMode="text";t.autocomplete="off";t.spellcheck=false;t.dataset.key=k;
   t.setAttribute("aria-label",v.members.map(i=>clues[i].i+" "+(clues[i].d?"lodrätt":"vågrätt")).join(" / ")+" · rad "+(r+1)+", kolumn "+(c+1));
   t.value=st.values[k]??"";el.className="tile";el.append(t);v.el=el;v.input=t;
   if(v.starts.length){const badge=document.createElement("span");badge.className="digit";badge.textContent=clues[v.starts[0]].i;el.append(badge);for(const i of v.starts)if(!separate.has(i))el.append(createMarker(i,true));}
-  t.addEventListener("click",()=>choose(v.starts.length?v.starts:v.members,true));
+  let repeat=false;
+  t.addEventListener("pointerdown",()=>{repeat=document.activeElement===t});
+  t.addEventListener("click",()=>{choose(v.members,repeat);t.select()});
   t.addEventListener("focus",()=>{if(!v.members.includes(st.active))choose(v.starts.length?v.starts:v.members,false)});
-  t.addEventListener("input",()=>{t.value=letter(t.value).slice(-1);st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
+  t.addEventListener("input",()=>{t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
   t.addEventListener("keydown",ev=>{
     if(ev.key===" "&&v.members.length>1){ev.preventDefault();choose(v.members,true)}
     if(ev.key==="Enter"){ev.preventDefault();q("word").focus()}
@@ -89,6 +91,18 @@ for(const [name,url] of new Map(Object.values(sources).map(z=>[z[0],z[1]]))){con
 function choose(av,repeat){let now=av.indexOf(st.active);const i=now<0?av[0]:repeat&&av.length>1?av[(now+1)%av.length]:st.active;open(i,false);}
 function step(k,move){const a=coords(clues[st.active]);const next=cells.get(a[a.indexOf(k)+move]);if(next){next.input.focus();next.input.select();}}
 function say(el,s,ok=null){el.textContent=s;el.className=ok===true?"good":ok===false?"bad":""}
+function wordView(x){
+ const pattern=coords(x).map(k=>st.values[k]||"·").join("");
+ q("pattern").textContent=pattern;
+ q("word").value=pattern.includes("·")?"":pattern;
+}
+function revealWord(){
+ const box=board.parentElement, a=box.getBoundingClientRect(), x=clues[st.active];
+ const b=cells.get(coords(x)[0]).el.getBoundingClientRect();
+ const c=cells.get(coords(x).at(-1)).el.getBoundingClientRect();
+ if(b.top<a.top+24||c.bottom>a.bottom)box.scrollTop+=b.top-a.top-40;
+ if(b.left<a.left+22||c.right>a.right)box.scrollLeft+=b.left-a.left-38;
+}
 function refresh(fromGrid=false){
   const cur=clues[st.active], keys=new Set(coords(cur));
   for(const [k,v] of cells){v.el.classList.toggle("member",keys.has(k));v.el.classList.toggle("outside",!!st.filter&&!v.members.some(i=>clues[i].scene===st.filter));v.el.classList.toggle("current",k===cur.r+":"+cur.c);v.el.classList.toggle("done",v.members.some(i=>solved(clues[i])));if(v.input.value!==(st.values[k]??""))v.input.value=st.values[k]??""}
@@ -96,7 +110,7 @@ function refresh(fromGrid=false){
   q("tally").textContent=q("progress").value+" av "+clues.length+" lösta";
   for(const [i,b] of seq.entries()){b.hidden=!!st.filter&&clues[i].scene!==st.filter;b.setAttribute("aria-current",String(i===st.active))}
   markerButtons.forEach((b,i)=>{b.classList.toggle("selected",i===st.active);b.classList.toggle("faded",!!st.filter&&clues[i].scene!==st.filter);});
-  q("explain").hidden=!solved(cur);if(fromGrid)q("word").value=spelling(cur);save();
+  q("explain").hidden=!solved(cur);if(fromGrid)wordView(cur);save();
 }
 function open(i,scroll=false){
  const x=clues[i];if(!x)return;
@@ -114,17 +128,20 @@ function open(i,scroll=false){
  q("question-title").textContent=x.title;q("question").textContent=x.q;
  q("readtask").hidden=!x.kind.includes("Läs");
  q("source").href=sources[x.ref][1];q("source").textContent=sources[x.ref][0]+" ↗";
- q("word").value=spelling(x);q("length").textContent="("+x.a.length+" bokstäver)";
+ wordView(x);q("caption").textContent=x.q+(["BOK","GRANFRÖ","KORSNÄBB","KNOPPFJÄLL","BARK"].includes(x.a)?" Läs detaljbeskrivningen i frågan. Bilden visar miljön på avstånd.":"");
+ q("jump").textContent=x.i+(x.d?" ↓ ":" → ")+x.title+"  ›";q("length").textContent="("+x.a.length+" bokstäver)";
  q("hint").textContent=x.hint;q("why").textContent=x.why;q("helps").open=false;
  q("math").hidden=x.num===null;q("num").value=st.math[i]??"";
  say(q("feedback"),"");say(q("numfeedback"),"");refresh();
- if(scroll&&window.innerWidth<851)q("panel").scrollIntoView({block:"start",behavior:"auto"});
+ if(!cells.has(document.activeElement.dataset.key))revealWord();if(scroll&&window.innerWidth<851)q("panel").scrollIntoView({block:"start",behavior:"auto"});
 }
 function checkNumber(){
  const x=clues[st.active];if(x.num===null)return true;
  const val=q("num").value.trim().replace(",",".");const ok=/^\d+(?:\.\d+)?$/.test(val)&&Number(val)===x.num;
  say(q("numfeedback"),ok?"Det talet stämmer. Prova nu kryssordet.":"Inte riktigt. Se om ledtråden hjälper.",ok);if(ok){st.math[st.active]=val;save()}return ok;
 }
+q("num").oninput=()=>{delete st.math[st.active];st.solved=st.solved.filter(i=>i!==st.active);say(q("numfeedback"),"");say(q("feedback"),"");refresh()};
+q("word").oninput=()=>say(q("feedback"),"");
 q("numcheck").onclick=checkNumber;
 q("num").onkeydown=e=>{if(e.key==="Enter"){e.preventDefault();checkNumber()}};
 q("answer").addEventListener("submit",e=>{
@@ -133,7 +150,7 @@ q("answer").addEventListener("submit",e=>{
  if(letter(q("word").value)!==x.a){say(q("feedback"),"Det är inte rätt än. Titta igen på bilden eller ledtråden.",false);return;}
  coords(x).forEach((k,i)=>{st.values[k]=x.a[i];cells.get(k).el.classList.remove("err")});
  if(!st.solved.includes(st.active))st.solved.push(st.active);
- say(q("feedback"),"Rätt! Se förklaringen nedan.",true);refresh();
+ say(q("feedback"),"Rätt! Se förklaringen nedan.",true);refresh(true);
 });
 q("checkall").onclick=()=>{
  for(const [i,x] of clues.entries())if(spelling(x)===x.a&&(x.num===null||Number(st.math[i])===x.num))if(!st.solved.includes(i))st.solved.push(i);
@@ -142,8 +159,10 @@ q("checkall").onclick=()=>{
 };
 q("scene").onchange=()=>{st.filter=q("scene").value;open(clues.findIndex(x=>!st.filter||x.scene===st.filter));};
 for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{const v=clues.map((x,i)=>[x,i]).filter(([x])=>!st.filter||x.scene===st.filter),i=v.findIndex(([,i])=>i===st.active);open(v[(i+d+v.length)%v.length][1]);};
+q("jump").onclick=()=>q("panel").scrollIntoView({block:"start"});
+q("backgrid").onclick=()=>{revealWord();q("jump").scrollIntoView({block:"start"})};
 q("fit").onclick=()=>{st.fit=!st.fit;q("fit").setAttribute("aria-pressed",String(st.fit));redrawSize();};
-function redrawSize(){board.style.setProperty("--tile",st.fit?Math.max(19,Math.min(36,Math.floor((board.parentElement.clientWidth-28-2*width)/(width+1))))+"px":window.innerWidth<821?"25px":"34px");}
+function redrawSize(){board.style.setProperty("--tile",st.fit?Math.max(15,Math.min(36,Math.floor((board.parentElement.clientWidth-(innerWidth<=820?18:28)-2*width)/(width+1))))+"px":window.innerWidth<821?"25px":"34px");}
 window.addEventListener("resize",redrawSize);
 q("motion").onclick=()=>{const m=q("motion").parentElement;m.classList.remove("playing");void m.offsetWidth;m.classList.add("playing")};
 q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;st.values={};st.solved=[];st.math={};st.filter="";q("scene").value="";for(const v of cells.values())v.el.classList.remove("err");say(q("gridnote"),"");open(0);};
@@ -152,8 +171,9 @@ function showMedia(i){open(i,false);if(!mediaDialog.open)mediaDialog.showModal()
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 q("media-close").addEventListener("click",()=>mediaDialog.close());
 mediaDialog.addEventListener("close",()=>{
+ if(mediaDialog.open)return;
  if(!narration.paused)narration.pause();
  audioState(narration.currentTime>0&&!narration.ended?"Fortsätt":"Lyssna","");
  q("sceneimg").parentElement.classList.remove("playing");
 });
-open(st.active);redrawSize();
+redrawSize();open(st.active);

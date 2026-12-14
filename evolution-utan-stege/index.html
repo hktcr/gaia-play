@@ -9,12 +9,15 @@
 @media(max-width:850px){.layout{grid-template-columns:minmax(0,1fr)}.top{grid-template-columns:minmax(0,1fr) auto;align-items:end}.top-right svg{display:none}.top-right button{padding:.42rem .52rem}.lead{font-size:.99rem}.fact-detail{min-height:0}}
 @media(max-width:480px){.top{grid-template-columns:minmax(0,1fr)}.top-right{justify-items:start;justify-self:start;margin-top:.15rem}.navigation{gap:.3rem}.tab{padding:.45rem .55rem;font-size:.88rem}.tab .num{display:none}.fact-grid,.proof-columns{grid-template-columns:1fr}.factno{display:inline;margin-right:.4rem;font-size:1.2rem}.step-line{gap:.45rem}.tab{flex:1 1 auto}.controlbar button{font-size:.91rem;padding:.44rem .6rem}.sim-actions{gap:.4rem}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important}}
+#compare{margin:.65rem 0 0}.diagram text{font-variant-numeric:tabular-nums}
+#treeNote{line-height:1.5}#time{accent-color:#226052}
+@media(max-width:600px){.tab{padding-inline:.23rem;font-size:clamp(.72rem,3.55vw,.94rem)}.figure{margin-inline:-.35rem}.diagram{max-width:100%}}
 </style>
 </head>
 <body>
 <div id="lesson" class="full-mode"><div class="wrap">
 <header class="top">
-<div><p class="eyebrow">NO-labbet · Evolution · Högstadiet</p><h1>Evolution utan stege</h1><p class="lead">Människan härstammar inte från dagens schimpanser. <strong>Vi är människoapor och delar en förfader med dem.</strong> Följ grenarna och testa hur en ärftlig egenskap kan bli vanligare.</p></div>
+<div><p class="eyebrow">NO-labbet · Evolution · Högstadiet</p><h1>Evolution utan stege</h1><p class="lead">Människan härstammar inte från dagens schimpanser. <strong>Vi är själva människoapor. Våra närmaste nu levande släktingar är schimpanser och bonoboer.</strong> Följ grenarna och testa hur en ärftlig egenskap kan bli vanligare.</p></div>
 <div class="top-right"><svg viewBox="0 0 185 79" aria-hidden="true"><path d="M7 67h31c20 0 26-10 43-20l24-17h69M40 66c19 0 31 1 47 4h88M107 30c17 0 25-16 40-20h28" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><circle cx="7" cy="67" r="4" fill="currentColor"/><circle cx="175" cy="70" r="4" fill="#9b422a"/><circle cx="175" cy="10" r="4" fill="currentColor"/><circle cx="175" cy="30" r="4" fill="#354d77"/></svg><button id="full" type="button" hidden>Helskärm</button></div>
 </header>
 <nav class="navigation" role="tablist" aria-label="Välj moment">
@@ -28,13 +31,13 @@
 <article class="card main-card">
 <p class="eyebrow">Gemensam förfader · separata grenar</p><h2>Följ grenarna framåt</h2>
 <div class="controlbar controls-top"><div class="slider-wrap"><div class="row"><label for="time">Tid i släktträdet</label><output class="stamp" id="timeLabel" for="time">Idag</output></div><input id="time" type="range" min="0" max="90" value="90" step="1"></div><button id="treeStart" type="button">Till början</button><button id="treePlay" type="button" class="primary">Spela tiden</button></div>
-<figure class="figure"><svg class="diagram" id="treeSvg" role="img" aria-labelledby="treeSvgTitle treeSvgDesc" viewBox="0 0 760 343"><title id="treeSvgTitle">Förenklat släktträd med gorillagrenen, schimpansernas och bonoboernas gren samt människogrenen</title><desc id="treeSvgDesc">Grenarna är lika nutida. Streckningen visar vilka linjer som nåtts vid den valda tiden. Den gemensamma förfaderpopulationens exakta ålder och utseende är osäkra.</desc></svg><figcaption id="treeNote" class="timeline-note" aria-live="polite"></figcaption></figure>
-<p class="screen-note">Schemat visar bara ett utsnitt. Förgreningarnas form är förenklad; bara intervallet för människors och schimpansers/bonoboers gemensamma ursprung är särskilt markerat. Ma betyder miljoner år sedan.</p>
+<figure class="figure"><svg class="diagram" id="treeSvg" role="img" aria-labelledby="treeSvgTitle treeSvgDesc" viewBox="0 0 760 343"><title id="treeSvgTitle">Förenklat släktträd med gorillagrenen, schimpansernas och bonoboernas gren samt människogrenen</title><desc id="treeSvgDesc">Grenarna är lika nutida. Den lodräta linjen visar vald tid. Grå prickar visar fortsättningen fram till i dag. Den gemensamma förfaderpopulationens exakta ålder och utseende är osäkra.</desc></svg><figcaption id="treeNote" class="timeline-note" aria-live="polite"></figcaption></figure>
+<p class="screen-note">Schemat visar bara ett utsnitt. Förgreningarna är schematiska. Det skuggade området visar ungefär när vår gren skildes från den som senare delades i schimpanser och bonoboer. Ma står här för miljoner år sedan. Krysset visar en tänkt utdöd sidogren.</p>
 </article>
 <aside class="card side">
 <p class="eyebrow">Stanna upp</p><h2>Från samma gren?</h2>
-<div class="truth"><h3>Inte dagens apor</h3><p>En schimpans är inte en oförändrad bild av hur vår gemensamma förfader såg ut. Även schimpansers och bonoboers gren har förändrats sedan den skildes från vår.</p></div>
-<div class="truth"><h3>Förfadern var en population</h3><p>En del av en äldre population fick färre ungar tillsammans med en annan del över tid. När genflödet minskade kunde grupperna efter hand utvecklas åt olika håll.</p></div>
+<div class="truth"><h3>Har vi varit schimpanser?</h3><p>Nej. En schimpans är inte en oförändrad bild av hur vår gemensamma förfader såg ut. Även schimpansers och bonoboers gren har förändrats sedan den skildes från vår.</p></div>
+<div class="truth"><h3>Förfadern var en population</h3><p>Tänk dig två grupper i samma population. Om individer ur de olika grupperna alltmer sällan får ungar med varandra minskar genflödet. Då kan ärftliga skillnader mellan grupperna växa under många generationer.</p></div>
 <div class="lesson"><strong>Fråga klassen</strong><p>Om en människa och en schimpans följer sina respektive grenar bakåt, var möts de?</p></div>
 </aside>
 </div>
@@ -56,8 +59,8 @@
 <div class="legend" aria-hidden="true"><span><i class="swatch"></i>Population A, heldragen</span><span><i class="swatch b"></i>Population B, streckad</span></div>
 <figure class="figure"><svg id="plot" class="diagram" viewBox="0 0 760 300" role="img" aria-labelledby="plotTitle plotDesc"><title id="plotTitle">Andel med varianten över generationer</title><desc id="plotDesc">Populationerna börjar med samma andel. Resultaten anges också i siffror under diagrammet.</desc></svg></figure>
 <div class="sim-readout"><div class="pop"><small>Population A</small><strong id="pctA">20 %</strong></div><div class="pop b"><small>Population B</small><strong id="pctB">20 %</strong></div></div>
-<p class="ann" id="simStatus" role="status">Generation 0 av 40.</p>
-<details class="rule"><summary>Vad antar modellen?</summary><p>Modellen börjar med 20 % med en tänkt ärftlig variant. Vid lika villkor får båda varianterna lika många avkommor i genomsnitt. När den valda varianten gynnas eller missgynnas får dess bärare i genomsnitt 15 % fler respektive färre avkommor. Med slump på dras 100 individer i varje ny generation; då kan andelen röra sig även utan skillnad i avkomma. Inget genflöde, inga nya mutationer, bara en förenklad variant. Talen är påhittade och säger inget om den historiska hastigheten eller det verkliga antalet gener. En andel under 1 % är inte samma sak som 0 %. Utan slump kan en missgynnad variant bli mycket ovanlig utan att försvinna helt i modellen. Med slump kan varianten försvinna ur populationen.</p></details>
+<p id="compare" class="timeline-note"></p><p class="ann" id="simStatus" role="status">Generation 0 av 40.</p>
+<details class="rule"><summary>Vad antar modellen?</summary><p>I varje population bär 20 % av individerna en tänkt variant från början. Varje avkomma ärver i modellen sin enda förälders variant. Så enkel är inte nedärvningen av människans gångsätt. Vid lika villkor får båda varianterna lika många avkommor i genomsnitt. När den valda varianten gynnas eller missgynnas får dess bärare i genomsnitt 15 % fler respektive färre avkommor. Med slump väljs 100 avkommor till varje ny generation i varje population. Då kan andelen ändras även när båda varianterna gynnas lika mycket. Det kallas genetisk drift. Inga individer flyttar mellan populationerna och inga nya mutationer uppstår. Talen är påhittade och säger inget om den historiska hastigheten eller det verkliga antalet gener. En andel under 1 % är inte samma sak som 0 %. Utan slump kan en missgynnad variant bli mycket ovanlig utan att försvinna helt i modellen. Med slump kan varianten försvinna ur populationen.</p></details>
 </article>
 <aside class="card side"><p class="eyebrow">Välj · förutsäg · jämför</p><h2>Vad händer med andelen?</h2><p>Tänk dig en ärftlig variant som i vissa villkor underlättar effektiv tvåbent gång. Om bärarna i just de villkoren i genomsnitt får fler ungar som kan föra varianten vidare, kan den bli vanligare.</p><div class="lesson"><strong>Prova det här</strong><p>Kör först A med fördel och B utan skillnad. Förutsäg vad som händer om du byter villkor mellan A och B. Kör sedan båda på <strong>Ingen skillnad</strong> och jämför med och utan slump. Ändrar du villkor börjar båda om på samma startandel.</p></div><p>Populationerna A och B är <strong>inte</strong> människors och schimpansers historiska grenar. Modellen visar en möjlig mekanism, inte hur två arter uppstod eller hur människor faktiskt började gå på två ben.</p></aside>
 </div>
@@ -75,7 +78,7 @@
 const by=id=>document.getElementById(id);
 const tabs=['tree','fossil','model'];
 function setTab(name,focus=false){
-  stopTree(); stopModel();
+  stopTree(); stopModel();drawTree(false);drawModel(false);
   tabs.forEach(k=>{const on=k===name,b=by('tab-'+k);b.setAttribute('aria-selected',on?'true':'false');b.tabIndex=on?0:-1;by(k).hidden=!on;if(on&&focus)b.focus();});
   if(name==='model')drawModel(false);if(name==='tree')drawTree(false);
 }
@@ -91,10 +94,10 @@ function selectFact(i){const f=facts[i];document.querySelectorAll('[data-fact]')
 document.querySelectorAll('[data-fact]').forEach(b=>b.onclick=()=>selectFact(Number(b.dataset.fact)));selectFact(0);
 let treeTimer=null;
 const tx=by('time');
-const formatTime=t=>t===90?'Idag':(9-t/10).toLocaleString('sv-SE',{maximumFractionDigits:1})+' miljoner år sedan';
+const formatTime=t=>t===90?'Idag':(9-t/10).toLocaleString('sv-SE',{maximumFractionDigits:1})+(t===80?' miljon år sedan':' miljoner år sedan');
 function drawTree(announce=true){
  const s=by('treeSvg'), t=Number(tx.value), narrow=s.clientWidth>0&&s.clientWidth<590;
- const w=narrow?390:760,h=narrow?286:343, x0=26, end=narrow?284:612, span=end-x0, x=t=>x0+span*t/90;
+ const w=narrow?390:760,h=narrow?286:343, x0=26, end=narrow?270:612, span=end-x0, x=t=>x0+span*t/90;
  const gor=46,ch=narrow?96:109,bo=narrow?144:160,hu=narrow?218:259,original=narrow?139:166,stem=narrow?170:190,pan=(ch+bo)/2;
  const seg=[
   {d:'M'+x(0)+' '+original+'H'+x(9),color:'#536c60'},
@@ -107,7 +110,7 @@ function drawTree(announce=true){
   {d:'M'+x(76)+' '+hu+'C'+x(80)+' '+hu+' '+x(81)+' '+(hu+23)+' '+x(84)+' '+(hu+23),color:'#9b422a',side:true}
  ];
  const line=(d,col,w,dash='')=>'<path d="'+d+'" stroke="'+col+'" stroke-width="'+w+'" fill="none" stroke-linecap="round"'+(dash?' stroke-dasharray="'+dash+'"':'')+'/>';
- const yAxis=h-28; const fs=narrow?12:15;const axisMarks=[[0,'9 Ma'],[30,'6 Ma'],[60,'3 Ma'],[90,'Idag']];
+ const yAxis=h-28; const fs=narrow?14:16;const axisMarks=[[0,'9 Ma'],[30,'6 Ma'],[60,'3 Ma'],[90,'Idag']];
  function label(a,b,v,size=fs,anchor='start',style=''){return '<text x="'+a+'" y="'+b+'" font-size="'+size+'" text-anchor="'+anchor+'" style="'+style+'">'+v+'</text>';}
  s.setAttribute('viewBox','0 0 '+w+' '+h);
  const first=s.querySelector('title').outerHTML+s.querySelector('desc').outerHTML;
@@ -115,17 +118,17 @@ function drawTree(announce=true){
  s.innerHTML=first+
    '<defs><clipPath id="treeClip"><rect x="0" y="0" width="'+(x(t)+1)+'" height="'+h+'"/></clipPath></defs>'+
    '<rect x="'+x(10)+'" y="21" width="'+(x(30)-x(10))+'" height="'+(yAxis-22)+'" rx="8" fill="#e9eee2"/>'+
-   label((x(10)+x(30))/2,16,narrow?'8–6 Ma':'ca 8–6 miljoner år',narrow?10:12,'middle','fill:#31564c')+
+   label((x(10)+x(30))/2,16,narrow?'8–6 Ma':'ca 8–6 miljoner år',narrow?12:14,'middle','fill:#31564c')+
    seg.map(k=>line(k.d,'#bfc9be',2,'3 6')).join('')+
    '<g clip-path="url(#treeClip)">'+seg.map(k=>line(k.d,k.color,k.side?2.4:3.3,k.side?'3 5':'')).join('')+'</g>'+
    (t>=20?point(x(20),stem,'#314b42'):'')+
    (t>=84?label(x(84)+3,hu+28,'×',narrow?13:18,'start','fill:#9b422a'):'')+
    [[gor,'Gorillor','#354d77'],[ch,'Schimpanser','#226052'],[bo,'Bonoboer','#226052'],[hu,'Människor','#9b422a']].map(([y,name,col])=>point(end,y,t===90?col:'#9aab9e')+label(end+9,y+4,name,fs,'start','fill:'+(t===90?col:'#53645d'))).join('')+
    '<path d="M'+x(t)+' 29V'+(yAxis+1)+'" stroke="#718477" stroke-width="1" stroke-dasharray="2 5"/>'+line('M'+x0+' '+yAxis+'H'+end,'#849487',1)+
-   axisMarks.map(([n,v])=>line('M'+x(n)+' '+yAxis+'v5','#849487',1)+label(x(n),yAxis+19,v,narrow?10:12,'middle')).join('');
+   axisMarks.map(([n,v])=>line('M'+x(n)+' '+yAxis+'v5','#849487',1)+label(x(n),yAxis+19,v,narrow?12:14,'middle')).join('');
  const pretty=formatTime(t);by('timeLabel').textContent=pretty;tx.setAttribute('aria-valuetext',pretty);
- if(announce||!treeTimer){
-  const n=t<10?'I början av utsnittet finns en gemensam äldre gren. Det här är ingen bild av hur populationen såg ut.':t<30?'Den skuggade zonen visar ett ungefärligt intervall på 8–6 miljoner år. Människogrenen och grenen som senare ger schimpanser och bonoboer skildes åt under en lång process.':t<90?'Grenarna fortsätter att utvecklas. Flera andra linjer har också funnits i människogrenen. Krysset i schemat är en symbol för en utdöd sidogren, inte en viss art.':'Idag finns alla fyra namngivna grupper. Ingen av dem är förfader till någon av de andra. Spola tillbaka och följ grenarna till mötet.';
+ {
+  const n=t<9?'I början av utsnittet finns en gemensam äldre gren. Det här är ingen bild av hur populationen såg ut.':t<10?'Här skiljs gorillornas gren från den gren som leder till oss, schimpanser och bonoboer. Tidpunkten är ungefärlig.':t<30?'Den skuggade zonen visar ett ungefärligt intervall på 8–6 miljoner år. Människogrenen och grenen som senare ger schimpanser och bonoboer skildes åt under en lång process.':t<72?'Människans gren har skilts från den gemensamma grenen för schimpanser och bonoboer. Alla grenar fortsätter att förändras.':t<84?'Här delar sig grenen som leder till schimpanser och bonoboer. Båda är lika nära släkt med oss.':t<90?'Krysset markerar en utdöd sidogren. Den är ett exempel och motsvarar ingen bestämd art.':'Idag finns alla fyra namngivna grupper. Ingen av dem är förfader till någon av de andra. Spola tillbaka och följ grenarna till mötet.';
   if(by('treeNote').textContent!==n)by('treeNote').textContent=n;
  }
 }
@@ -149,14 +152,16 @@ function drawModel(say=true){
  const s=by('plot'), narrow=s.clientWidth>0&&s.clientWidth<590,w=narrow?390:760,h=narrow?232:300, left=48, bottom=h-29, right=w-26,scale=(right-left)/40, top=20, y=n=>bottom-(bottom-top)*n, x=i=>left+scale*i;
  const core=s.querySelector('title').outerHTML+s.querySelector('desc').outerHTML;
  const line=(ax,ay,bx,by)=>'<line x1="'+ax+'" x2="'+bx+'" y1="'+ay+'" y2="'+by+'" stroke="#b9c9bf" stroke-width="1"/>';
- const label=(x,y,v,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+(narrow?11:13)+'" text-anchor="'+anchor+'">'+v+'</text>';
+ const label=(x,y,v,anchor='middle')=>'<text x="'+x+'" y="'+y+'" font-size="'+(narrow?13:14)+'" text-anchor="'+anchor+'">'+v+'</text>';
  s.setAttribute('viewBox','0 0 '+w+' '+h);
  const plot=(vals,c,dash,rect)=>{const n=vals.length-1, px=x(n), py=y(vals[n]);return '<polyline points="'+vals.map((z,i)=>x(i).toFixed(2)+','+y(z).toFixed(2)).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="3" '+(dash?'stroke-dasharray="7 5" ':'')+'stroke-linejoin="round"/>'+
  (rect?'<rect x="'+(px-3.5)+'" y="'+(py-3.5)+'" width="7" height="7" fill="'+c+'"/>':'<circle cx="'+px+'" cy="'+py+'" r="4" fill="'+c+'"/>');};
  s.innerHTML=core+[0,.25,.5,.75,1].map(n=>line(left,y(n),right,y(n))+label(left-6,y(n)+4,n*100+' %','end')).join('')+[0,10,20,30,40].map(n=>line(x(n),bottom,x(n),bottom+5)+label(x(n),bottom+17,n)).join('')+plot(curves.A,'#226052',false,false)+plot(curves.B,'#9b422a',true,true);
- const g=curves.A.length-1, a=curves.A[g], b=curves.B[g];by('pctA').textContent=showPercent(a);by('pctB').textContent=showPercent(b);by('one').disabled=g>=40;by('simPlay').disabled=g>=40;
+ const g=curves.A.length-1, a=curves.A[g], b=curves.B[g];by('pctA').textContent=showPercent(a);by('pctB').textContent=showPercent(b);by('one').disabled=g>=40;by('simPlay').disabled=g>=40;if(g===40)by('simPlay').textContent='Körningen är klar';
  const desc='Generation '+g+' av 40. A: '+showPercent(a,true)+'. B: '+showPercent(b,true)+'.'+(g===40?' Börja om för att jämföra nya villkor.':'');
- if(say||!simTimer)by('simStatus').textContent=desc;by('plotDesc').textContent=desc+' A visas som heldragen grön linje, B som streckad brun linje.';
+ by('simStatus').setAttribute('aria-live',simTimer?'off':'polite');
+ by('simStatus').textContent=desc;
+ by('compare').textContent=g===0?'Båda börjar på 20 %. Vilken kurva tror du stiger?':a===b?'Båda har samma andel just nu.':(a>b?'A':'B')+' har högre andel. Skillnaden är '+(Math.abs(a-b)<.001?'mindre än 0,1':(100*Math.abs(a-b)).toLocaleString('sv-SE',{maximumFractionDigits:1}))+' procentenheter.';by('plotDesc').textContent=desc+' A visas som heldragen grön linje, B som streckad brun linje.';
 }
 function stopModel(){if(simTimer){clearInterval(simTimer);simTimer=null;}by('simPlay').textContent=curves.A.length>1?'Fortsätt simulering':'Starta simulering';}
 function stepModel(say=true){if(curves.A.length>=41)return;for(const k of ['A','B']){const c=curves[k];c.push(nextFrequency(c.at(-1),weights[by('env'+k).value],by('drift').checked));}if(curves.A.length===41){stopModel();say=true;}drawModel(say);}
