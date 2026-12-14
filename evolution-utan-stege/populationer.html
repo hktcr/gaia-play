@@ -29,7 +29,7 @@ body.cinema{overflow:hidden}
 @media(max-height:560px) and (orientation:landscape){.big .labels{padding:3px 8px}.big button,.big select{min-height:33px;padding:4px 8px;font-size:13px}.big .controls,.big #controls{padding:4px}.big #readout{padding:3px 9px;font-size:12px}.big .controls label span{display:none}.big #field{min-height:115px}.big #run{min-width:60px}}
 @media(max-width:920px){#side{grid-template-columns:1fr}#side>*{grid-column:1/-1}}
 
-</style>
+.big #averagesHead{display:none}#side .sep label{justify-content:flex-start;flex-wrap:nowrap;min-height:39px}#side .sep input{flex-shrink:0}#inherit{overflow-wrap:anywhere}#goal{margin-top:8px}#cmp b{font-size:22px;font-variant-numeric:tabular-nums}#stats{font-size:15px}#averagesHead h3{margin-bottom:4px}</style>
 <header><a href="./">‹ Evolution utan stege</a><span class="cap">NO-labbet · Populationer</span></header>
 <h1>Från skog till savann</h1>
 <p class="intro">Följ 48 påhittade primater. Vilka hinner undan rovdjuren? Hur förändras populationen när ungarna ärver föräldrarnas anlag?</p>
@@ -38,11 +38,11 @@ body.cinema{overflow:hidden}
 <div id="field"><canvas id="land" width="1000" height="420" aria-label="Primater i landskapet. Välj en individ under bilden för att se släkten."></canvas></div><div id="elapsed"><div id="progress"></div></div><div id="readout"><span id="where"></span><span id="alive"></span><span id="event"></span><span id="pending" hidden>Nya val gäller nästa generation</span></div>
 <div class="controls"><button id="run">Starta</button><button id="step">+1 generation</button><button id="ten">+10</button><label><span>Tempo </span><select id="speed" aria-label="Tempo"><option value="12000">Lugnt</option><option value="6000" selected>Normal</option><option value="1450">Snabbt</option></select></label></div>
 <div id="controls"><button id="move">Flytta nu</button><label>Rovdjur <select id="cats"><option value="0">Av</option><option value="1">1</option><option selected value="2">2</option><option value="3">3</option><option value="4">4</option></select></label><button id="settings">Inställningar</button><button id="repeat">Ny slump</button></div>
-<div class="row" id="averages" style="padding:0 16px 10px;font-weight:650;font-size:14px"><span id="av" class="cool"></span><span id="born"></span><span id="ae" class="warm"></span></div><div class="hint">En ljus ring visar vilket byte rovdjuret följer. Klicka på den för att se vilka föräldrar den har. <button id="pick">Välj individ</button></div>
+<div id="averagesHead" style="padding:0 16px 12px"><h3>Senaste generationens jakt</h3><p id="stats"></p><div id="cmp" hidden><div class="row" style="background:#edf1e8;padding:10px;border-radius:10px;margin:6px 0"><span>Fångade med träd <b id="yesTree"></b></span><span>Utan träd <b id="noTree"></b></span></div><p class="fine" id="actual"></p></div></div><div class="row" id="averages" style="padding:0 16px 10px;font-weight:650;font-size:14px"><span id="av" class="cool"></span><span id="born"></span><span id="ae" class="warm"></span></div><div class="hint">Ljus ring visar bytet. Gul prick visar vem som spanar. De fristående träden med synlig stam ger skydd när klättring är på. Klicka på den för att se vilka föräldrar den har. <button id="pick">Välj individ</button></div>
 </section>
-<section class="card chart"><div class="row"><h2>Hur förändras gången?</h2><button id="csv">Hämta data</button></div>
-<p class="fine">Genomsnittligt gångindex från 0 till 12. Högre värde betyder mer tvåbent gång i modellen.</p>
-<div id="chart"></div><div class="key" id="key"></div><p id="goal" class="box"></p></section></div>
+<section class="card chart"><div class="row"><h2>Vad går i arv?</h2><button id="csv">Hämta data</button></div>
+<p class="fine">Två separata ärftliga egenskaper mäts från 0 till 12. Ett högre värde betyder snabbare klättring respektive mer tvåbent gång i modellen.</p>
+<div class="key" style="margin-top:10px"><span style="color:#713887">● Klätterindex</span><span>Gångindex visas i blått eller per strand</span></div><div id="chart"></div><div class="key" id="key"></div><p id="goal" class="box"></p></section></div>
 <aside id="side" class="card"><h2>Välj försök</h2>
 <select id="mode" aria-label="Försök"><option value="move">Från skog till savann</option><option value="river">Två stränder</option></select>
 <p>Byte av försök startar om populationen.</p>
@@ -56,17 +56,24 @@ body.cinema{overflow:hidden}
 <button class="dark" id="split">Bredda floden och dela gruppen</button>
 <p id="river"></p>
 <div class="buttons"><button id="contrast">Skog och gräsmark</button><button id="equal">Lika miljöer</button></div>
-</div><div class="sep"><label><input type="checkbox" id="sel" checked> Urval efter gångindex</label><label><input type="checkbox" id="mut" checked> Mutationer</label></div>
-<p>Slumpen finns alltid med. Stäng av båda och välj noll rovdjur för att undersöka genetisk drift.</p>
+</div><div class="sep"><label><input id="refuge" type="checkbox" checked> Flykt upp i träd</label><label><input id="alarm" type="checkbox" checked> Varning från grannar</label><label><input id="hunter" type="checkbox"> Rovdjuren kan klättra</label><label><input type="checkbox" id="sel"> Pröva hypotesen om gångfördel</label><label><input type="checkbox" id="mut" checked> Mutationer</label></div>
+<p>Gångfördel ger i modellen mer tvåbent gång en fördel på öppen mark och mindre tvåbent gång en fördel i skog. För att undersöka drift, stäng av gångfördel och mutationer och välj noll rovdjur.</p>
 <div class="buttons"><button id="again">Ny slump</button><button id="reset">Börja om</button></div>
 <p>Ny slump behåller startindividerna och dina nuvarande inställningar.</p></aside></main>
-<details open><summary>Pröva i klassen</summary><p><b>Från skog till savann.</b> Låt eleverna förutsäga om en individ ändrar sitt gångsätt medan den vandrar. Följ en individ före och under flytten genom att pausa och klicka på den. Titta sedan på nästa generation. Kör på nytt med samma inställningar. Blir resultatet identiskt?</p><p>Jämför flera körningar med och utan rovdjur. Påverkas antalet fångade? Måste gångindex ändras i samma riktning? Rovdjuren väljer inte efter gångindex.</p><p><b>Två stränder.</b> Välj försöket och stäng av rovdjuren för att isolera effekten av miljön.</p><ol><li>Starta och låt tio generationer gå. Pausa. Välj <b>Skog och gräsmark</b> och bredda floden. Vad tror du händer på respektive strand?</li><li>Gå fram 30 generationer. Jämför gruppernas medelvärden. Välj en individ på vardera sidan och följ arvet bakåt.</li><li>Öppna övergången igen. Hur snabbt förändras skillnaden? Pröva sedan lika miljöer med floden stängd. Upprepa med ny slump.</li></ol></details>
+<details open><summary>Pröva i klassen</summary>
+<ol><li>Välj lugnt tempo och titta på en individ med ljus ring. När upptäcker den faran? Vilket träd skulle du välja? Hinner den upp?</li><li>Kör tio generationer och hämta data. Jämför antalet fångade med och utan tillgång till träd på varje rad. Vad händer när rovdjuret också kan klättra?</li><li>Byt till Två stränder och välj skog och gräsmark. Dela gruppen och välj två rovdjur. Upprepa med ny slump. Varför kan ett medelvärde förändras även utan en direkt fördel?</li><li>Slå på hypotesen om gångfördel. Hur mycket av ditt resultat har du nu bestämt genom modellens regler?</li></ol></details>
+<details><summary>Vad säger forskningen?</summary>
+<p>Vid uppspelning av leopardvarningar sprang gröna markattor upp i träd i en klassisk studie. Vid örnvarningar tittade de upp. I en annan studie, med stora grupper, var det vanligaste svaret att titta mot ljudet. Att upptäcka, bedöma och undvika ett hot är olika delar av ett beteende.</p>
+<p>Markattornas beteende illustrerar flyktstrategier. Det ger inget direkt besked om människans förfäder. I Issadalen i Tanzania observerades vilda schimpanser i en mosaik av skog och savann. Där var tvåbent beteende fortfarande nära kopplat till livet i träden. En öppen miljö räcker inte som förklaring till hur vår gång utvecklades.</p>
+<p><a href="https://pubmed.ncbi.nlm.nih.gov/7433999/">Seyfarth, Cheney och Marler (1980)</a> · <a href="https://academic.oup.com/beheco/article-abstract/25/6/1474/2730678">Varningsreaktioner i stora grupper</a> · <a href="https://pubmed.ncbi.nlm.nih.gov/36516260/">Drummond-Clarke med flera (2022)</a></p></details>
 <details><summary>Händelser i den här körningen</summary><ol id="record"></ol></details>
 <details><summary>Så fungerar modellen och så skiljer den sig från människans historia</summary>
-<p><b>Vandring.</b> En generation motsvarar en hel livscykel. Rörelsen visar hur individer byter miljö och jagas. De 48 platserna i nästa generation fördelas mellan miljöerna som efter vandringen. Alla överlevande kan bli föräldrar oavsett miljö. Varje förälder får sin urvalsvikt från platsen efter flytten. Skog och savann motsvarar p = 0 respektive p = 1. De vuxna som överlever ersätts när den nya generationen visas.</p>
-<p><b>Rovdjur.</b> Varje kattdjur får ett jaktförsök per generation på ett slumpvalt, unikt byte. Sannolikheten för fångst är 15 % i skog och 65 % på savann. I flodförsöket varierar den linjärt med andelen öppen mark på stranden. Fångade individer får inga ungar. Gångindex påverkar inte chansen att undkomma. Inställningar för jakt och flytt som ändras mitt i en generation träder i kraft vid nästa generations början. Jakten illustrerar modellens lottade möte, avstånd och hastighet avgör inte utfallet. Alla siffror är påhittade för undervisning. Snabbstegen räknar med jakten även när rörelserna hoppas över.</p>
-<p><b>Arv.</b> Var och en av de 48 individerna har sex oberoende genpar. Varje kopia ger noll eller en poäng. Summan styr figurens hållning. Vi antar att högre värden ger en fördel på öppen mark och lägre i skog. Denna förenkling är en hypotes för experimentet. Verklig gång beror på många anatomiska egenskaper, utveckling och beteende.</p>
-<p>I varje generation ersätts alla vuxna av 48 ungar. Till varje unge lottas två olika föräldrar. En förälder kan få många ungar eller inga alls. Vid urval är vikten exp(0,16 × (2p − 1) × (gångindex − 6)), där p är andelen öppen mark. Utan urval är alla vikter lika. Från vardera föräldern ärvs en slumpvald kopia per genpar. Med mutationer på har varje ärvd kopia 0,3 % chans att byta värde oberoende av miljön.</p>
+<p><b>Jakt.</b> Efter eventuell vandring väljer varje rovdjur ett byte i en bebodd del av landskapet. Det väljer ett närliggande ledigt byte med ett visst försprång om det finns. Jakttiden är begränsad. Avstånd, upptäckt, reaktionstid och rörelse avgör tillsammans om rovdjuret når fram. Fångade individer får inga ungar. Övriga överlevande kan bli föräldrar.</p>
+<p><b>Flykt.</b> Den som upptäcker ett hot kan varna grannar i närheten. Efter en kort stunds spaning söker individen en stam inom räckhåll. Vägen blir mindre attraktiv om den leder mot rovdjuret. Tre platser kan bokas per träd. Utan plats flyr individen på marken. De fristående träden på markytan ger skydd. Träden i bakgrunden är dekor.</p>
+<p><b>Skydd.</b> Ett markbundet rovdjur når bara en bit upp. Ett klättrande kan följa bytet uppför stammen men kommer inte ut på de yttersta grenarna. I modellen är det lättare att hitta ett träd i skog. Hastigheter, trädantal, skyddshöjder och platsgränser är påhittade. Synfält, fart på marken och reaktionstid varierar utan att ärvas. Djuren rör sig i avgränsade områden under jakten. Snabbstegen använder samma beräkning som uppspelningen.</p>
+<p><b>Vandring.</b> En generation motsvarar en hel livscykel. Rörelsen visar hur individer byter miljö och jagas. De 48 platserna i nästa generation fördelas mellan miljöerna som efter vandringen. Alla överlevande kan bli föräldrar oavsett miljö. Vandringens tid och omfattning bestäms av eleven. Antalet födelseplatser är fast. Modellen kan därför inte visa populationskollaps. Val som ändras mitt under en generation gäller från nästa generation.</p>
+<p><b>Arv.</b> Varje individ har sex oberoende genpar för gång och sex andra för klättring. Varje kopia ger noll eller en poäng. Klätterindex styr farten uppför stammen. Gångindex påverkar hållningen, men varken löpfart eller förmågan att upptäcka rovdjur. Spaning kan ändra hållningen tillfälligt. Ingen tränar upp gener genom att klättra.</p>
+<p>Till varje unge lottas två olika överlevande föräldrar. De har samma vikt om gångfördelen är av. Om hypotesen aktiveras är vikten exp(0,16 × (2p − 1) × (gångindex − 6)), där p är andelen öppen mark. I vandringsförsöket är p noll för skog och ett för savann. Från vardera föräldern ärvs en slumpvald kopia per genpar. Med mutationer på har varje ärvd kopia 0,3 % chans att byta värde oberoende av miljön. Detta är undervisningsvärden.</p>
 <p>I försöket Två stränder med öppen övergång blandas grupperna helt. Då används strändernas genomsnittliga miljö och föräldrar kan väljas från båda sidor. När floden breddas stannar 24 individer på varje sida. Varje grupp får därefter 24 ungar per generation. Uppdelningen kan ge olika utveckling utan att nya arter bildas. Modellen testar inte reproduktiv isolering.</p>
 <p>En individ som reser sig ändrar inte därmed sina arvsanlag. Människor, schimpanser och bonoboer härstammar från gemensamma förfäder. Ingen av grupperna är målet för evolutionen. Fossil ger stöd för tidig tvåbent gång, men vi vet inte säkert varför den först gynnades. Löpning är en separat fråga.</p>
 <p><a href="./">Utforska släktträdet och fossilen</a> · <a href="https://humanorigins.si.edu/human-characteristics/walking-upright">Smithsonian om tvåbent gång</a> · <a href="https://openstax.org/books/biology-ap-courses/pages/19-2-population-genetics">OpenStax om populationsgenetik</a></p></details>
@@ -76,10 +83,10 @@ body.cinema{overflow:hidden}
 const $=id=>document.getElementById(id),land=$('land'),ctx=land.getContext('2d'),n=48;
 const fmt=x=>x.toFixed(2).replace('.',','),mean=a=>a.reduce((s,x)=>s+x.score,0)/a.length;
 let pop,hist,log,g,timer,isolated=false,spots=[],target;
-const build=(id,dna,parents=[],changes=0)=>({id,dna,parents,changes,score:dna.reduce((a,b)=>a+b,0)});
+const build=(id,dna,parents=[],changes=0)=>({id,dna,parents,changes,score:dna.slice(0,12).reduce((a,b)=>a+b,0),climb:dna.slice(12).reduce((a,b)=>a+b,0)});
 function founding(){
  let seed=217;const r=()=>((seed=seed*16807%2147483647)/2147483647);
- return Array.from({length:n},(_,i)=>build(i,Array.from({length:12},()=>+(r()<.5))));
+ return Array.from({length:n},(_,i)=>build(i,Array.from({length:24},()=>+(r()<.5))));
 }
 const base=founding();
 function conditions(){return [+ $('west').value,+ $('east').value,isolated,$('sel').checked,$('mut').checked]}
@@ -94,10 +101,10 @@ function generation(old,g,settings,rand=Math.random){
  return ()=>{let j=draw();return [a[j],a[draw(j)]]}});
  return Array.from({length:n},(_,i)=>{
  const pair=pools[split&&i>=24?1:0]();let m=0;
- const dna=Array.from({length:12},(_,k)=>{let b=pair[k%2].dna[2*Math.floor(k/2)+ +(rand()<.5)];if(mutation&&rand()<.003){m++;b=1-b}return b});
+ const dna=Array.from({length:24},(_,k)=>{let b=pair[k%2].dna[2*Math.floor(k/2)+ +(rand()<.5)];if(mutation&&rand()<.003){m++;b=1-b}return b});
  return build(g*n+i,dna,pair,m)})
 }
-function sample(settings){return {g,settings,travel,recent,cats:settings[7]??+$('cats').value,all:mean(pop),w:mean(pop.slice(0,24)),e:mean(pop.slice(24)),mut:pop.reduce((s,x)=>s+x.changes,0)}}
+function sample(settings){return {g,settings,travel,recent,stats:previous,climb:pop.reduce((a,b)=>a+b.climb,0)/48,cats:settings[7]??+$('cats').value,all:mean(pop),w:mean(pop.slice(0,24)),e:mean(pop.slice(24)),mut:pop.reduce((s,x)=>s+x.changes,0)}}
 function note(msg){log.push([g,msg]);let li=document.createElement('li');li.textContent='Generation '+g+' · '+msg;$('record').prepend(li)}
 const stage=$('stage'),bg=document.createElement('canvas'),paper=bg.getContext('2d');
 let migration=true,phase=0,frame=0,lastTime=0,H=500,stamp='',travel=0,plan=0,targets=[],killed=new Set(),recent=0,units=[],totalKills=0;
@@ -112,7 +119,7 @@ function paint(c){
 function background(){
  const el=$('field'),wide=stage.classList.contains('big');
  H=wide?clamp(Math.round(1000*el.clientHeight/Math.max(1,el.clientWidth)),310,1360):land.clientWidth<590?870:500;
- const key=[H,migration,isolated,$('west').value,$('east').value].join('/');
+ const key=[H,migration,activeCfg.settings[2],...activeCfg.cover].join('/');
  if(stamp===key)return;stamp=key;
  land.width=bg.width=1800;land.height=bg.height=Math.round(H*1.8);
  const c=paper,{poly,oval,line}=paint(c);
@@ -124,7 +131,7 @@ function background(){
  for(let i=0;i<13;i++)oval(rnd()*1000,H*(.05+.14*rnd()),18+65*rnd(),1+5*rnd(),'#fff7dd6b');
  for(let j=0;j<3;j++){let pts=[-40,H];for(let x=-40;x<1100;x+=50)pts.push(x,H*(.18+.045*j+.04*Math.sin(x/135+j*1.3)+rnd()*.035));poly(['#aab8a3','#889e86','#617e62'][j],...pts,1100,H)}
  const grass=c.createLinearGradient(0,0,1000,0);
- const op=side=>migration?side:+$(side?'east':'west').value/100;
+ const op=side=>activeCfg.cover[side];
  for(let j of [0,1]){let hue=99-op(j)*59,f='hsl('+hue+' '+(29+op(j)*38)+'% '+(58+op(j)*10)+'%)';grass.addColorStop(j?.61:.39,f)}
  c.fillStyle=grass;c.fillRect(0,.31*H,1000,.7*H);
  for(let i=0;i<450;i++){
@@ -144,10 +151,10 @@ function background(){
  if(migration){tree(49,H*.48,h*.32,false);tree(305,H*.355,h*.24,false);
  for(let k=0;k<5;k++)line('#544e42',1.9,801+k*15,H*.135+k%2*8,806+k*15,H*.135+3+k%2*8,812+k*15,H*.135+k%2*8)}
  else{
- const mid=t=>500+12*Math.sin(t*8),radius=t=>(isolated?26:6)*(1+1.35*t);
+ const mid=t=>500+12*Math.sin(t*8),radius=t=>(activeCfg.settings[2]?26:6)*(1+1.35*t);
  for(let pad of [7,0]){let arr=[];for(let d of [1,-1])for(let i=0;i<=100;i++){let t=d===1?i/100:1-i/100;arr.push(mid(t)+d*(radius(t)+pad),H*(.31+t*.69))}poly(pad?'#f7dfa1':'#62a6af',...arr)}
  for(let k=0;k<46;k++){let t=rnd();oval(mid(t)+radius(t)*(rnd()-.5),H*(.31+.69*t),radius(t)*.32,1,'#ffffff8a')}
- if(!isolated)for(let k=-4;k<=4;k++)line('#825337',6,mid(.5)+k*6,H*.655-12,mid(.5)+k*6,H*.655+12)
+ if(!activeCfg.settings[2])for(let k=-4;k<=4;k++)line('#825337',6,mid(.5)+k*6,H*.655-12,mid(.5)+k*6,H*.655+12)
  }
  for(let j of [0,1]){
  let x=j?879:121,size=H>750?32:21;c.fillStyle='#fffcf0ea';c.beginPath();c.roundRect(x-102,12,204,size+18,18);c.fill();c.fillStyle=j?'#813d1b':'#14453b';c.textAlign='center';c.font='bold '+size+'px system-ui';c.fillText((migration?['Skog','Savann']:['Väster','Öster'])[j],x,12+size+2)}
@@ -176,74 +183,182 @@ function creature(x,y,s,dir,pose,beat,ink,cat){
  }
  c.restore()
 }
-const origin=i=>migration?+(i<travel):+(i>=24);
-function point(i,t){
- const u=units[i],a=origin(i),b=migration?+(i<plan):a;
- let f=ease(clamp((t-.05)/.84)),bank=mix(a,b,f);
- let x=50+u.col*385+bank*515+Math.sin(6.283*t+u.seed)*13;
- let y=(.418+u.row*.535)*H+Math.sin(6.283*t+u.seed*2)*6;
- return {x,y,dir:a===b?(Math.cos(6.283*t+u.seed)>0?1:-1):b-a}
-}
-function prepare(keep=false){
- $('pending').hidden=true;if(!keep)phase=0;killed=new Set();targets=[];
- plan=migration&&g>=+$('after').value?Math.min(48,travel+ +$('batch').value):travel;
- units=pop.map((v,i)=>{let j=migration?(i*17)%48:i%24,cols=migration?7:6;
- return {seed:i*14.19+g*.47,col:(j%cols+.5+.14*Math.sin(j*34.7))/cols,row:(Math.floor(j/cols)+.5+.15*Math.cos(i*13.8))/(migration?7:4)}});
- // Each predator gets one distinct encounter, resolved before reproduction.
- for(let k=0;k<+$('cats').value;k++){
- let available=pop.map((v,i)=>i).filter(i=>!targets.some(t=>t.i===i));
- let i=available[Math.floor(Math.random()*available.length)],side=migration?+(i<plan):+(i>=24);
- let open=migration?side:+$(side?'east':'west').value/100;
- let risk=.15+.5*open;
- targets.push({i,side,risk,caught:Math.random()<risk,at:.68+k*.075})
+// The same world coordinates and time steps drive playback and fast-forward.
+const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const zone=(i,m,places)=>m?+(i<places):+(i>=24);
+function seeded(seed){let z=seed||1;return ()=>((z=Math.imul(z,1664525)+1013904223>>>0)/4294967296)}
+function hunt(group,cfg,seed){
+ const rand=seeded(seed),trees=[],prim=[],cats=[],dead=new Set();
+ const {moving,places,count,cover,alarm,refuge,climber}=cfg;
+ for(let side of [0,1]){
+ const layout=[[.49,.54],[.18,.18],[.79,.86],[.8,.22],[.17,.77],[.51,.92],[.48,.1],[.12,.47],[.89,.57],[.31,.35],[.66,.68],[.64,.36]];
+ const number=Math.round(1+11*(1-cover[side]));
+ for(let [x,y] of layout.slice(0,number))trees.push({x:side*520+40+x*400,y:18+255*y,side,slots:0})
  }
+ const keep=(v)=>{v.x=clamp(v.x,v.side*520+32,v.side*520+448);v.y=clamp(v.y,5,280)};
+ function move(v,tx,ty,speed){
+ let dx=tx-v.x,dy=ty-v.y,r=Math.hypot(dx,dy)||1;
+ if(Math.abs(dx)>.3)v.dir=Math.sign(dx);
+ v.x+=dx*Math.min(1,speed/r);v.y+=dy*Math.min(1,speed/r);keep(v)
+ }
+ for(let i=0;i<48;i++){
+ const side=zone(i,moving,places),j=moving?(17*i)%48:i%24,cols=moving?7:6;
+ const x=side*520+36+((j%cols)+.5+.54*(rand()-.5))*410/cols;
+ const y=8+(Math.floor(j/cols)+.5+.44*(rand()-.5))*260/(moving?7:4);
+ const u={i,x,y,side,dir:rand()<.5?1:-1,z:0,walk:rand()*6,seen:-1,lag:2+Math.floor(rand()*7),sight:91+rand()*44,sprint:3.1+rand()*1.35,route:null,frames:[],lost:false,via:false};
+ prim.push(u)
+ }
+ // Each hunt starts at an edge of an occupied patch. Choose the closest unclaimed prey.
+ for(let k=0;k<count;k++){
+ const anchor=prim[Math.floor(rand()*48)],side=anchor.side;
+ let q={side,x:520*side+(rand()<.5?34:445),y:10+rand()*260,dir:1,speed:4+rand()*1.65,end:49+Math.floor(rand()*24),frames:[],caught:false,at:1};
+ let candidates=prim.filter(u=>u.side===side&&!cats.some(b=>b.i===u.i)).sort((a,b)=>dist(q,a)-dist(q,b));
+ let prey=candidates.find(u=>dist(q,u)>80)||candidates.at(-1);
+ if(!prey)continue;
+ q.i=prey.i;q.dir=Math.sign(prey.x-q.x)||1;cats.push(q)
+ }
+ function notice(u,q,t,via){
+ u.threat=q;u.seen=t;u.via=via;u.warned=via;u.flee=-1
+ }
+ const snapshot=v=>({x:v.x,y:v.y,z:v.z||0,dir:v.dir,tree:v.route,slot:v.slot,lost:v.lost,alert:v.seen>=0,done:v.done,watch:v.watch});
+ for(let tick=0;tick<=80;tick++){
+ for(let u of prim){
+ if(u.lost||u.seen>=0)continue;
+ let q=cats.find(c=>!c.done&&c.side===u.side&&dist(u,c)<u.sight);
+ if(q)notice(u,q,tick,false)
+ }
+ if(alarm)for(let a of prim)if(!a.lost&&!a.via&&a.seen>=0&&a.seen===tick-2){
+ for(let u of prim)if(u.side===a.side&&u.seen<0&&dist(u,a)<80)notice(u,a.threat,tick,true)
+ }
+ for(let u of prim){
+ if(u.lost)continue;
+ let q=u.threat;u.watch=false;
+ if(!q){move(u,u.x+Math.cos(u.walk+tick*.036),u.y+.6*Math.sin(u.walk+tick*.036),.46)}
+ else if(u.flee<0&&(tick-u.seen<u.lag||u.via&&(q.done||dist(u,q)>u.sight+14))){
+ u.dir=q.x>u.x?1:-1;u.watch=!q.done;
+ if(u.via){let nearer=cats.find(c=>!c.done&&c.side===u.side&&dist(u,c)<u.sight+14);if(nearer)u.threat=nearer}
+ }
+ else{
+ if(u.flee<0)u.flee=tick;
+ if(tick===u.flee&&refuge){
+ // Avoid running directly at the predator when choosing a reachable trunk.
+ let best=122;
+ for(let b of trees){
+ if(b.side!==u.side||b.slots>=3)continue;
+ let cost=dist(u,b)+Math.max(0,dist(u,q)-dist(b,q))*.95;
+ if(cost<best){best=cost;u.route=b}
+ }
+ if(u.route)u.slot=[1,0,2][u.route.slots++]
+ }
+ if(u.route){
+ if(dist(u,u.route)>1)move(u,u.route.x,u.route.y,u.sprint);
+ else u.z=Math.min(1,u.z+.040+.009*group[u.i].climb);
+ }else if(!q.done){
+ let dx=u.x-q.x,dy=u.y-q.y;
+ if(u.x<520*u.side+42||u.x>520*u.side+438)dy+=u.y<140?65:-65;
+ if(u.y<15||u.y>270)dx+=u.x<520*u.side+240?65:-65;
+ move(u,u.x+dx,u.y+dy,u.sprint)
+ }
+ }
+ }
+ for(let q of cats){
+ if(q.done)continue;
+ let u=prim[q.i];
+ if(tick>=q.end||u.z>=(climber?.94:.38)){q.done=true;q.stop=tick;continue}
+ if(tick>=7){
+ move(q,u.x,u.y,q.speed);
+ if(dist(q,u)<13){
+ if(climber&&u.z>.38){q.z=(q.z||0)+.091}
+ if(u.z<=(climber?(q.z||0)+.38:.38)){
+ u.lost=true;q.caught=q.done=true;q.stop=tick;q.at=.32+.63*tick/80;dead.add(u.i)
+ }
+ }
+ }
+ }
+ for(let u of prim)u.frames.push(snapshot(u));
+ for(let q of cats)q.frames.push(snapshot(q))
+ }
+ return {trees,prim,cats,dead,up:prim.filter(u=>!u.lost&&u.z>=.94).length,warned:prim.filter(u=>u.via).length,tries:prim.filter(u=>u.route).length}
+}
+let encounter,seedWorld,activeCfg,previous=null;
+function prepare(){
+ phase=0;killed=new Set();$('pending').hidden=true;
+ plan=migration&&g>=+$('after').value?Math.min(48,travel+ +$('batch').value):travel;
+ activeCfg={moving:migration,places:plan,count:+$('cats').value,cover:migration?[0,1]:[+$('west').value/100,+$('east').value/100],alarm:$('alarm').checked,refuge:$('refuge').checked,climber:$('hunter').checked,settings:conditions()};
+ encounter=hunt(pop,activeCfg,seedWorld+g);targets=encounter.cats
 }
 function scene(){
- background();ctx.drawImage(bg,0,0,1000,H);let t=phase,draw=[],scale=clamp(H/590,.63,1.15);
- spots=pop.map((v,i)=>{
- let a=point(i,t),p=targets.find(q=>q.i===i);
- if(p&&t>.19&&t<p.at){
- ctx.beginPath();ctx.ellipse(a.x,a.y+1,23*scale,8*scale,0,0,Math.PI*2);ctx.strokeStyle='#fff7c0';ctx.lineWidth=4;ctx.stroke()
+ background();ctx.drawImage(bg,0,0,1000,H);
+ const t=Math.min(1,phase),j=clamp(Math.round(80*(t-.32)/.63),0,80),scale=clamp(H/630,.59,1.14);
+ const {oval,line,poly}=paint(ctx),Y=y=>H*(.405+.55*y/285),height=clamp(H*.145,52,111);
+ const display=(v)=>{let a=v.frames[j];return {...a,y:Y(a.y),x:a.x}};
+ const draw=[],right=activeCfg.places,threshold=activeCfg.climber?.94:.38;
+ for(let b of encounter.trees){
+ let x=b.x,y=Y(b.y),h=height;
+ oval(x,y,h*.4,5,'#193d2d3b');
+ line('#604932',h*.105,x,y,x,y-h*.96);
+ for(let d of [-1,1])line('#604932',h*.054,x,y-h*.46,x+d*h*.25,y-h*.78,x+d*h*.39,y-h*.8);
+ for(let d of [-1,1,0]){
+ let ax=x+h*d*.26,ay=y-h*(d?.99:1.13),w=h*(activeCfg.cover[b.side]>.55?.36:.28);
+ oval(ax,ay,w,.19*h,'#275638');oval(ax-4,ay-6,w*.91,h*.156,activeCfg.cover[b.side]>.55?'#7b873c':'#588746');
+ line('#93aa58',3,ax-w*.5,ay-10,ax,ay-h*.16)
  }
- if(p&&t>=p.at&&!p.caught){let dir=a.x>500?-1:1;a.x+=dir*28*ease(clamp((t-p.at)/.12));a.dir=dir}
- if(!killed.has(i))draw.push({x:a.x,y:a.y,dir:a.dir,pose:v.score/12,beat:t*6.283*(origin(i)!==+(i<plan)&&migration?11:2)+i*4.5,ink:migration?'#193f3c':i<24?'#124c47':'#843c22'});
- return a});
- for(let [k,q] of targets.entries()){
- let a=point(q.i,Math.min(t,q.at)),dir=point(q.i,q.at).x>500?-1:1,dist=159;
- if(point(q.i,q.at).x<210||point(q.i,q.at).x>790)dir=-dir;
- let f=ease(clamp(t/q.at)),x=a.x-dir*(dist*(1-f)+12),y=a.y+(1-f)*(a.y>H*.68?-1:1)*(H*.17);
- x=clamp(x,q.side&&!migration?583:53,!migration&&!q.side?417:947);
- if(t>q.at){x-=dir*45*(t-q.at);dir*=-1}
- draw.push({x,y,dir,cat:true,beat:t*30+k*4});
- if(t>=q.at&&t<q.at+.14){ctx.fillStyle=q.caught?'#7b321c':'#174d3e';ctx.font='bold '+(H>700?29:19)+'px system-ui';ctx.textAlign='center';ctx.fillText(q.caught?'Fångad':'Undkom',clamp(a.x,83,917),a.y-60)}
  }
- for(let v of draw.sort((a,b)=>a.y-b.y))creature(v.x,v.y,scale*(.86+.15*v.y/H)*(v.cat?1.12:1),v.dir,v.pose,v.beat,v.ink,v.cat);
+ let high=0,lost=0,watches=0;
+ const enemies=new Set(targets.filter(q=>t>=.32&&!q.frames[j].done).map(q=>q.i));
+ spots=encounter.prim.map((u,i)=>{
+ let a=display(u),walk=ease(clamp(t/.31)),migrates=migration&&i>=travel&&i<right;
+ if(migrates){a.x-=520*(1-walk);if(t<.31)a.dir=1}
+ if(t<.32&&!migrates){a.x+=Math.sin(t*19)*9*a.dir}
+ if(a.lost){lost++;return a}
+ const raised=!!a.z,dy=raised?height*a.z*.81:0;
+ if(raised){a.y-=dy;a.x+=((a.slot||0)-1)*height*.44*a.z;if(a.z>=threshold)high++}
+ if(a.watch&&t>=.32)watches++;
+ if(enemies.has(i)){ctx.beginPath();ctx.ellipse(a.x,a.y+1,23*scale,8*scale,0,0,Math.PI*2);ctx.strokeStyle='#fffbba';ctx.lineWidth=4;ctx.stroke()}
+ draw.push({...a,i,pose:raised?.78:a.watch&&t>=.32?.94:pop[i].score/12,beat:raised?a.z*14:((t<.32&&migrates?124:32)*t+u.walk),ink:raised?'#10262c':migration?'#153d37':i<24?'#124c47':'#843c22'});
+ return a
+ });
+ for(let q of targets){
+ let a=display(q);
+ if(t<.32)a.x+=Math.min(1,(.32-t)*4)*(q.x<520*q.side+240?-77:77);
+ a.y-=height*.81*a.z;
+ draw.push({...a,cat:true,beat:a.done?0:t*34});
+ if(a.done&&j-q.stop<14&&t>.32){ctx.fillStyle=q.caught?'#752810':'#174d3e';ctx.font='bold '+(H>700?29:19)+'px system-ui';ctx.textAlign='center';ctx.fillText(q.caught?'Fångad':'Undkom',clamp(a.x,83,917),a.y-60)}
+ }
+ for(let v of draw.sort((a,b)=>a.y-b.y)){
+ if(v.z&&!v.cat)oval(v.x,v.y-14*scale,16*scale,20*scale,'#ffe9a65e');
+ creature(v.x,v.y,scale*(.86+.15*v.y/H)*(v.cat?1.12:v.z?.76:1),v.dir,v.pose,v.beat,v.ink,v.cat);
+ if(v.watch&&!v.cat&&t>=.32){oval(v.x,v.y-54*scale,6*scale,6*scale,'#ffec92')}
+ }
  $('progress').style.width=t*100+'%';
- $('state').textContent=migration?(travel===48?'På savannen':plan>travel?'Vandring till savannen':travel?'Vid skogsbrynet':'I skogen'):(isolated?'Två grupper · 24 + 24':'En grupp · 48 individer');
- $('alive').textContent=(48-killed.size)+' kvar · '+killed.size+' fångade';
- $('event').textContent=targets.length?'Jakt · '+targets.length+' rovdjur · totalt '+(totalKills+killed.size)+' fångade':'Inga rovdjur';
- $('where').textContent=migration?'På savannen · '+spots.filter((s,i)=>s.x>=500&&!killed.has(i)).length:'Gångindex · '+fmt(mean(pop));
+ $('state').textContent=t<.32?(migration&&travel!==plan?'Vandring':'Födosök'):(targets.length?(t<.95?'Jakt och flykt':'Efter jakten'):'Födosök');
+ $('alive').textContent=(48-lost)+' kvar · '+lost+' fångade';
+ $('event').textContent=targets.length?high+' i skydd · '+watches+' spanar':'Inga rovdjur';
+ $('where').textContent=migration?'På savannen · '+spots.filter(a=>a.x>=500&&!a.lost).length:'Gångindex · '+fmt(mean(pop));
 }
+
 function pause(){cancelAnimationFrame(frame);frame=0;timer=null;$('run').textContent='Starta';$('move').hidden=!migration||travel===48||g>=+$('after').value}
 function tick(now){
  if(!timer)return;
  phase+=Math.min(100,now-lastTime)/+$('speed').value;lastTime=now;
- if(phase>=1)step(1);else{for(let q of targets)if(q.caught&&phase>=q.at)killed.add(q.i);scene()}
+ if(phase>=1)step(1);else{for(let q of targets)if(q.caught&&Math.round(80*(phase-.32)/.63)>=q.stop)killed.add(q.i);scene()}
  if(timer)frame=requestAnimationFrame(tick)
 }
 function start(){if(g>=500||timer)return;timer=true;lastTime=performance.now();$('run').textContent='Pausa';if(g>=+$('after').value)$('move').hidden=true;frame=requestAnimationFrame(tick)}
 
-function reset(){pause();g=0;travel=0;recent=0;totalKills=0;pop=base;prepare();hist=[sample(conditions())];log=[];$('record').replaceChildren();note('Start med 48 individer. '+description());render()}
+function reset(){pause();seedWorld=Math.floor(Math.random()*2147483647);previous=null;g=0;travel=0;recent=0;totalKills=0;pop=base;prepare();hist=[sample(conditions())];log=[];$('record').replaceChildren();note('Start med 48 individer. '+description());render()}
 function step(count){
  for(let j=0;j<count&&g<500;j++){
- let c=conditions();if(migration)c[5]=plan;
+ let c=activeCfg.settings.slice();if(migration)c[5]=plan;
+ const alt=hunt(pop,{...activeCfg,refuge:!activeCfg.refuge},seedWorld+g);
+ previous={sheltered:activeCfg.refuge?encounter.dead.size:alt.dead.size,bare:activeCfg.refuge?alt.dead.size:encounter.dead.size,up:encounter.up,warned:encounter.warned,tries:encounter.tries,refuge:activeCfg.refuge,alarm:activeCfg.alarm,climber:activeCfg.climber};
  c[7]=targets.length;c[6]=new Set(targets.filter(x=>x.caught).map(x=>x.i));recent=c[6].size;totalKills+=recent;
  pop=generation(pop,++g,c);
  if(migration&&travel!==plan){travel=plan;note(travel+' av 48 platser på savannen.')}
  hist.push(sample(c));prepare()
  }
  if(g===500)pause();render()}
-function description(){let [w,e,s,a,m]=conditions();return 'Rovdjur '+$('cats').value+'. '+(migration?'Flytt efter generation '+$('after').value+', '+$('batch').value+' åt gången. ':'Öppen mark '+w+' % i väster och '+e+' % i öster. '+(s?'Isolerade grupper. ':'Fri passage. '))+'Urval '+(a?'på':'av')+', mutationer '+(m?'på.':'av.')}
+function description(){let [w,e,s,a,m]=conditions();return 'Rovdjur '+$('cats').value+'. '+(migration?'Flytt efter generation '+$('after').value+', '+$('batch').value+' åt gången. ':'Öppen mark '+w+' % i väster och '+e+' % i öster. '+(s?'Isolerade grupper. ':'Fri passage. '))+'Gångfördel '+(a?'på':'av')+', mutationer '+(m?'på.':'av.')}
 
 function chart(){
  const last=hist.at(-1),mobile=$('chart').clientWidth<510,W=mobile?360:740,H=mobile?190:222;
@@ -259,10 +374,19 @@ function chart(){
  for(let k of split?['w','e']:['all'])s+=line(x(i-1),y(a[a.settings[2]&&split?k:'all']),x(i),y(b[k]),k==='w'?'#16675a':k==='e'?'#b45325':'#354768',2.6,k==='e'&&g<80?'5 2':'');
  if(!split&&a.settings[2])for(let k of ['w','e'])s+=line(x(i-1),y(a[k]),x(i-1),y(a.all),'#354768')
  }
+ for(let i=1;i<=g;i++)s+=line(x(i-1),y(hist[i-1].climb),x(i),y(hist[i].climb),'#783490',2.2);
+ s+='<circle cx="'+x(g)+'" cy="'+y(last.climb)+'" r="4" fill="#783490"/>';
  for(let k of last.settings[2]?['w','e']:['all'])s+='<circle cx="'+x(g)+'" cy="'+y(last[k])+'" r="4" fill="'+(k==='w'?'#16675a':k==='e'?'#b45325':'#354768')+'"/>';
  $('chart').innerHTML=s+'</svg><div class="axis">Generation</div>';
- $('key').innerHTML=migration?'Medelvärde för alla '+fmt(last.all)+' · Från start '+fmt(hist[0].all):'<span class="cool">Väster '+fmt(last.w)+'</span><span class="warm">Öster '+fmt(last.e)+'</span><span>Alla '+fmt(last.all)+'</span>';
- $('goal').textContent=(g===500?'Körningen är klar. ':'')+(g===0?'Varje körning börjar med samma 48 individer. Varierar gången redan från början?':(last.settings[2]?'Skillnaden mellan stränderna är '+fmt(Math.abs(last.w-last.e))+' indexenheter. ':'Den blå kurvan visar hela populationen. ')+last.mut+' mutationer i den senaste generationen. '+(last.settings[3]?'Hur mycket kan bero på slumpen?':'Urvalet var avstängt. Vilka förändringar ser du ändå?'))
+ $('key').innerHTML=migration?'Gångindex för alla '+fmt(last.all)+' · Från start '+fmt(hist[0].all):'<span class="cool">Väster '+fmt(last.w)+'</span><span class="warm">Öster '+fmt(last.e)+'</span><span>Alla '+fmt(last.all)+'</span>';
+ $('key').innerHTML+='<span style="color:#713887">Klätterindex '+fmt(last.climb)+' · Från start '+fmt(hist[0].climb)+'</span>';
+ $('goal').textContent=g===0?'Att spana eller klättra ändrar inte individens arvsanlag. Hur ser nästa generation ut?':(g===500?'Körningen är klar. ':'')+last.mut+' mutationer. '+(last.settings[3]?'Hypotesen om gångfördel var på.':'Inget direkt urval för gång. Kan gångindex ändå förändras?');
+ $('stats').textContent=previous?previous.warned+' varnades av andra. '+previous.tries+' valde ett träd. '+previous.up+' nådde skydd. '+recent+' fångades.':'Starta eller gå en generation framåt för att jämföra samma jakt med och utan tillgång till skyddsträd.';
+ $('cmp').hidden=!previous;
+ if(previous){
+ $('yesTree').textContent=previous.sheltered;$('noTree').textContent=previous.bare;
+ $('actual').textContent='I körningen var klättring '+(previous.refuge?'på':'av')+'. Den andra jakten utgår från samma individer, rovdjur och startpositioner. Bara den valda jakten avgör vilka som kan få ungar.';
+ }
 }
 function render(){
  $('plan').hidden=!migration;$('banks').hidden=migration;
@@ -289,7 +413,7 @@ function family(v){
  function draw(u,x,y,dist){if(y>40)u.parents.forEach((p,i)=>{const a=x+(i?dist:-dist);s+='<path d="M'+x+' '+y+' L'+a+' '+(y-68)+'" stroke="#90a398" stroke-width="2"/>';draw(p,a,y-68,dist/2)});
  s+='<rect x="'+(x-46)+'" y="'+(y-23)+'" width="92" height="46" rx="8" fill="'+(migration||u.id%48<24?'#165d51':'#944620')+'"/><g text-anchor="middle" font-size="13" fill="white"><text x="'+x+'" y="'+(y-4)+'">Nr '+(u.id+1)+'</text><text x="'+x+'" y="'+(y+14)+'">'+u.score+' / 12</text></g>'}
  draw(v,200,161,100);$('ped').innerHTML=s+'</svg>';
- $('inherit').textContent='Generation '+Math.floor(v.id/n)+'. '+(v.parents.length?'Ärvda genpar efter eventuella mutationer ('+v.changes+'). Första siffran kommer från vänster förälder, andra från höger. ':'Startindivid. ')+v.dna.join('').match(/../g).join(' · ');
+ $('inherit').textContent='Generation '+Math.floor(v.id/n)+'. '+(v.parents.length?'Ärvda genpar efter eventuella mutationer ('+v.changes+'). Första siffran kommer från vänster förälder, andra från höger. ':'Startindivid. ')+'Gång '+v.score+'/12 ('+v.dna.slice(0,12).join('').match(/../g).join(' ')+'). Klättring '+v.climb+'/12 ('+v.dna.slice(12).join('').match(/../g).join(' ')+').';
  $('parents').replaceChildren();v.parents.forEach(u=>{let b=document.createElement('button');b.textContent='Följ '+title(u);b.onclick=()=>family(u);$('parents').append(b)});
  $('today').hidden=pop.includes(v)
 }
@@ -299,12 +423,12 @@ land.onclick=ev=>{let r=land.getBoundingClientRect(),z=Math.min(r.width/1000,r.h
 $('pick').onclick=()=>inspect(0);$('people').onchange=()=>family(pop[+$('people').value]);$('today').onclick=$('people').onchange;$('close').onclick=()=>$('family').close();
 $('run').onclick=()=>timer?pause():start();$('speed').onchange=()=>{lastTime=performance.now()};
 $('step').onclick=()=>{pause();step(1)};$('ten').onclick=()=>{pause();step(10)};
-function change(){if(!phase)prepare();note(description());if(!g&&!phase)hist[0]=sample(conditions());render()}
+function change(){if(!phase)prepare();else $('pending').hidden=false;note(description());if(!g&&!phase)hist[0]=sample(conditions());render()}
 $('split').onclick=()=>{isolated=!isolated;change()};
-for(let k of ['west','east','sel','mut']){$(k).onchange=change;$(k).oninput=render}
+for(let k of ['west','east','sel','mut','alarm','refuge','hunter']){$(k).onchange=change;$(k).oninput=render}
 function env(w,e){$('west').value=w;$('east').value=e;change()}
 $('equal').onclick=()=>env(50,50);$('contrast').onclick=()=>env(5,95);
-$('again').onclick=reset;$('reset').onclick=()=>{$('cats').value=migration?2:0;$('after').value=2;$('batch').value=8;isolated=false;$('west').value=$('east').value=50;$('sel').checked=$('mut').checked=true;reset()};
+$('again').onclick=reset;$('reset').onclick=()=>{$('cats').value=migration?2:0;$('after').value=2;$('batch').value=8;isolated=false;$('west').value=$('east').value=50;$('hunter').checked=$('sel').checked=false;$('mut').checked=$('refuge').checked=$('alarm').checked=true;reset()};
 function changePlan(){
  $('after').value=clamp(Math.round(Number($('after').value)),0,499);
  change();if(phase)$('pending').hidden=false
@@ -329,7 +453,7 @@ $('focus').onclick=async()=>{
 document.addEventListener('fullscreenchange',()=>big(document.fullscreenElement===stage));
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&stage.classList.contains('big')&&!$('family').open)leave()});
 $('settings').onclick=async()=>{pause();await leave();$('side').scrollIntoView({block:'start'});$('mode').focus({preventScroll:true})};
-$('csv').onclick=()=>{let lines=['Generation;Försök;Platser på savannen;Öppet väster (%);Öppet öster (%);Isolering;Urval;Mutation på;Medel alla;Medel väster;Medel öster;Antal mutationer;Rovdjur;Fångade före fortplantning',...hist.map(h=>[h.g,migration?'Vandring':'Flod',migration?h.travel:'',...h.settings.slice(0,5).map((v,i)=>migration&&i<2?'':Number(v)),fmt(h.all),migration?'':fmt(h.w),migration?'':fmt(h.e),h.mut,h.cats,h.recent].join(';'))];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='evolution.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
+$('csv').onclick=()=>{let lines=['Generation;Försök;Platser på savannen;Öppet väster (%);Öppet öster (%);Isolering;Gångfördel;Mutation på;Medel alla;Medel väster;Medel öster;Antal mutationer;Rovdjur;Fångade före fortplantning;Klätterindex;Klättring;Varning;Klättrande rovdjur;Valde träd;I skydd;Varnade;Fångade med träd;Fångade utan träd',...hist.map(h=>[h.g,migration?'Vandring':'Flod',migration?h.travel:'',...h.settings.slice(0,5).map((v,i)=>migration&&i<2?'':Number(v)),fmt(h.all),migration?'':fmt(h.w),migration?'':fmt(h.e),h.mut,h.cats,h.recent,fmt(h.climb),...(h.stats?[+h.stats.refuge,+h.stats.alarm,+h.stats.climber,h.stats.tries,h.stats.up,h.stats.warned,h.stats.sheltered,h.stats.bare]:Array(8).fill(''))].join(';'))];let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download='evolution.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),3000)};
 
 window.addEventListener('resize',render);document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()});reset();
 </script></html>
