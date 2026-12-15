@@ -4,7 +4,7 @@
 html,body{height:100%;margin:0}body{display:flex;flex-direction:column;height:100dvh;color:var(--ink);font:16px/1.5 system-ui,-apple-system,sans-serif;background:var(--paper);overflow:hidden}
 button,select,input{font:inherit;color:inherit;min-width:0}button,select{cursor:pointer;min-height:42px;border:1px solid var(--line);border-radius:11px;padding:8px 14px;background:#fffdf7;display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1.24;font-size:15px;font-weight:630;touch-action:manipulation;transition:background .15s,color .15s}
 button:hover,select:hover{background:#e5eee7}button:active{background:#f3dfb2}button:disabled{opacity:.5;cursor:default}
-.primary,#cross,#fg-options button.correct{color:white;background:#165a4d;border-color:transparent}.primary:hover,#cross:hover{background:#0b453a}
+.primary,#cross{color:white;background:#165a4d;border-color:transparent}.primary:hover,#cross:hover{background:#0b453a}
 button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex="0"]:focus-visible{outline:3px solid #bc5b28;outline-offset:2px;z-index:3}
 :focus:not(:focus-visible),[tabindex="-1"]:focus{outline:none}a{color:#1f6259;text-underline-offset:3px}summary{cursor:pointer;font-weight:620;padding:9px 0}
 h1,h2,h3,p{margin:0}h1,h2,h3{font-family:var(--serif);font-weight:500;line-height:1.12;text-wrap:balance}
@@ -52,7 +52,7 @@ dialog{padding:24px;width:min(760px,94vw);max-height:92dvh;max-width:96vw}dialog
 #panel{position:fixed;z-index:6;inset:clamp(9px,2.6vh,32px) max(2vw,calc((100vw - 1490px)/2));overflow:auto;scroll-padding-top:82px}
 .wordbar,.media-head,.entry{justify-content:space-between}.media-head{margin-bottom:13px}.media-head h2{font-size:clamp(24px,3vw,34px)}
 .wordbar{position:sticky;top:0;z-index:3;background:#f4f1e5f7;backdrop-filter:blur(12px);border-bottom:1px solid #d5dacb;padding:11px clamp(14px,2.2vw,36px)}
-.turns{margin-right:auto}.turns button,#closeclue span:first-child{font-size:22px;line-height:1}#question-meta,#stageLabel,.eyebrow,.game-kicker,#fg-counter,#itineraries small{font-size:13px;font-weight:750;letter-spacing:.07em;color:#536c62;text-transform:uppercase}
+.turns{margin-right:auto}.turns button,#closeclue span:first-child{font-size:22px;line-height:1}#question-meta,#stageLabel,.eyebrow,.game-kicker,#itineraries small{font-size:13px;font-weight:750;letter-spacing:.07em;color:#536c62;text-transform:uppercase}
 #question-meta{text-align:center;letter-spacing:.035em}#closeclue{background:#154c44;color:white}
 .clue-sheet{display:grid;grid-template-columns:minmax(0, .91fr) minmax(0,1.09fr);gap:clamp(22px,3vw,55px);padding:clamp(22px,2.5vw,45px);align-items:start}
 .art{position:sticky;top:92px;display:grid;grid-template-columns:1fr auto;gap:12px;min-width:0}
@@ -93,12 +93,9 @@ dialog{padding:24px;width:min(760px,94vw);max-height:92dvh;max-width:96vw}dialog
 #itineraries button{text-align:left;align-items:stretch}
 #itineraries span{display:grid;gap:5px;font-weight:450;line-height:1.35;padding:5px 15px}
 #itineraries strong{font:600 24px/1.1 var(--serif)}#itineraries small{font-size:11px}#itineraries img{height:clamp(76px,13dvh,155px)}
-#direction{width:min(480px,95vw)}#dirs,#fg-options{display:grid;gap:9px}#dirs button{font-size:17px;padding:17px;min-height:64px}
+#direction{width:min(480px,95vw)}#dirs{display:grid;gap:9px}#dirs button{font-size:17px;padding:17px;min-height:64px}
 #media-dialog{width:min(1260px,96vw)}.media{width:100%;height:62dvh;background:#15332f;border-radius:12px;overflow:auto;overscroll-behavior:contain}
 #sceneimg{width:100%;height:100%;display:block;object-fit:contain;cursor:zoom-in}.zoomed #sceneimg{width:200%;height:200%;cursor:zoom-out}.questiontools{margin-top:12px}
-#fg-art img{width:100%;height:min(24dvh,240px);object-fit:cover;border-radius:14px}
-#fg-prompt{font-size:1.12em;font-weight:620}#fg-options button{min-height:50px;text-align:left;justify-content:start}
-#fg-result{font-weight:600}#fieldgame{width:min(600px,94vw)}
 @media(max-width:1250px){#field-greeting{display:none}.map-controls button span{display:none}#hinttotal{display:none}.count{display:flex;flex-direction:column;gap:4px}#pan-toggle{width:42px}}
 @media(max-width:1050px){header button span,#music-toggle span{display:none}.count{white-space:nowrap}#music-toggle{width:42px}.workspace{gap:5px;padding-inline:10px}.workspace button,.workspace select{padding-inline:10px}.clue-sheet{grid-template-columns:minmax(0,.84fr) minmax(0,1.16fr);gap:20px;padding:19px}.image-description{grid-column:1/-1;grid-row:3;text-align:left}.art{gap:7px}body:not(.awaiting-clue) #walks,body:not(.awaiting-clue) #nextopen{display:none}}
 @media(max-width:850px){.workspace #pan-toggle{display:none}.workspace #worksize{font-size:13px}.workspace #nextopen{display:none}.workspace{justify-content:space-between}#panel{inset:8px;border-radius:17px}.art{top:86px}#question-meta{font-size:12px}.map-controls{gap:3px}#question-title{font-size:32px}.body{gap:12px}.turns{gap:5px}}
@@ -239,3 +236,15 @@ body:has(#arcade[open]) .winter-edges,body:has(#arcade[open]) #clue-scrim{displa
 #arcade #arcade-intro{background:#faf8ef}
 @media (max-width:480px){#arcade .arcade-controls button{min-width:0;gap:2px;padding-inline:5px}#arcade .arcade-controls .arrow{font-size:20px}}
 @media (max-height:550px){#arcade #arcade-help{max-width:none}#arcade .arcade-controls .arrow{font-size:21px}}
+
+#games-list,#game-links{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
+#games-list{margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+#games-list button{text-align:left;line-height:1.28;padding:11px;background:#e8eee4;color:#163d34}
+#winter-game #game-links button{font-size:.92em;min-height:40px;padding:4px 11px;background:#f9fbf4;color:#194438}
+#winter-game #game-start{background:#154c40;color:#fff}
+#answer button[disabled]{opacity:.56;cursor:default}
+#arcade[data-mode="ice"] [data-arcade="up"]{width:min(360px,92%);max-width:360px;min-height:50px;background:#f5ce79}
+#arcade[data-mode="ice"] .arrow{display:none}
+#arcade[data-mode="maze"] .arcade-controls button{min-width:52px}
+#arcade[data-mode="ice"] .arcade-hud{font-variant-numeric:tabular-nums;gap:7px}
+@media(max-width:440px){#arcade[data-mode="ice"] .arcade-hud{font-size:12px;padding-inline:8px}}

@@ -36,5 +36,43 @@ const FIELD=(()=>{
  '<path fill="#bed7db" d="M287 16H698V425H287Z"/><path stroke="#fff8e6" stroke-width="16" d="M485 16V425M289 243H698"/><path fill="#b95434" d="M98 371L60 188C40 70 216 31 230 161L240 225C269 131 335 184 310 232L247 373Z"/><path stroke="#fff5c9" stroke-width="11" d="M110 198L160 240 201 190M98 367H245M114 398H239"/>'+[[362,175],[405,100],[551,303],[610,130],[587,210],[437,336],[383,279]].map(([x,y])=>'<g transform="translate('+x+' '+y+')"><path fill="#6ba6b7" d="M0 -43C-74 52 68 45 0 -43Z"/><path stroke="white" stroke-width="6" d="M-9 5L-7 -4"/></g>').join(""),"#efe0bf");
  plates[61]=plates[37];plates[62]=plates[37];
  fig(39,"Inne i veden","En ticka på veden och ett förenklat snitt med ett nät av svamptrådar.",bark+'<path fill="#643e2a" d="M85 21H608V425H85Z"/><path stroke="#ead8a9" stroke-width="5" d="M425 123L300 155 272 235 146 271M301 153L231 85 122 73M284 194L202 179 150 113M269 236L379 283 463 374M343 134L386 46M334 265L253 371M208 251L162 344M384 287L522 257 573 304M428 340L541 357M382 288L425 216 542 233M200 178L133 207M254 111L284 51M374 286L356 392"/><path fill="#e6c38a" d="M426 107Q609 32 684 171Q656 223 431 183Z"/><path fill="#aa6136" d="M427 111Q609 -3 684 159Q568 174 423 146Z"/>',undefined,true);
+ // Measured or countable views come first. The landscape can still be opened where it adds context.
+ const each=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join("");
+ const at=(x,y,art,k=1,r=0)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+k+')">'+art+'</g>';
+ const sky="#e5eff0",pale="#f5efdf",ink="#284643";
+ const primary=(id,label,alt,img,bg=sky)=>{
+  const x=DATA.clues[id-1];
+  if(label)plates[id]={label,alt:x.alt||label,url:x.img||"assets/nordiskt/"+String(id).padStart(2,"0")+".webp"};
+  else delete plates[id];
+  x.alt=alt;x.img=img.startsWith("assets/")?img:svg(img,bg);
+ };
+ const flurry=each(30,i=>at(i*173%719,i*i*79%460,'<path stroke="none" fill="#fffdf3" d="M-19 4L4 -6 21 -3 8 0Z"/>',.35+i%7*.16));
+ const seed='<ellipse cy="6" rx="14" ry="21" fill="#193742" opacity=".18" stroke="none"/><path fill="#985830" stroke="#57321f" d="M0 -21Q20 4 9 15Q-2 23 -11 11Q-16 0 0 -21Z"/><path fill="#e1a557" stroke="none" d="M0 -16L-2 10 -9 5 -8 -2Z"/>';
+ const drift='<path fill="#fdfcf3" stroke="none" d="M0 94L91 56 251 107 348 59 552 120 720 30V0H0Z"/><path fill="#ccdee4" stroke="none" d="M0 393L141 354 325 396 479 353 720 390V460H0Z"/>';
+ const track='<path fill="#597687" stroke="#9fbac5" stroke-width="14" d="M-9 95C-100 127 -104 14 -32 -99Q-6 -66 -9 95Z"/><path stroke="none" fill="#7793a3" d="M-15 64L-49 14 -32 -82 -21 -65Z"/>';
+ primary(3,null,"Ett enda avtryck med två smala, spetsiga halvor i snön. Det finns ingen skala.",flurry+at(357,216,track+'<g transform="scale(-1 1)">'+track+'</g>',1.21,17));
+ delete plates[7];
+ primary(17,null,"Två fält i snön. Till vänster ligger fyra rader med sex frön i varje. Till höger återstår en rad med sex frön.",drift+flurry+'<path stroke="#819da7" stroke-width="3" stroke-dasharray="7 12" d="M360 74V375"/>'+each(24,i=>at(53+i%6*51,129+Math.floor(i/6)*65,seed,1,i%3*24-24))+each(6,i=>at(411+i*51,225,seed,1,25-i%4*17)));
+ for(const [id,title] of [[23,"Hela kvisten"],[28,"Vid bäcken"],[35,"Trädet i vinterdräkt"],[37,null],[43,null]]){
+  const pic=plates[id],x=DATA.clues[id-1],prev=x.img||"assets/nordiskt/"+String(id).padStart(2,"0")+".webp";
+  if(title)plates[id]={label:title,url:prev,alt:x.alt||"En smal spetsig knopp på en vinterkvist."};
+  else delete plates[id];
+  x.img=pic.url;x.alt=pic.alt;
+ }
+ primary(29,"På stenen","En fågel med vit strupe simmar under ytan med fötterna bakåt. Jämför med hur den sitter på stenen.","assets/v23/29.webp");
+ const hills='<path stroke="none" fill="#91b3b0" d="M0 120L110 70 336 110 476 63 607 100 720 45V440H0Z"/><path fill="#648a88" stroke="none" d="M0 255L148 180 462 218 597 158 720 196V440H0Z"/><path fill="#faf7ed" stroke="none" d="M0 316L125 284 328 315 524 279 720 328V460H0Z"/>';
+ const bole='<path stroke="none" fill="#a59c86" d="M-60 -12H65L70 303 96 373 16 345 -91 372 -64 296Z"/><path fill="#777566" stroke="none" d="M-60 -12H-31L-40 180 -30 259 -62 352 -91 372 -64 300Z"/><path fill="#cdc4ab" stroke="none" d="M32 0H63L70 303 96 373 55 331 46 275Z"/><path stroke-width="4" stroke="#625e52" d="M-57 105L-29 94 -12 97 M21 225L47 216 64 218 M3 35L37 38 59 28 M-52 285L-19 294 M-56 34L-36 37 M-32 331L-45 368"/>';
+ const hole='<ellipse rx="23" ry="24" fill="#372f28" stroke="#e6b778" stroke-width="6"/><path fill="#1e2522" stroke="none" d="M-19 -3Q0 -32 18 -5L12 3Q-7 -4 -18 13Z"/>';
+ primary(55,"I bokskogen","Tre trädstammar med två, fem respektive två runda öppningar.",hills+[[[-12,75],[10,214]],[[15,48],[-17,111],[16,166],[-15,221],[14,279]],[[16,99],[-14,269]]].map((holes,i)=>at(134+225*i,0,bole+holes.map(([x,y])=>at(x,y,hole)).join(""))).join("")+'<path fill="#eaf3f2" stroke="none" d="M0 384L170 335 324 372 528 352 720 380V460H0Z"/>');
+ const cone='<path fill="#71432a" stroke="#543328" d="M0 -76C61 -75 43 23 10 75Q0 91 -12 75C-47 21 -64 -74 0 -76Z"/>'+each(6,j=>each(j%2?2:3,i=>at((i-(j%2?.5:1))*(26-j*2),j*22-55,'<path stroke="#62361e" stroke-width="2.4" fill="'+(["#af693b","#db9652","#be7741"][(i+j)%3])+'" d="M-14 -7L0 -16 14 -7 9 6 0 13 -10 6Z"/>',1-j*.058)));
+ primary(56,null,"Fem kottar med fyra frön var. Av den sista kottens fyra frön har två fallit ner i snön.",flurry+each(5,i=>at(88+i*136,113,cone,.98,-6+i*3)+each(4,j=>at(62+i*136+j%2*52,234+Math.floor(j/2)*61+(i===4&&j>=2?99:0),seed,.88,14-j*11)))+'<path stroke="#b65c36" stroke-dasharray="6 10" d="M606 272V354M658 272V354"/>');
+ const wood='<path stroke="none" fill="#865234" d="M-57 -25L-43 -34H57V21L44 33H-57Z"/><path stroke="none" fill="#d5a060" d="M-57 -25H45V33H-57Z"/><path stroke="none" fill="#f7cf8e" d="M-57 -25L-43 -34H57L45 -25Z"/><path stroke="#b37c44" stroke-width="2.6" d="M-53 -11L-28 -6 22 -12 42 -10M-53 19L-12 21 24 16 39 19"/>';
+ fig(58,"Sortera veden","Sexton vedbitar. Några har mörka, slingrande gångar.",each(16,i=>at(122+i%4*158,73+Math.floor(i/4)*103,wood+([0,5,7,10].includes(i)?'<path stroke="#5b341d" stroke-width="7" d="M-41 -11Q-30 20 -19 0T2 2Q14 24 31 -8 M-22 1L-14 -15 M8 8L-3 24"/>':""))),pale,true);
+ const glass='<ellipse rx="153" ry="21" cy="331" fill="#738f91" stroke="none" opacity=".4"/><path fill="#e7f2ef" stroke="#375759" stroke-width="5" d="M-119 29L-95 315Q-8 347 95 315L119 29Z"/><ellipse cy="29" rx="119" ry="22" fill="#fcfcf5"/><path fill="#82bac8" stroke="none" d="M-106 115H106L88 303Q-5 334 -88 303Z"/><ellipse cy="115" rx="105" ry="19" fill="#cde3df" stroke="#507887"/><path stroke="#fffdf8" stroke-width="9" d="M-90 71L-72 262M88 156L84 193"/>';
+ const table='<path stroke="none" fill="#abc7ca" d="M0 257L720 236V460H0Z"/><path stroke="none" fill="#bbd4d7" d="M0 401L720 347V460H0Z"/>';
+ const salt='<path fill="#fefdf3" stroke="#517686" stroke-width="2.5" d="M-12 -7L-4 -14 12 -13 12 4 4 11H-12Z"/><path fill="#a5cad2" stroke="none" d="M5 -6L11 -11V4L5 10Z"/><path stroke="#7896aa" stroke-width="2" d="M-11 -7H4L11 -13 M4 -7V10"/>';
+ primary(63,null,"Ett glas med klart saltvatten och ett fat med små kantiga kristaller där en droppe har torkat.",table+at(180,32,glass)+'<ellipse cx="512" cy="332" rx="173" ry="49" fill="#72939c" stroke="none"/><ellipse cx="508" cy="314" rx="172" ry="55" fill="#f2eadc"/><ellipse cx="508" cy="314" rx="133" ry="35" fill="#cfdcdb" stroke="#9caeaa"/>'+each(13,i=>at(421+i*37%170,304+i*29%25,salt,.6+(i%3)*.26,i*31)),pale);
+ const sand='<path stroke="none" fill="#c59057" d="M-91 266L-31 274 23 259 90 267 87 303Q0 332 -88 303Z"/>'+each(60,i=>at(-81+i*51%162,273+(i*29%32),'<ellipse rx="5" ry="4" stroke="none" fill="'+["#ecd099","#72503e","#93603a"][i%3]+'"/>',.7+i%4*.18,i*43));
+ primary(64,"Före smältning","Två glas. Till vänster syns sand på botten. Till höger är vattnet klart trots att det innehåller salt.",table+at(183,33,glass+sand)+at(532,33,glass),pale);
  return {plates,routes,reveal};
 })();

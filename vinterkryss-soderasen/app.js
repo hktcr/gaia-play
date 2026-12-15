@@ -1,7 +1,7 @@
 "use strict";
 const descriptions=["Mörk fågel med vit bröstlapp vadar i en vinterbäck.","En fågel gömmer ett frö i en stam.","Ett enda tvådelat spår i snö utan måttskala.","Ett frö i en spricka på trädets yta.","En röd fågel arbetar med näbben mot en kotte.","En grankvist med smala gröna blad och en brun kotte.","En liten brun kärna med en tunn vinge under kotten.","Svampar på en sönderfallande stam.","En isbit vid vattenytan, sedd från sidan.","Ett litet djur tittar ut ur ett rör av sandkorn.","Gröna kuddar med skaft och sporkapslar.","Djurets tvådelade fötter sjunker ner i snön.","Årsringar i en stam framför ett grönt lövverk.","Två likadana kärl med olika mycket snö på locken.","Ett stoppur och en fågel vid en kotte.","Långa, spetsiga knoppar på en kal kvist.","Två frösamlingar. Använd talen i frågan.","En bäck mellan branta skogsklädda sidor.","Genomskärning av snö över gröna växter.","Blågrå fågel med svart ögonstreck på väg nedför en stam.","Ljuset faller på gröna bokblad i maj.","En våt stock vid bäcken och en torr under ett klippöverhäng.","En spetsig brun knopp med överlappande skydd.","En fallen stam med rotvälta.","Lövträd med kala grenar i en snöig sluttning."];
 const photo=i=>DATA.clues[i].img??("assets/nordiskt/"+String(i+1).padStart(2,"0")+".webp");
-const altFor=i=>DATA.clues[i].alt??descriptions[i];
+const altFor=i=>safeText(DATA.clues[i].alt??descriptions[i]);
 const scenes={
   bock:["Bland träden","Vinterljus mellan grå stammar och torra bruna blad i en bokskog."],
   back:["Vid bäcken","En mörk fågel med vit bröstlapp på en sten intill strömmande vatten med is vid kanterna."],
@@ -97,7 +97,7 @@ try {
  if(old && typeof old==="object") {
    st.route=Object.hasOwn(routes,old.route)?old.route:"";
    st.filter=!st.route&&Object.hasOwn(scenes,old.filter)?old.filter:"";
-   st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
+   st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    if(imported){
      for(const k of DATA.removed_r10_cells??[])delete st.values[k];
@@ -156,6 +156,66 @@ for(const [i,x] of clues.entries()) for(const [j,k] of coords(x).entries()){
   if(!cells.has(k))cells.set(k,{members:[],starts:[],want:x.a[j]});
   const c=cells.get(k);c.members.push(i);if(j===0)c.starts.push(i);
 }
+// A game word may be entered after its finish event OR all its actual neighbours.
+let gameReturn=null;
+const gates=new Map();
+for(const [i,x] of clues.entries())if(window.winterGames.has(x.a)){
+ const cross=new Set(coords(x).flatMap(k=>cells.get(k).members));cross.delete(i);
+ gates.set(x,[...cross]);
+}
+if(st.arcadeVersion!==23){
+ for(const [x] of gates){
+  if(!(["STRÖMSTARE","NÖTVÄCKA"].includes(x.a)&&st.best?.[x.a]>=5))delete st.games[x.a];
+  if(!solved(x)&&!st.games[x.a]){
+   delete st.drafts[clues.indexOf(x)];
+   for(const k of coords(x))if(cells.get(k).members.length===1)delete st.values[k];
+  }
+ }
+ st.arcadeVersion=23;
+}
+const won=x=>st.games[x.a]===true;
+const known=x=>won(x)||solved(x);
+const blocked=x=>gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
+const gateMessage=x=>"Vinn banan eller lös alla korsande ord och lista ut svaret själv. "+gates.get(x).filter(i=>solved(clues[i])).length+" av "+gates.get(x).length+" korsande ord lösta.";
+const gameByName=new Map([...gates.keys()].map(x=>[x.a,x]));
+function safeText(value){
+ const mask=(s,re,f)=>s.replace(re,w=>{const r=f(w.toLowerCase());return w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r;});
+ let s=value||"";
+ if(!known(gameByName.get("NÖTVÄCKA")))s=mask(s,/nötväckans|nötväckan|nötväcka/gi,w=>w.endsWith("ns")?"fågelns":w.endsWith("n")?"fågeln":"fågel");
+ if(!known(gameByName.get("STRÖMSTARE")))s=mask(s,/strömstarar|strömstaren|strömstare/gi,w=>w.endsWith("ar")?"fåglar":w.endsWith("en")?"fågeln":"fågel");
+ if(!known(gameByName.get("EKORRE")))s=mask(s,/ekorrar|ekorre/gi,w=>w==="ekorre"?"liten gnagare":"små gnagare");
+ if(!known(gameByName.get("FRIKTION")))s=mask(s,/friktionen|friktion/gi,w=>w.endsWith("en")?"kraften":"kraft");
+ return s;
+}
+const shortClip=x=>!!x.safeClip&&safeText(x.reading)!==x.reading;
+const safeSource=src=>src&&src[1]!=="#"&&safeText(src[0])===src[0]&&(!/dipper/i.test(src.join(" "))||known(gameByName.get("STRÖMSTARE")))&&(!/friction/i.test(src.join(" "))||known(gameByName.get("FRIKTION")));
+let sourceState="";
+function sourcesView(){
+ const state=[...gates.keys()].map(known).join("/");
+ if(state===sourceState)return;
+ sourceState=state;q("refs").replaceChildren();
+ for(const [name,url] of new Map(clues.map(x=>sources[x.ref]).filter(safeSource))){
+  const li=document.createElement("li"),a=document.createElement("a");a.textContent=name;a.href=url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);q("refs").append(li);
+ }
+}
+function paintGate(x){
+ const closed=blocked(x);
+ q("answer").querySelector('[type=submit]').disabled=closed;
+ q("backgrid").disabled=closed;q("checkwordgrid").disabled=closed;
+ q("writegrid").textContent=closed?"Till spelet":solved(x)?"Se svar":"Skriv svar";
+ if(!gates.has(x))return;
+ q("game-intro").textContent=closed?gateMessage(x):solved(x)?"Ordet är löst.":won(x)?"Du har klarat banan. Skriv in ordet nedan.":"Alla korsande ord är lösta. Vilket ord passar? Skriv in det nedan eller spela banan.";
+ const nav=q("game-links");nav.hidden=!closed;nav.replaceChildren();
+ if(closed)for(const j of gates.get(x)){
+  const c=clues[j],b=document.createElement("button");b.type="button";b.textContent=c.i+(c.d?" ↓":" →")+(solved(c)?" ✓":"");
+  b.title=number(c)+" · "+c.title+(solved(c)?" · löst":"");b.setAttribute("aria-label",b.title);
+  b.onclick=()=>{gameReturn={from:clues.indexOf(x),to:j};open(j,true)};nav.append(b);
+ }
+}
+for(const [x] of gates){
+ const b=document.createElement("button");b.type="button";b.textContent=x.i+(x.d?" ↓ ":" → ")+window.winterGames.name(x.a);
+ b.onclick=()=>{open(clues.indexOf(x),true);q("game-start").focus()};q("games-list").append(b);
+}
 q("progress").max=clues.length;
 for(const [k,[name]] of Object.entries(scenes)) q("scene").add(new Option(name,k));
 const board=q("board");board.style.setProperty("--w",width);const feedbackKeys=new Set();
@@ -205,7 +265,7 @@ for(let r=0;r<height;r++)for(let c=0;c<width;c++){
 
   t.addEventListener("click",()=>{lastClueControl=t;if(!clueOpened){pick(v.starts.length?v.starts:v.members);return}choose(v.members,repeat);t.select()});
   t.addEventListener("focus",()=>{if(clueOpened&&!v.members.includes(st.active))choose(v.starts.length?v.starts:v.members,false)});
-  t.addEventListener("input",()=>{if(!clueOpened){lastClueControl=t;open((v.starts.length?v.starts:v.members)[0],false)}clearGridFeedback();if(locked(v)){t.value=st.values[k];step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
+  t.addEventListener("input",()=>{if(!clueOpened){lastClueControl=t;open((v.starts.length?v.starts:v.members)[0],false)}if(!v.members.includes(st.active)||blocked(clues[st.active])){t.value=st.values[k]??"";return}clearGridFeedback();if(locked(v)){t.value=st.values[k];step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
   t.addEventListener("keydown",ev=>{
    if(!clueOpened&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();lastClueControl=t;pick(v.starts.length?v.starts:v.members);return;}
    if((ev.key===" ")&&v.members.length>1&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();choose(v.members,true);return}
@@ -219,7 +279,6 @@ for(let r=0;r<height;r++)for(let c=0;c<width;c++){
 }
 const numberOrder=clues.map((x,i)=>[i,x]).sort((a,b)=>a[1].i-b[1].i||a[1].d-b[1].d);
 for(const [i,x] of numberOrder){const btn=document.createElement("button");btn.type="button";btn.textContent=x.i+(x.d?" ↓ ":" → ")+x.title;btn.onclick=()=>open(i,true);q("sequence").append(btn);seq[i]=btn}
-for(const [name,url] of new Map(clues.map(x=>sources[x.ref]).filter(s=>s&&s[1]!=="#"))){const li=document.createElement("li"),a=document.createElement("a");a.textContent=name;a.href=url;a.target="_blank";a.rel="noopener noreferrer";li.append(a);q("refs").append(li)}
 function pick(options){
  if(options.length===1){open(options[0],true);return;}
  const box=q("dirs");box.replaceChildren();
@@ -235,6 +294,7 @@ function pasteWord(e,at,grid){
  e.preventDefault();
  const x=clues[st.active],ids=coords(x),word=letter(e.clipboardData?.getData("text")??"");
  const status=q(grid?"gridnote":"feedback"),whole=word.length===ids.length, writes=[];
+ if(blocked(x)){result(gateMessage(x));return;}
  if(!word)return;
  if(whole)at=0;
  for(const c of word){
@@ -261,12 +321,13 @@ function cellFeedback(v, type=""){
 function clearGridFeedback(){for(const k of feedbackKeys){const v=cells.get(k);if(v)cellFeedback(v);}feedbackKeys.clear();}
 function focusCurrent(){showBoard(true);if(currentTile()<30){zoomCentered(38);revealWord()}const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
 function describeWrong(x, chars){
+ if(blocked(x))return gateMessage(x);
  clearGridFeedback(); let right=0, wrong=0, missing=0;
  coords(x).forEach((k,i)=>{const v=cells.get(k), ch=chars[i];if(!ch){missing++;return;}const ok=verdict(x,chars,i);if(ok===null)return;if(ok)right++;else wrong++;if(!locked(v)){cellFeedback(v,ok?"position":"wrong");feedbackKeys.add(k);}});
  return [right+" på rätt plats",wrong+" fel",missing+" tomma rutor"].join(" · ")+(x.also?" Två ord är möjliga. Vid lika träff lämnas osäkra bokstäver omarkerade.":"");
 }
 function acceptWord(x){
- if(!valid(x,spelling(x)))return;
+ if(blocked(x)||!valid(x,spelling(x)))return;
  clearGridFeedback();delete st.drafts[st.active];
  if(!st.solved.includes(st.active)){
   st.solved.push(st.active);
@@ -282,6 +343,7 @@ function acceptWord(x){
 function checkGridWord(){
  const x=clues[st.active], chars=coords(x).map(k=>st.values[k]??"");
  if(!clueOpened)return;
+ if(blocked(x)){result(gateMessage(x));return;}
  if(valid(x,chars.join(""))){result(acceptWord(x),true);}
  else{result(describeWrong(x,chars),false);wordView(x)}
 }
@@ -300,7 +362,7 @@ function wordView(x){
    const move=delta=>{let at=i+delta;while(ids[at]&&locked(cells.get(ids[at])))at+=delta;const next=pattern.children[at];next?.focus();next?.select();};
    el.addEventListener("focus",()=>el.select());
    el.addEventListener("input",()=>{
-    if(locked(cells.get(k)))return;
+    if(blocked(x)||locked(cells.get(k))){el.value=st.values[k]??"";return;}
     const c=letter(el.value).slice(-1);st.values[k]=c;el.value=c;
     clearGridFeedback();result("");refresh(true);if(c)move(1);
    });
@@ -316,17 +378,17 @@ function wordView(x){
   const el=pattern.children[i], v=cells.get(k), fixed=locked(v);
   if(el.value!==(st.values[k]??""))el.value=st.values[k]??"";
   el.classList.toggle("shared",shared.includes(k)&&fixed);
-  el.classList.toggle("earned",earned.includes(k)&&solved(x));el.readOnly=fixed;el.classList.toggle("fixed",fixed);el.classList.toggle("err",v.el.classList.contains("err"));el.classList.toggle("partial",v.el.classList.contains("partial"));
+  el.classList.toggle("earned",earned.includes(k)&&solved(x));el.readOnly=fixed||blocked(x);el.classList.toggle("fixed",fixed);el.classList.toggle("err",v.el.classList.contains("err"));el.classList.toggle("partial",v.el.classList.contains("partial"));
   el.setAttribute("aria-label","Ruta "+(i+1)+" av "+ids.length+(fixed?", kontrollerad":el.classList.contains("err")?", fel bokstav":el.classList.contains("partial")?", rätt plats":""));
  });
 }
 function formatHintTotal(){const n=Object.values(st.hints).reduce((a,b)=>a+Number(b||0),0);return n+(n===1?" ledtråd":" ledtrådar");}
 function hintView(x){
- const hints=x.hints??[x.hint], n=Math.min(hints.length,Number(st.hints[st.active]??0)), stack=q("hintstack");
+ const hints=gates.has(x)?[]:x.hints??[x.hint], n=Math.min(hints.length,Number(st.hints[st.active]??0)), stack=q("hintstack");
  stack.hidden=!n; stack.replaceChildren();
  for(const [i,t] of hints.slice(0,n).entries()){
    const li=document.createElement("li"),label=document.createElement("strong"), body=document.createElement("p");
-   label.textContent=["På rätt spår","Läs och tänk","Ett sista steg"][i];body.textContent=t;li.append(label,body);stack.append(li);
+   label.textContent=["På rätt spår","Läs och tänk","Ett sista steg"][i];body.textContent=safeText(t);li.append(label,body);stack.append(li);
  }
  q("help").hidden=solved(x)||n>=hints.length;
  q("help").textContent="Visa ledtråd "+(n+1);
@@ -359,7 +421,7 @@ window.addEventListener("vinter-progress-session-end",()=>{
 });
 function refresh(fromGrid=false){
   const cur=clues[st.active], keys=new Set(coords(cur));
-  const entry=coords(cur).find(k=>!locked(cells.get(k)))??coords(cur)[0];for(const [k,v] of cells){v.input.tabIndex=k===entry?0:-1;v.el.classList.toggle("member",clueOpened&&keys.has(k));v.el.classList.toggle("outside",!!(st.filter||st.route)&&!v.members.some(i=>inRoute(i))&&!(clueOpened&&keys.has(k)));v.el.classList.toggle("shine",earned.includes(k));v.el.classList.toggle("current",clueOpened&&k===cur.r+":"+cur.c);v.el.classList.toggle("done",locked(v));v.el.classList.toggle("inked",!!st.values[k]);v.input.readOnly=!clueOpened||locked(v);if(v.input.value!==(st.values[k]??""))v.input.value=st.values[k]??""}
+  const entry=coords(cur).find(k=>!locked(cells.get(k)))??coords(cur)[0];for(const [k,v] of cells){v.input.tabIndex=k===entry?0:-1;v.el.classList.toggle("member",clueOpened&&keys.has(k));v.el.classList.toggle("outside",!!(st.filter||st.route)&&!v.members.some(i=>inRoute(i))&&!(clueOpened&&keys.has(k)));v.el.classList.toggle("shine",earned.includes(k));v.el.classList.toggle("current",clueOpened&&k===cur.r+":"+cur.c);v.el.classList.toggle("done",locked(v));v.el.classList.toggle("inked",!!st.values[k]);v.input.readOnly=!clueOpened||locked(v)||(v.members.includes(st.active)?blocked(cur):v.members.every(i=>blocked(clues[i])));if(v.input.value!==(st.values[k]??""))v.input.value=st.values[k]??""}
   q("progress").value=clues.filter(solved).length;
   q("tally").textContent=q("progress").value+" av "+clues.length+" lösta";
   for(const [i,b] of seq.entries()){b.hidden=!!st.filter&&clues[i].scene!==st.filter;b.setAttribute("aria-current",String(i===st.active))}
@@ -371,10 +433,19 @@ function refresh(fromGrid=false){
  navState(cur);
 
  q("activeword").textContent=clueOpened?cur.i+(cur.d?" ↓ ":" → ")+cur.title:"Välj en ruta eller ett ord i listan.";
- if(clueOpened)wordView(cur);
+ sourcesView();
+ if(clueOpened){
+  wordView(cur);paintGate(cur);
+  if(solved(cur)){
+   q("why").textContent=safeText(cur.why);q("follow").textContent=safeText(cur.follow);
+   const src=sources[cur.ref],r=q("reference");r.hidden=!safeSource(src);
+   if(!r.hidden){r.href=src[1];r.textContent="Läs mer · "+src[0]+" ↗";}
+  }
+ }
  q("hinttotal").textContent=formatHintTotal();save();reportProgress();
 }
 function open(i,scroll=false){
+ if(gameReturn&&gameReturn.to!==i)gameReturn=null;
  const x=clues[i];if(!x)return;const hadOpen=clueOpened;
  if(q("overview").open)q("overview").close();
  if(scroll)showBoard(false);
@@ -389,7 +460,7 @@ function open(i,scroll=false){
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(changed&&!reduced&&scroll)q("panel").animate([{opacity:.58,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:190,easing:"ease-out"});
   showDetail(i);
-  const track=x.narrationClip||null;
+  const track=shortClip(x)?x.safeClip:x.narrationClip||null;
   if(narration.getAttribute("src")!==track){
     q("restart").hidden=q("speed").hidden=true;narration.pause();
     if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
@@ -402,34 +473,37 @@ function open(i,scroll=false){
  q("preview").src=photo(i);q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
  q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0];
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
- q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent=x.q;q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&i!==56);q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
+ q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent=safeText(x.q);q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&![16,54,55,56,57].includes(i));q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
 
   showStory(x.scene);q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
- wordView(x);q("caption").textContent=x.ask||x.q;
+ wordView(x);q("caption").textContent=safeText(x.ask||x.q);
  q("length").textContent=x.a.length+" bokstäver"+(x.kind==="Matte"?" · skriv talet med bokstäver":"");
- q("readingtext").textContent=x.reading??"";q("reading").hidden=!x.reading;
- q("why").textContent=x.why;
- renderText(x);q("follow").textContent=x.follow;
- const source=sources[x.ref],ref=q("reference");ref.hidden=!source||source[1]==="#";
+ q("readingtext").textContent=safeText(x.reading);q("reading").hidden=!x.reading;
+ q("why").textContent=safeText(x.why);
+ renderText(x);q("follow").textContent=safeText(x.follow);
+ const source=sources[x.ref],ref=q("reference");ref.removeAttribute("href");ref.textContent="";ref.hidden=!safeSource(source);
  if(!ref.hidden){ref.href=source[1];ref.textContent="Läs mer · "+source[0]+" ↗";}
  q("linked").hidden=!x.linkTo;
  if(x.linkTo){q("linked").textContent="Gå till "+number(clues[x.linkTo-1]);q("linked").onclick=()=>open(x.linkTo-1,true);}
  hintView(x);
- window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{st.games[word]=true;if(best)(st.best??={})[word]=best;save();},st.best?.[x.a]);
+ window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a]);
  say(q("feedback"),"");refresh();
  if(scroll){q("question-title").focus({preventScroll:true});q("panel").scrollTop=0;}
  if(document.body.classList.contains("boardMode")&&!cells.has(document.activeElement.dataset.key))revealWord();
 }
 q("answer").addEventListener("submit",e=>{
  e.preventDefault();const x=clues[st.active], chars=coords(x).map(k=>st.values[k]??"");
+ if(blocked(x)){result(gateMessage(x));return;}
  if(!valid(x,chars.join(""))){result(describeWrong(x,chars),false);wordView(x);q("feedback").scrollIntoView({block:"nearest"});return;}
  result(acceptWord(x),true);
  q("pattern").scrollIntoView({block:"start"});
  (q("cross").hidden?q("why"):q("cross")).focus({preventScroll:true});
 });
 q("checkall").onclick=()=>{q("overview").close();showBoard(true);
- for(const [i,x] of clues.entries())if(valid(x,spelling(x)))if(!st.solved.includes(i))st.solved.push(i);
- clearGridFeedback();for(const [k,v] of cells)if(st.values[k]&&!v.members.every(i=>{const x=clues[i];return verdict(x,coords(x).map(z=>st.values[z]),coords(x).indexOf(k))!==false})){cellFeedback(v,"wrong");feedbackKeys.add(k);}
+ for(const game of [false,true])for(const [i,x] of clues.entries()){
+  if(gates.has(x)===game&&!blocked(x)&&valid(x,spelling(x))&&!st.solved.includes(i))st.solved.push(i);
+ }
+ clearGridFeedback();for(const [k,v] of cells)if(st.values[k]&&!v.members.every(i=>{const x=clues[i];return blocked(x)||verdict(x,coords(x).map(z=>st.values[z]),coords(x).indexOf(k))!==false})){cellFeedback(v,"wrong");feedbackKeys.add(k);}
  hintView(clues[st.active]);refresh(true);say(q("gridnote"),q("progress").value+" lösta frågor. "+(feedbackKeys.size?"Felaktiga bokstäver är markerade.":"Inga entydiga fel att markera."));
 };
 q("scene").value=st.filter;
@@ -439,6 +513,7 @@ for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{
  const n=order.indexOf(st.active);open(order[n<0?(d>0?0:order.length-1):(n+d+order.length)%order.length],true);
 };
 function closeClue(focus=false){
+ gameReturn=null;
   window.winterGames.hide();clueOpened=false;document.body.classList.add("awaiting-clue");q("panel").hidden=true;document.body.classList.add("boardMode");
   q("after-board").disabled=true;q("jump").disabled=true;q("checkwordgrid").disabled=true;q("choose-word").value="";window.winterAudio.cancel();narration.pause();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
   syncClueOverlay();refresh();redrawSize();if(focus){const dest=lastClueControl?.isConnected&&lastClueControl.getClientRects().length&&!lastClueControl.disabled?lastClueControl:q("walks");dest.focus({preventScroll:true});}
@@ -458,7 +533,7 @@ function showBoard(on){
 }
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
-q("writegrid").onclick=()=>{const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
+q("writegrid").onclick=()=>{if(blocked(clues[st.active])){q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
 for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title+(window.winterGames.has(x.a)?" · minispel":""),String(i)));
 q("choose-word").onchange=()=>{if(q("choose-word").value==="")return;lastClueControl=q("choose-word");open(Number(q("choose-word").value),true);q("question-title").focus({preventScroll:true})};
 const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
@@ -633,8 +708,8 @@ q("random").onclick=()=>{
 };
 window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("Lyssna","");});
 function renderText(x){
- q("readingtext").textContent=x.short||x.reading;
- q("question").textContent=x.ask||x.q;
+ q("readingtext").textContent=safeText(x.short||x.reading);
+ q("question").textContent=safeText(x.ask||x.q);
  q("constraint").hidden=!x.constraint||x.a!=="MILDVÄDER";
  q("constraint").textContent=x.constraint||"";
  q("original").hidden=!x.short&&!x.ask;
@@ -642,13 +717,13 @@ function renderText(x){
  q("original").textContent=expandedText?"Dölj ljudtext":"Ljudtext";
  q("original").title="Läs originalet som hörs i inspelningen";
  q("transcript").hidden=!expandedText;
- q("spoken-story").textContent=x.reading;
- q("spoken-question").textContent=x.q;
+ q("spoken-story").textContent=shortClip(x)?x.safeReading:x.reading;
+ q("spoken-question").textContent=shortClip(x)?x.safeQuestion:x.q;
 }
 q("original").onclick=()=>{expandedText=!expandedText;renderText(clues[st.active])};
 q("onlyq").onclick=()=>{
  q("restart").hidden=q("speed").hidden=false;
- narration.currentTime=clues[st.active].questionAt;
+ const x=clues[st.active];narration.currentTime=shortClip(x)?x.safeQuestionAt:x.questionAt;
  if(narration.paused)buttonListen.click();
 };
 q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
@@ -657,7 +732,7 @@ q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.play
 narration.addEventListener("timeupdate",()=>{if(Number.isFinite(narration.duration))q("time").textContent=Math.floor(narration.currentTime)+" / "+Math.ceil(narration.duration)+" s"});
 q("menu").onclick=()=>q("overview").showModal();
 q("closemenu").onclick=()=>q("overview").close();
-q("help").onclick=()=>{const x=clues[st.active], limit=(x.hints??[x.hint]).length, n=Number(st.hints[st.active]??0);if(n>=limit)return;st.hints[st.active]=n+1;hintView(x);save();const p=q("hintstack").lastElementChild;p?.setAttribute("tabindex","-1");p?.focus({preventScroll:true});p?.scrollIntoView({block:"nearest"});};
+q("help").onclick=()=>{if(gates.has(clues[st.active]))return;const x=clues[st.active], limit=(x.hints??[x.hint]).length, n=Number(st.hints[st.active]??0);if(n>=limit)return;st.hints[st.active]=n+1;hintView(x);save();const p=q("hintstack").lastElementChild;p?.setAttribute("tabindex","-1");p?.focus({preventScroll:true});p?.scrollIntoView({block:"nearest"});};
 const greeting=()=>q("field-greeting").textContent=(st.firstName?st.firstName+", välj":"Välj")+" en ruta för att börja.";
 const field=q("field-first");
 field.value=st.firstName??"";
@@ -704,6 +779,10 @@ function navState(cur){
  q("cross").hidden=target==null&&!home;
  q("cross").classList.toggle("secondary",!solved(cur));
  q("cross").textContent=target!=null?label+" →":complete?"Klar! Välj en ny runda":"Byt runda";
+ if(gameReturn&&st.active===gameReturn.to){
+  q("cross").hidden=false;
+  q("cross").textContent="Tillbaka till "+number(clues[gameReturn.from])+" →";
+ }
  q("detour").hidden=side==null||back||!!route;
  if(!q("detour").hidden)q("detour").textContent="Korsande ord · "+scenes[clues[side].scene][0]+" ↗";
  q("leave").hidden=!home;
@@ -734,7 +813,7 @@ q("pathClose").onclick=()=>q("paths").close();
 q("walks").onclick=()=>{lastClueControl=q("walks");showRoutes()};
 q("leave").onclick=()=>{leave();closeClue(true)};
 q("detour").onclick=()=>{const {side}=plan();if(side!=null){returnIndex=st.active;open(side,true)}};
-q("cross").onclick=()=>{const {target}=plan();if(target==null){showRoutes();return}returnIndex=-1;open(target,true)};
+q("cross").onclick=()=>{if(gameReturn&&st.active===gameReturn.to){open(gameReturn.from,true);q("winter-game").scrollIntoView({block:"center"});return;}const {target}=plan();if(target==null){showRoutes();return}returnIndex=-1;open(target,true)};
 q("nextopen").onclick=()=>{
  const {begin,target,home,complete}=plan();if(home&&complete){showRoutes();return}
  lastClueControl=q("nextopen");
