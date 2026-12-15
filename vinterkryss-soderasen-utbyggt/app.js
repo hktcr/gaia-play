@@ -10,64 +10,235 @@ const scenes={
   sno:["Spår i snön","En rad parade, spetsiga avtryck i ett tunt snötäcke."],
   ved:["Den fallna stammen","En liggande stock med mjuk ved, gröna kuddar och svampar intill löv på marken."]
 };
-const sceneStories={"bock": "Du går in mellan de grå bokstammarna. Några snabba slag hörs högt upp. Längre ner mellan träden hör du bäcken. Här finns spår efter både det som lever nu och det som väntar på våren.", "back": "Vid bäcken knastrar isen nära kanten. Något mörkt rör sig på en sten. Innan du hinner titta ordentligt försvinner det ner i vattnet. Du hukar dig och försöker se var det kommer upp.", "forrad": "Du följer små märken till en gammal stam. Där står ett frö på högkant, fastkilat i en spricka. Varför skulle någon lägga mat just här?", "kotte": "Under en gran knäpper det till. En kotte faller och slår mot snön. Mellan grenarna arbetar en fågel med en kotte. Den hittar något du knappt ser.", "sno": "Från stigen ser du en rad märken i snön. De närmaste är skarpa, de längre bort nästan utsuddade. Vem har passerat här, och vad skulle du behöva se innan du vågar svara?", "ved": "Bakom den fallna boken droppar smältvatten. Du hukar dig och ser en hård ticka på veden. Trädet växer inte längre, men här finns både föda och skydd åt annat liv."};
 const sources={
-  bark28:["Skogen · Bark","https://www.skogen.se/glossary/bark/"],
-  term28:["Rikstermbanken · Fasövergångar","https://www.rikstermbanken.se/termposter/1698/kondensation"],
-  filter28:["Royal Society of Chemistry · Filtrering","https://edu.rsc.org/download?ac=544673#page=14"],
-  variables:["Science Buddies · Variabler i ett försök","https://www.sciencebuddies.org/science-fair-projects/project-variables/submission-001"],
-  weather:["SMHI · Dagsmeja, töväder och blidväder","https://www.smhi.se/kunskapsbanken/meteorologi/sno--och-isfenomen/dagsmeja-tovader-och-blidvader"],
-  insects:["Naturhistoriska riksmuseet · Skalbaggar","https://www.nrm.se/fakta-om-naturen/djur/insekter-och-spindeldjur/skalbaggar"],
-  geology:["Sveriges nationalparker · Geologisk guide, s. 38","https://www.sverigesnationalparker.se/globalassets/soderasen/filer/soderasen-nationalpark-geologisk-guide.pdf#page=38"],
-  radjurBeta:["SLU · Rådjurets föda under året","https://www.slu.se/om-slu/organisation/institutioner/vilt-fisk-miljo/vara-forskningsomraden/manadens-hjortmat/manadens-hjortmat--hela-aret/"],
-  waterphase:["SMHI · Vattnets övergångar till olika faser","https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser"],
-  solution:["OpenStax · Solutions and Colloids","https://openstax.org/books/chemistry-2e/pages/11-introduction"],
-  cellBio:["OpenStax · Energy and Metabolism","https://openstax.org/books/biology-2e/pages/6-1-energy-and-metabolism"],
-  dissolved:["U.S. Geological Survey · Dissolved Oxygen and Water","https://www.usgs.gov/water-science-school/science/dissolved-oxygen-and-water"],
-  energyBio:["OpenStax · Energy Flow through Ecosystems","https://openstax.org/books/concepts-biology/pages/20-1-energy-flow-through-ecosystems"],
-  rakne:["Räkneexemplen: talen är påhittade och kontrollerade", "#"],
-  thermal:["OpenStax · Mechanisms of Heat Transfer","https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer"],
-  friction:["OpenStax · Friction","https://openstax.org/books/university-physics-volume-1/pages/6-2-friction"],
-  photoBio:["OpenStax · Overview of Photosynthesis","https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"],
-  foodchain:["OpenStax · Energy Flow through Ecosystems","https://openstax.org/books/biology-2e/pages/46-2-energy-flow-through-ecosystems"],
-  lind:["Skogskunskap · Lind","https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/lind/"],
-  al:["Sveriges nationalparker · Djur- och växtliv","https://www.sverigesnationalparker.se/upptack-nationalparkerna/soderasens-nationalpark/fakta-om-parken/djur--och-vaxtliv"],
-  skaral:["Sveriges nationalparker · Skäralidsdalen","https://www.sverigesnationalparker.se/upptack-nationalparkerna/soderasens-nationalpark/att-gora-i-parken/sevardheter/skaralidsdalen"],
-  parkWood:["Söderåsens nationalpark · Död ved skapar liv","https://www.sverigesnationalparker.se/upptack-nationalparkerna/soderasens-nationalpark/fakta-om-parken/djur--och-vaxtliv#:~:text=D%C3%B6d%20ved%20skapar%20liv"],
-  snowInsul:["SMHI · Torr lös snö","https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag/is-pa-sjoar#:~:text=Torr%20l%C3%B6s%20sn%C3%B6"],
-  stromfoto:["Naturmorgon · Strömstare","https://www.sverigesradio.se/artikel/stromstare-cinclus-cinclus"],
-  vedfukt:["LIFE Bridging the Gap · Död ved","https://handbok.lifebridgingthegap.se/kapitel/dod-ved/"],
-  harefoto:["Lunds universitet · Vem har trampat runt?","https://fragaenbiolog.blogg.lu.se/vem-har-trampat-runt-i-den-olandska-natten/"],
-  fotosv:["Naturskyddsföreningen · Vattnets kretslopp och fotosyntesen","https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/"],
-  laag:["Länsstyrelsen · Naturskog med döda träd","https://www.lansstyrelsen.se/norrbotten/besoksmal/naturreservat/iskusvaara.html"],
-  gran:["Skogskunskap · Gran","https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/gran-picea-abies/"],
-  larv:["Göteborgs universitet · Nattsländor","https://virtue.gmbl.se/sv/artgrupper/fresh-water/nattslandor-trichoptera"],
-  knoppsv:["Lunds naturskola · Boken","https://intranatet.lund.se/oppet-innehall/forskola-och-skola/naturskolan/pedagogiska-aktiviteter/vaxter/boken"],
-  spartips:["Naturhistoriska riksmuseet · Spår efter däggdjur","https://www.nrm.se/fakta-om-naturen/djur/daggdjur/spar-efter-daggdjur"],
-  faser:["SMHI · Vattnets olika faser","https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser"],
-  smidens:["SMHI · Snöns densitet","https://www.smhi.se/kunskapsbanken/meteorologi/sno/snons-densitet-vatteninnehall-och-tyngd"],
-  smiis:["SMHI · Is på sjöar och vattendrag","https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag"],
-  strom:["Naturskyddsföreningen · Strömstaren","https://kak.naturskyddsforeningen.se/artiklar/stromstaren/"],
-  kortnot:["Fågeln.se · Nötväcka","https://fageln.se/notvacka/"],
-  kortkors:["Naturmorgon · Mindre korsnäbb","https://www.sverigesradio.se/artikel/mindre-korsnabb-loxia-curvirostra"],
-  bok:["Skogskunskap · Bok","https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/bok-fagus-sylvatica/"],
-  knopp:["Washington State University · Basic Botany, avsnittet Buds (engelska)","https://extension.wsu.edu/pnw-gardeners-handbook/basic-botany/"],
-  foto:["OpenStax · Overview of Photosynthesis (engelska)","https://openstax.org/books/biology-2e/pages/8-1-overview-of-photosynthesis"],
-  park:["Sveriges nationalparker · Djur- och växtliv","https://www.sverigesnationalparker.se/upptack-nationalparkerna/soderasens-nationalpark/fakta-om-parken/djur--och-vaxtliv"],
-  skar:["Länsstyrelsen Skåne · Värdefulla vatten (sök Skärån)","https://www.lansstyrelsen.se/skane/miljo-och-vatten/vattenforvaltning/vardefulla-vatten.html"],
-  fakta:["Söderåsens nationalpark · Fakta om parken","https://www.sverigesnationalparker.se/upptack-nationalparkerna/soderasens-nationalpark/fakta-om-parken"],
-  dipper:["RSPB · Dipper (engelska)","https://www.rspb.org.uk/birds-and-wildlife/dipper"],
-  is:["OpenStax · Water, fig. 2.14 (engelska)","https://openstax.org/books/biology-2e/pages/2-2-water"],
-  nrmf:["Naturhistoriska riksmuseet · Stannfåglar, faktakort s. 2","https://www.nrm.se/download/18.636b2f018bcc1c5544d69/1699971478826/Stannf%C3%A5glar%20-%20faktakort%20f%C3%B6r%20utskrift.pdf#page=2"],
-  prudent:["Lunds universitet · Nötväckans förråd (originalstudiens sammanfattning, engelska)","https://www.lunduniversity.lu.se/publication/ce097790-2c45-40f1-829b-58a506cbc0ef"],
-  kors:["SLU Artdatabanken · Mindre korsnäbbens flyttrörelser","https://www.slu.se/artdatabanken/arter-och-natur/artiklar/mindre-korsnabbens-flyttrorelser-avslojas-i-artportalen/"],
-  spar:["Naturhistoriska riksmuseet · Djurspår i snö","https://www.nrm.se/fakta-om-naturen/djur/daggdjur/spar-efter-daggdjur/djurspar-i-sno"],
-  snow:["NSIDC · Why Snow Matters (engelska)","https://nsidc.org/learn/parts-cryosphere/snow/why-snow-matters"],
-  natura:["Länsstyrelsen · Bevarandeplan för Söderåsen (PDF, s. 30)","https://www.lansstyrelsen.se/download/18.51340eae1864b7149a8e707/1676556417201/S%C3%B6der%C3%A5sen%20uppdaterad%20bevarandeplan.pdf#page=30"]
+ "rakne": [
+  "Räkneexempel",
+  "#"
+ ],
+ "r29_0": [
+  "Naturskyddsföreningen · Så simmar strömstaren",
+  "https://kak.naturskyddsforeningen.se/artiklar/stromstaren/#:~:text=med%20vingarnas%20hj%C3%A4lp"
+ ],
+ "r29_2": [
+  "Wiktionary · Vad ordet osäkerhet betyder",
+  "https://sv.wiktionary.org/wiki/os%C3%A4kerhet#:~:text=s%C3%A4rskilt%20ett%20fakta"
+ ],
+ "r29_3": [
+  "Skogsencyklopedin · Barkens skydd mot skador",
+  "https://www.skogen.se/glossary/bark/#:~:text=Bark%20%C3%A4r%20tr%C3%A4dens%20hud"
+ ],
+ "r29_4": [
+  "Fågeln.se · Så har korsnäbben fått sitt namn",
+  "https://fageln.se/mindre-korsnabb/#:~:text=spetsar%20korsade"
+ ],
+ "r29_5": [
+  "Skogsencyklopedin · Barr som blad",
+  "https://www.skogen.se/glossary/barr/#:~:text=n%C3%A5lformat"
+ ],
+ "r29_6": [
+  "SkogsSverige · Jämför granfröets och tallfröets vingar",
+  "https://www.skogen.se/frageladan/hur-ser-jag-skillnad-pa-granfro-och-tallfro/#:~:text=Granfr%C3%B6%20har"
+ ],
+ "r29_7": [
+  "Wikipedia · Nedbrytare och deras roll i naturen",
+  "https://sv.wikipedia.org/wiki/Nedbrytare#:~:text=En%20nedbrytare%20bryter"
+ ],
+ "r29_8": [
+  "Ugglans Fysik · Massa, volym och densitet",
+  "https://fysik.ugglansno.se/densitet/#:~:text=samma%20volym"
+ ],
+ "r29_9": [
+  "Göteborgs universitet, VIRTUE · Nattsländans larv och dess hus",
+  "https://virtue.gmbl.se/sv/artgrupper/fresh-water/nattslandor-trichoptera#:~:text=skyddande%20hus"
+ ],
+ "r29_10": [
+  "Wikipedia · Bladmossor och sporkapslar",
+  "https://sv.wikipedia.org/wiki/Bladmossor#:~:text=sporkapsel%20i%20toppen"
+ ],
+ "r29_11": [
+  "Wikipedia · Klövar på djurens fötter",
+  "https://sv.wikipedia.org/wiki/Kl%C3%B6v#:~:text=h%C3%A5rd"
+ ],
+ "r29_12": [
+  "Naturskyddsföreningen · Gasen som växter tar upp",
+  "https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/#:~:text=koldioxid"
+ ],
+ "r29_13": [
+  "Matteboken · Vad det betyder att en variabel kan ändras",
+  "https://www.matteboken.se/lektioner/hogstadiet/skolar-9/uttryck-ekvationer-och-funktioner/uttryck-med-variabler#:~:text=anta%20olika%20v%C3%A4rden"
+ ],
+ "r29_15": [
+  "Skogskunskap · Bokens bark och knoppar",
+  "https://www.skogskunskap.se/aga-skog/fakta-om-skogen/tradslag-i-vara-skogar/bok-fagus-sylvatica/#:~:text=Knopparna%20%C3%A4r%20l%C3%A5nga"
+ ],
+ "r29_17": [
+  "Länsstyrelsen Skåne · Skäralidsravinen och hur dalen bildades",
+  "https://www.lansstyrelsen.se/skane/besoksmal/kulturmiljoprogram/kulturmiljoprogram-omraden/kulturmiljoprogram-skaralid-soderasen.html#:~:text=Sk%C3%A4ralidsravinen%20best%C3%A5r"
+ ],
+ "r29_18": [
+  "SMHI · Så isolerar lös snö",
+  "https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag/is-pa-sjoar#:~:text=Torr%20l%C3%B6s%20sn%C3%B6"
+ ],
+ "r29_19": [
+  "Sveriges Småfåglar · Nötväckans rörelser och teckning",
+  "https://xn--smfglar-fxab.se/faglar/notvacka#:~:text=huvudet%20ned%C3%A5t"
+ ],
+ "r29_20": [
+  "Naturskyddsföreningen · Så går fotosyntesen till",
+  "https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/#:~:text=druvsocker"
+ ],
+ "r29_21": [
+  "Wiktionary · Fukt som svag väta",
+  "https://sv.wiktionary.org/wiki/fukt#:~:text=svag"
+ ],
+ "r29_22": [
+  "Naturskolan i Lund · Så skyddar knoppfjällen",
+  "https://intranatet.lund.se/oppet-innehall/forskola-och-skola/naturskolan/pedagogiska-aktiviteter/vaxter/boken#:~:text=Knoppfj%C3%A4llen%20%C3%A4r%20ett%20skydd"
+ ],
+ "r29_23": [
+  "Skogsencyklopedin · Vad är en låga?",
+  "https://www.skogen.se/glossary/laga/#:~:text=d%C3%B6d%20tr%C3%A4dstam"
+ ],
+ "r29_24": [
+  "Skogsencyklopedin · När räknas ett bestånd som lövskog?",
+  "https://www.skogen.se/glossary/lovskog/#:~:text=sammanlagda%20andelen"
+ ],
+ "r29_25": [
+  "SMHI · Blidväder efter en kall period",
+  "https://www.smhi.se/kunskapsbanken/meteorologi/sno--och-isfenomen/dagsmeja-tovader-och-blidvader#:~:text=efter%20en%20period"
+ ],
+ "r29_26": [
+  "Wiktionary · Stammen som bär upp grenarna",
+  "https://sv.wiktionary.org/wiki/stam#:~:text=den%20vertikala%20delen"
+ ],
+ "r29_27": [
+  "SMHI · Frysning från vätska till fast form",
+  "https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser#:~:text=Frysning%20fr%C3%A5n%20flytande"
+ ],
+ "r29_28": [
+  "Naturskyddsföreningen · Så tar sig fågeln fram under vattnet",
+  "https://kak.naturskyddsforeningen.se/artiklar/stromstaren/#:~:text=med%20vingarnas%20hj%C3%A4lp"
+ ],
+ "r29_30": [
+  "Wikipedia · Ekorrens svans och örontofsar",
+  "https://sv.wikipedia.org/wiki/Ekorre#:~:text=yvig%20svans"
+ ],
+ "r29_31": [
+  "Wikipedia · Habitat som en arts livsmiljö",
+  "https://sv.wikipedia.org/wiki/Habitat#:~:text=livsmilj%C3%B6"
+ ],
+ "r29_32": [
+  "Din jägarexamen · Rådjurets korta svans och ljusa spegel",
+  "https://dinjagarexamen.se/daggdjur/klovvilt/radjur#:~:text=svans%20som%20knappt%20syns"
+ ],
+ "r29_33": [
+  "SMHI · Smältning från fast form till vätska",
+  "https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser#:~:text=Sm%C3%A4ltning%20fr%C3%A5n%20fast"
+ ],
+ "r29_34": [
+  "Wiktionary · En lund och dess lövträd",
+  "https://sv.wiktionary.org/wiki/lund#:~:text=l%C3%B6vskogs"
+ ],
+ "r29_35": [
+  "Sveriges Småfåglar · Ögonstrecket som kännetecken",
+  "https://xn--smfglar-fxab.se/faglar/notvacka#:~:text=Brett%20svart%20%C3%B6gonstreck"
+ ],
+ "r29_36": [
+  "SMHI · Vattenånga som gas",
+  "https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser#:~:text=vatten%C3%A5nga%20%28gas%29"
+ ],
+ "r29_37": [
+  "Naturhistoriska riksmuseet · Skalbaggar hör till insekterna",
+  "https://www.nrm.se/fakta-om-naturen/djur/insekter-och-spindeldjur/skalbaggar#:~:text=ordningen%20inom%20insekterna"
+ ],
+ "r29_38": [
+  "Naturhistoriska riksmuseet · Tickor och deras liv på träd",
+  "https://www.nrm.se/fakta-om-naturen/vaxter/svampar/tickor#:~:text=d%C3%B6d%20ved"
+ ],
+ "r29_39": [
+  "Fågeln.se · Hur näbben hjälper fågeln att få ut fröna",
+  "https://fageln.se/mindre-korsnabb/#:~:text=ovanligt%20formade%20n%C3%A4bben"
+ ],
+ "r29_40": [
+  "SLU · Rådjur som selektivbetare",
+  "https://www.slu.se/om-slu/organisation/institutioner/vilt-fisk-miljo/vara-forskningsomraden/manadens-hjortmat/manadens-hjortmat--hela-aret/#:~:text=typiska%20selektivbetare"
+ ],
+ "r29_41": [
+  "Wikipedia · Alens kottelika fruktställningar",
+  "https://sv.wikipedia.org/wiki/Alar#:~:text=fruktst%C3%A4llning"
+ ],
+ "r29_42": [
+  "Lunds universitet · Så ser harens spår ut i snön",
+  "https://fragaenbiolog.blogg.lu.se/vem-har-trampat-runt-i-den-olandska-natten/#:~:text=l%C3%A5nga%20bakf%C3%B6tterna"
+ ],
+ "r29_43": [
+  "SMHI · Varför isen ligger ovanpå vattnet",
+  "https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag#:~:text=l%C3%A4gre%20densitet"
+ ],
+ "r29_44": [
+  "Växtvärlden · Cellandningen under dygnet",
+  "https://www.vaxtvarlden.se/kunskap/hur-vaxter-vaxer#:~:text=Dygnet%20runt%20br%C3%A4nner%20v%C3%A4xten"
+ ],
+ "r29_45": [
+  "Naturskyddsföreningen · Två namn på sockret i fotosyntesen",
+  "https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/#:~:text=druvsocker%20%28glukos%29"
+ ],
+ "r29_46": [
+  "Wikipedia · Enheten för energi",
+  "https://sv.wikipedia.org/wiki/Energi#:~:text=grundenheten%20f%C3%B6r%20energi"
+ ],
+ "r29_47": [
+  "OpenStax, engelska · Värmeledning genom direktkontakt",
+  "https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer#:~:text=Conduction%20is%20heat%20transfer"
+ ],
+ "r29_48": [
+  "Sveriges vattenmiljö · Syrets betydelse för djur på botten",
+  "https://sverigesvattenmiljo.se/undersoka-vattenmiljo/minsta-syrehalt#:~:text=Djuren%20anv%C3%A4nder%20syre%20l%C3%B6st%20i%20vattnet"
+ ],
+ "r29_49": [
+  "Naturskyddsföreningen · Färgämnet som fångar upp ljus",
+  "https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/#:~:text=klorofyll"
+ ],
+ "r29_50": [
+  "Natur & Kultur, PDF s. 2 · Kolets tecken i periodiska systemet",
+  "https://www.nok.se/contentassets/651e2513e4194c3d948aafa9a8930b1e/ord_periodiska_systemet.pdf#page=2"
+ ],
+ "r29_51": [
+  "Wikipedia · Friktion på is och strävare ytor",
+  "https://sv.wikipedia.org/wiki/Friktion#:~:text=is%20ger%20mindre%20friktion"
+ ],
+ "r29_52": [
+  "Ugglans Biologi · Pilarna i en näringskedja och en näringsväv",
+  "https://biologi.ugglansno.se/naringskedja-och-naringsvav/#:~:text=pilarna%20alltid"
+ ],
+ "r29_53": [
+  "Skogsencyklopedin · Hålträd som boplatser för fåglar",
+  "https://www.skogen.se/glossary/haltrad/#:~:text=h%C3%A5lbyggande%20f%C3%A5gelart"
+ ],
+ "r29_60": [
+  "Rikstermbanken · Kondensation och kondensering",
+  "https://www.rikstermbanken.se/termposter/1698/kondensation#:~:text=kondensering"
+ ],
+ "r29_61": [
+  "SMHI · Avdunstning från vätska till gas",
+  "https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser#:~:text=Avdunstning%20fr%C3%A5n%20flytande"
+ ],
+ "r29_62": [
+  "Ugglans Kemi · Hur ett ämne löser sig i vätska",
+  "https://kemi.ugglansno.se/blandningar/#:~:text=i%20en%20l%C3%B6sning"
+ ],
+ "r29_63": [
+  "Ugglans Kemi · Blandningar och deras olika former",
+  "https://kemi.ugglansno.se/blandningar/#:~:text=olika%20typer%20av%20blandningar"
+ ],
+ "r29_64": [
+  "Ugglans Kemi · Så fungerar filterpapper",
+  "https://kemi.ugglansno.se/separera-blandningar/#:~:text=filterpapper"
+ ]
 };
 const q=id=>document.getElementById(id);
 const narration=q("narration"), buttonListen=q("listen");
-function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label;q("p-audio").textContent=label;q("p-audio").setAttribute("aria-pressed",String(pressed));q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;if(!pressed)q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
+function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label;q("arcade-listen").textContent=label;q("arcade-listen").setAttribute("aria-pressed",String(pressed));q("p-audio").textContent=label;q("p-audio").setAttribute("aria-pressed",String(pressed));q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;if(!pressed)q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
 buttonListen.addEventListener("click",async()=>{
  if(!narration.paused){ narration.pause();audioState("Fortsätt","Pausad");return }
  const requested=narration.getAttribute("src");
@@ -90,7 +261,7 @@ function verdict(x,cs,i){
 }
 function result(s,ok=null){if(Object.values(alternatives[clues[st.active]?.a]||{}).some(m=>s.endsWith(m)))ok=null;say(q("gridnote"),s,ok);say(q("feedback"),s,ok)}
 const number=x=>x.i+(x.d?" lodrätt":" vågrätt");
-let shared=[], earned=[], returnIndex=-1, expandedText=false;
+let shared=[], earned=[], returnIndex=-1;
 let clueOpened=false, lastClueControl=null;
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
 try {
@@ -98,8 +269,7 @@ try {
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
  const oldCoords=(i)=>{const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
-   st.route=Object.hasOwn(routes,old.route)?old.route:"";
-   st.filter=!st.route&&Object.hasOwn(scenes,old.filter)?old.filter:"";
+   st.route="";st.filter="";
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    // R27: LIND became LUND. Only the second, non-crossing cell changed.
@@ -210,7 +380,6 @@ function safeText(value){
  if(!known(gameByName.get("NÄRINGSKEDJA")))s=mask(s,/näringskedja(n)?/gi,()=>"följd");
  return s;
 }
-const shortClip=x=>!!x.safeClip&&safeText(x.reading)!==x.reading;
 const safeSource=src=>src&&src[1]!=="#"&&safeText(src[0])===src[0]&&(!/dipper/i.test(src.join(" "))||known(gameByName.get("STRÖMSTARE")))&&(!/friction/i.test(src.join(" "))||known(gameByName.get("FRIKTION")));
 let sourceState="";
 function sourcesView(){
@@ -385,7 +554,7 @@ function acceptWord(x){
   earned=coords(x).filter(k=>cells.get(k).members.some(j=>j!==st.active&&!solved(clues[j])));
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)coords(x).forEach((k,i)=>{
    const el=document.body.classList.contains("boardMode")?cells.get(k).el:pattern.children[i];
-   el?.animate([{transform:"scale(1)"},{transform:"translateY(-3px)",backgroundColor:"#ffd48a"},{transform:"none"}],{delay:36*i,duration:350});
+   if(!earned.includes(k))el?.animate([{transform:"scale(1)"},{transform:"translateY(-3px)",filter:"brightness(1.12)"},{transform:"none"}],{delay:36*i,duration:350});
   });
  }
  hintView(x);refresh(true);
@@ -484,7 +653,7 @@ function refresh(fromGrid=false){
  q("writegrid").textContent=solved(cur)?"Se svar":"Skriv svar";
  navState(cur);
 
- q("activeword").textContent=clueOpened?cur.i+(cur.d?" ↓ ":" → ")+cur.title:"Välj en ruta eller ett ord i listan.";
+ q("activeword").textContent=clueOpened?cur.i+(cur.d?" ↓ ":" → ")+cur.title:"Välj en ruta i krysset.";
  sourcesView();
  if(clueOpened){
   wordView(cur);paintGate(cur);
@@ -505,13 +674,13 @@ function open(i,scroll=false){
   if(changed){
     const from=clues[st.active];
     shared=hadOpen&&from!==x&&solved(from)?coords(from).filter(k=>coords(x).includes(k)):[];
-    expandedText=false;q("more").open=false;document.querySelector(".image-description").open=false;
+    q("more").open=false;document.querySelector(".image-description").open=false;
     window.winterAudio.cancel();clearGridFeedback();say(q("gridnote"),"");}
   st.active=i;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(changed&&!reduced&&scroll)q("panel").animate([{opacity:.58,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:190,easing:"ease-out"});
   showDetail(i);
-  const track=x.storyClip||(shortClip(x)?x.safeClip:x.narrationClip||null);
+  const track=x.storyClip||x.narrationClip||null;
   if(narration.getAttribute("src")!==track){
     q("restart").hidden=q("speed").hidden=true;narration.pause();
     if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
@@ -522,12 +691,12 @@ function open(i,scroll=false){
  const media=q("sceneimg").parentElement;
  if(media.dataset.index!==String(i)){q("sceneimg").src=photo(i);media.dataset.index=String(i);media.dataset.scene=x.scene;media.classList.remove("playing")}
  q("preview").src=photo(i);q("preview").style.objectPosition=i===30?"75% 22%":"50% 50%";q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
- q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0];
+ q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT");
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
- q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent="";q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&![16,54,55,56,57].includes(i));q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
+ q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent="";q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&![16,54,55,56,57].includes(i));q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
 
-  showStory(x.scene);q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
- wordView(x);q("caption").textContent=gates.has(x)?altFor(i):safeText(x.ask||x.q);
+  q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
+ wordView(x);q("caption").textContent=altFor(i);
  q("length").textContent=x.a.length+" bokstäver"+(x.kind==="Matte"?" · skriv talet med bokstäver":"");
  
  q("why").textContent=solved(x)?safeText(x.why):"";
@@ -547,7 +716,7 @@ q("answer").addEventListener("submit",e=>{
  if(blocked(x)){result(gateMessage(x));return;}
  if(!valid(x,chars.join(""))){result(describeWrong(x,chars),false);wordView(x);q("feedback").scrollIntoView({block:"nearest"});return;}
  result(acceptWord(x),true);
- q("pattern").scrollIntoView({block:"start"});
+ q("pattern").scrollIntoView({block:"nearest"});q("cross").scrollIntoView({block:"nearest"});
  (q("cross").hidden?q("why"):q("cross")).focus({preventScroll:true});
 });
 q("checkall").onclick=()=>{q("overview").close();showBoard(true);
@@ -565,8 +734,8 @@ for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{
 };
 function closeClue(focus=false){
   window.winterGames.hide();clueOpened=false;document.body.classList.add("awaiting-clue");q("panel").hidden=true;document.body.classList.add("boardMode");
-  q("after-board").disabled=true;q("jump").disabled=true;q("checkwordgrid").disabled=true;q("choose-word").value="";window.winterAudio.cancel();narration.pause();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
-  syncClueOverlay();refresh();redrawSize();if(focus){const dest=lastClueControl?.isConnected&&lastClueControl.getClientRects().length&&!lastClueControl.disabled?lastClueControl:q("walks");dest.focus({preventScroll:true});}
+  q("after-board").disabled=true;q("jump").disabled=true;q("checkwordgrid").disabled=true;window.winterAudio.cancel();narration.pause();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
+  syncClueOverlay();refresh();redrawSize();if(focus){const dest=lastClueControl?.isConnected&&lastClueControl.getClientRects().length&&!lastClueControl.disabled?lastClueControl:cells.get(coords(clues[st.active])[0]).input;dest.focus({preventScroll:true});}
 }
 q("closeclue").onclick=()=>closeClue(true);
 q("clue-scrim").onclick=()=>closeClue(true);
@@ -584,8 +753,6 @@ function showBoard(on){
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
 q("writegrid").onclick=()=>{if(blocked(clues[st.active])){q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
-for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title+(puzzles.has(x.a)?" · klurighet":window.winterGames.has(x.a)?" · minispel":""),String(i)));
-q("choose-word").onchange=()=>{if(q("choose-word").value==="")return;lastClueControl=q("choose-word");open(Number(q("choose-word").value),true);q("question-title").focus({preventScroll:true})};
 const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
 const fitTile=()=>Math.max(1,Math.floor(Math.min((boardView.clientWidth-16-(width-1))/width,(boardView.clientHeight-16-(height-1))/height)*10)/10);
 const currentTile=()=>parseFloat(board.style.getPropertyValue("--tile"))||fitTile();
@@ -759,35 +926,28 @@ q("random").onclick=()=>{
 window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("Lyssna","");});
 function renderText(x){
  const task=gates.has(x);
- q("readingtext").textContent=task&&x.storyText?x.storyText:safeText(x.short||x.reading);
+ q("readingtext").textContent=task?x.storyText:x.reading;
  q("reading").hidden=!q("readingtext").textContent;
  q("reading").classList.toggle("story",task);
- q("scene-label").hidden=task;
  q("closeclue").setAttribute("aria-label",task?"Stäng berättelsen och gå tillbaka till korsordet":"Stäng frågan och gå tillbaka till korsordet");
  q("question-box").hidden=task;
- q("question").textContent=task?"":safeText(x.ask||x.q);
+ q("question").textContent=task?"":x.q;
+ q("media-reading").textContent=q("readingtext").textContent;
+ q("media-question").textContent=q("question").textContent;
  q("onlyq").hidden=task;
- q("spoken-question").hidden=task;
  q("play").title=task?"Lyssna på berättelsen":"Lyssna på berättelsen och frågan";
  q("constraint").hidden=!x.constraint||x.a!=="MILDVÄDER";
  q("constraint").textContent=x.constraint||"";
- q("original").hidden=task||(!x.short&&!x.ask);
- q("original").setAttribute("aria-expanded",String(expandedText));
- q("original").textContent=expandedText?"Dölj ljudtext":"Ljudtext";
- q("original").title="Läs originalet som hörs i inspelningen";
- q("transcript").hidden=task||!expandedText;
- q("spoken-story").textContent=x.storyText||(shortClip(x)?x.safeReading:x.reading);
- q("spoken-question").textContent=task?"":shortClip(x)?x.safeQuestion:x.q;
 }
-q("original").onclick=()=>{if(gates.has(clues[st.active]))return;expandedText=!expandedText;renderText(clues[st.active])};
 q("onlyq").onclick=()=>{
  if(gates.has(clues[st.active]))return;
  q("restart").hidden=q("speed").hidden=false;
- const x=clues[st.active];narration.currentTime=shortClip(x)?x.safeQuestionAt:x.questionAt;
+ const x=clues[st.active];narration.currentTime=x.questionAt;
  if(narration.paused)buttonListen.click();
 };
 q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
-q("p-audio").onclick=()=>q("play").click();
+q("arcade").addEventListener("close",()=>{if(!q("arcade").open)narration.pause()});
+q("arcade-listen").onclick=q("p-audio").onclick=()=>q("play").click();
 q("puzzle").addEventListener("close",()=>{if(!q("puzzle").open&&!narration.paused){narration.pause();audioState("Fortsätt","Pausad");}});
 q("restart").onclick=()=>{narration.currentTime=0;if(narration.paused)buttonListen.click()};
 q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.playbackRate<1?1.15:1;narration.defaultPlaybackRate=narration.playbackRate=rate;q("speed").textContent=String(rate).replace(".",",")+"×"};
@@ -804,10 +964,6 @@ q("field-done").onclick=()=>{
  q("field-name").hidden=true;q("name-toggle").setAttribute("aria-expanded","false");q("name-toggle").focus();
 };
 field.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();q("field-done").click();}});
-function showStory(scene){
- q("scene-line").textContent=(st.firstName?"Hej "+st.firstName+". ":"")+sceneStories[scene];
-
-}
 greeting();
 function inRoute(i){
  return st.route?routes[st.route].steps.includes(i+1):!st.filter||clues[i].scene===st.filter;
@@ -831,20 +987,20 @@ function navState(cur){
  const {target,side,label,home,dir,route,back,begin,complete}=plan(),n=dir.filter(i=>solved(clues[i])).length;
  const detail=home?home+" · "+n+" av "+dir.length:"";
  q("stageLabel").hidden=!home;q("stageLabel").textContent=back?"Utflykt från "+home:detail;
- q("question-meta").title=route?"Pilarna följer nummerordningen. Använd knappen efter svaret för att följa rundan.":"";
+ q("question-meta").title=route?"Pilarna följer nummerordningen.":"";
  q("question-meta").classList.toggle("route-numbers",!!route);
- q("walks").querySelector("span").textContent=home?"Byt runda":"Välj runda";
+ 
  q("nextopen").disabled=complete&&!home;
  document.body.classList.toggle("on-trail",!!home);
  document.body.classList.toggle("begin",!q("progress").value&&!home&&!clueOpened);
- q("nextopen").textContent=home?(complete?"Rundan klar ✓":"Fortsätt"):(q("progress").value||clueOpened?"Nästa olösta":"Börja med 3 ord");
- q("cross").hidden=target==null&&!home;
+ q("nextopen").textContent="Nästa olösta";
+ q("cross").hidden=false;
  q("cross").classList.toggle("secondary",!solved(cur));
- q("cross").textContent=target!=null?(gates.has(cur)&&label==="Nästa korsande ord"?"Nästa ord":label)+" →":complete?"Klar! Välj en ny runda":"Byt runda";
+ q("cross").textContent="Tillbaka till krysset";
 
- q("detour").hidden=side==null||back||!!route||gates.has(cur);
+ q("detour").hidden=solved(cur)||side==null||back||!!route||gates.has(cur);
  if(!q("detour").hidden)q("detour").textContent="Korsande ord · "+scenes[clues[side].scene][0]+" ↗";
- q("leave").hidden=!home;
+ q("leave").hidden=solved(cur)||!home;
  q("bridge").textContent=route&&!back&&!complete&&dir[dir.indexOf(st.active)+1]===target?route.notes[dir.indexOf(st.active)]||"":"";
  q("random").disabled=complete;
  if(home)q("field-greeting").textContent=detail;else greeting();
@@ -857,26 +1013,14 @@ function navState(cur){
 function leave(){
  st.filter="";st.route="";returnIndex=-1;q("scene").value="";refresh();
 }
-function showRoutes(){
- const host=q("itineraries");host.replaceChildren();
- for(const [id,r] of Object.entries(routes)){
-  const b=document.createElement("button"),group=r.steps.map(n=>n-1),n=group.filter(i=>solved(clues[i])).length;
-  b.innerHTML='<img alt="" src="'+photo(r.art-1)+'"><span><small>'+r.info+' · '+n+' av '+group.length+'</small><strong>'+r.name+'</strong>'+r.desc+'</span>';
-  b.onclick=()=>{q("paths").close();st.route=id;st.filter="";q("scene").value="";returnIndex=-1;open(group.find(i=>!solved(clues[i]))??group[0],true)};
-  host.append(b);
- }
- q("paths").showModal();
-}
-q("free").onclick=()=>{q("paths").close();leave();closeClue(true)};
-q("pathClose").onclick=()=>q("paths").close();
-q("walks").onclick=()=>{lastClueControl=q("walks");showRoutes()};
+
 q("leave").onclick=()=>{leave();closeClue(true)};
 q("detour").onclick=()=>{const {side}=plan();if(side!=null){returnIndex=st.active;open(side,true)}};
-q("cross").onclick=()=>{const {target}=plan();if(target==null){showRoutes();return}returnIndex=-1;open(target,true)};
+q("cross").onclick=()=>{returnIndex=-1;closeClue(true)};
 q("nextopen").onclick=()=>{
- const {begin,target,home,complete}=plan();if(home&&complete){showRoutes();return}
+ const {begin,target,home,complete}=plan();if(home&&complete){leave();return}
  lastClueControl=q("nextopen");
- if(!home&&!q("progress").value&&!clueOpened){st.route="first";open(routes.first.steps[0]-1,true);return}
+
  const i=clueOpened?target??begin:home?begin:!q("progress").value?begin:target??begin;
  if(i!=null)open(i,true);
 };
@@ -907,10 +1051,10 @@ st.fit=true;syncBoardControls();closeClue();
  if(itinerary==="klurigheter"||itinerary==="arkad"){
   st.route=itinerary;st.filter="";q("scene").value="";
   if(!gameParam){
-   const list=routeWords();lastClueControl=q("walks");
+   const list=routeWords();lastClueControl=q("menu");
    open(list.find(n=>!solved(clues[n]))??list[0],true);
   }
  }
  const i=clues.findIndex(x=>gameParam===x.i+(x.d?"l":"v")&&window.winterGames.has(x.a));
- if(i>=0){lastClueControl=q("choose-word");open(i,true);q("game-start").click();}
+ if(i>=0){lastClueControl=q("menu");open(i,true);q("game-start").click();}
 }

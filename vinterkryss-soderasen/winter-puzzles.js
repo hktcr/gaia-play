@@ -55,7 +55,7 @@
   $("p-sub").textContent=def.place;
   $("p-title").textContent=def.name;
   modal.dataset.view=s.done?"reward":isWeb()?"web":s.id;
-  $("p-story").hidden=s.id!=="tower"||s.done;
+  $("p-story").hidden=s.done;
   if(!$("p-story").hidden&&$("p-reading").textContent!==$("readingtext").textContent)$("p-reading").textContent=$("readingtext").textContent;
   if(s.done&&!$("narration").paused)$("p-audio").click();
   $("p-instruction").textContent=s.discs===4?def.text.replace("tre snöskivorna","fyra snöskivorna"):def.text;

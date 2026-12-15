@@ -356,6 +356,9 @@
  }
  function panel(p,title,description,button){
   specimen(p);menu.scrollTop=0;
+  q("arcade-story").hidden=p!=="intro";
+  if(p==="intro")q("arcade-reading").textContent=q("readingtext").textContent;
+  else q("narration").pause();
   cancel();bonus.hidden=p!=="intro"||trails.isTrail(games[key].mode);phase=p;menu.hidden=p==="running";q("arcade-phase").textContent=title;q("arcade-help").textContent=description;
   pause.hidden=p!=="running"&&p!=="paused";pause.textContent=p==="paused"?"Fortsätt":"Paus";
   let easy=q("gentle-retry");
