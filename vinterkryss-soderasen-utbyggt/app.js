@@ -71,14 +71,15 @@ buttonListen.addEventListener("click",async()=>{
 narration.addEventListener("ended",()=>audioState("Lyssna igen","Uppläsningen är slut"));
 narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte hämtas."));
 
-const {clues,width,height}=DATA, key="vinterspor:soderasen:v4", r10Key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
+const {clues,width,height}=DATA, key="vinterspor:soderasen:v5", beforeLayoutKey="vinterspor:soderasen:v4", r10Key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
 const st={values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
 let clueOpened=false, lastClueControl=null;
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
 try {
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
- const newest=read(key), imported=!newest&&read(r10Key), old=newest??imported;
+ const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
+ const oldCoords=(i)=>{const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
    st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
@@ -100,7 +101,7 @@ try {
        const verified=Array.isArray(prior.solved)&&prior.solved.includes(i)&&chars.join("")===x.a;
        if(verified)st.solved.push(i);
        if(prior.drafts?.[i])st.drafts[i]=prior.drafts[i];
-       coords(x).forEach((k,j)=>{
+       oldCoords(i).forEach((k,j)=>{
          const c=chars[j]; if(!c) return;
          if(verified)force.set(k,c);
          if(!candidates.has(k))candidates.set(k,new Set());
@@ -111,6 +112,24 @@ try {
      for(const [k,v] of force)st.values[k]=v;
      if(Number.isInteger(prior.active)&&DATA.r7_positions[prior.active]?.same)st.active=prior.active;
    }
+ }
+ if(!newest){
+   const guesses=new Map(), force=new Map();
+   const checked=new Set(st.solved);
+   st.solved=[];
+   for(const [i,x] of clues.entries()){
+     const chars=oldCoords(i).map(k=>letter(String(st.values[k]??"")).slice(-1));
+     const verified=checked.has(i)&&chars.join("")===x.a;
+     if(verified)st.solved.push(i);
+     coords(x).forEach((k,j)=>{
+       const c=chars[j];if(!c)return;
+       if(verified)force.set(k,c);
+       if(!guesses.has(k))guesses.set(k,new Set());
+       guesses.get(k).add(c);
+     });
+   }
+   st.values=Object.fromEntries([...guesses].filter(([,v])=>v.size===1).map(([k,v])=>[k,v.values().next().value]));
+   for(const [k,v] of force)st.values[k]=v;
  }
 }catch{}
 let winterPilotSnapshot=null;
@@ -245,7 +264,7 @@ function reportProgress(){window.vinterProgressChanged?.(clues.filter(x=>coords(
 window.addEventListener("vinter-progress-ready",reportProgress);
 function resetPilotPresentation(){
  field.value=st.firstName??"";greeting();q("scene").value=st.filter??"";
- q("fit").setAttribute("aria-pressed",String(st.fit));q("fit").textContent=st.fit?"Förstora":"Visa hela";
+ syncBoardControls();
  q("overview").close();clearGridFeedback();say(q("gridnote"),"");closeClue();
 }
 window.addEventListener("vinter-progress-session-start",()=>{
@@ -350,20 +369,100 @@ q("backgrid").onclick=focusCurrent;
 q("writegrid").onclick=()=>{const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
 for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title,String(i)));
 q("choose-word").onchange=()=>{if(q("choose-word").value==="")return;lastClueControl=q("choose-word");open(Number(q("choose-word").value),true);q("question-title").focus({preventScroll:true})};
-q("fit").onclick=()=>{st.fit=!st.fit;q("fit").setAttribute("aria-pressed",String(st.fit));q("fit").textContent=st.fit?"Förstora":"Visa hela";redrawSize();revealWord()};
-function redrawSize(){
- const box=board.parentElement;
- if(!box.clientWidth)return;
- const w=(box.clientWidth-16-(width-1))/width,h=(box.clientHeight-16-(height-1))/height;
- const size=st.fit?Math.min(w,h):Number(q("grid-size").value);
- board.style.setProperty("--tile",Math.max(1,Math.floor(size*10)/10)+"px");
- q("pan-toggle").disabled=st.fit;
- if(st.fit){q("pan-toggle").setAttribute("aria-pressed","false");box.classList.remove("panning");box.scrollTo(0,0)}
- board.classList.toggle("tiny",size<24);
+const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
+const fitTile=()=>Math.max(1,Math.floor(Math.min((boardView.clientWidth-16-(width-1))/width,(boardView.clientHeight-16-(height-1))/height)*10)/10);
+const currentTile=()=>parseFloat(board.style.getPropertyValue("--tile"))||fitTile();
+function syncBoardControls(){
+ const tile=currentTile(), fit=fitTile();
+ q("fit").setAttribute("aria-pressed",String(st.fit));
+ q("zoom-out").disabled=st.fit||tile<=fit+.15;
+ q("zoom-in").disabled=tile>=zoomMax-.1;
+ q("zoom-status").textContent=st.fit?"Helvy":Math.round(tile/fit*100)+" procent av helvy";
 }
-q("grid-size").addEventListener("input",()=>{st.fit=false;q("fit").setAttribute("aria-pressed","false");q("fit").textContent="Visa hela";redrawSize();revealWord()});
-window.addEventListener("resize",()=>{redrawSize();if(!st.fit&&clueOpened)revealWord()});
-new ResizeObserver(redrawSize).observe(board.parentElement);
+function redrawSize(){
+ if(!boardView.clientWidth||!boardView.clientHeight)return;
+ const fit=fitTile();
+ const size=st.fit?fit:Math.max(fit,Math.min(zoomMax,Number(zoomRange.value)));
+ board.style.setProperty("--tile",size+"px");
+ boardView.parentElement.style.setProperty("--grid-room",Math.max(0,(boardView.clientWidth-(size*width+width-1))/2)+"px");
+ board.classList.toggle("tiny",size<24);syncBoardControls();
+ if(st.fit){boardView.scrollLeft=0;boardView.scrollTop=0;}
+}
+function zoomAt(fromX,fromY,newTile,toX=fromX,toY=fromY){
+ const before=board.getBoundingClientRect();
+ const origX=(fromX-before.left)/Math.max(1,before.width), origY=(fromY-before.top)/Math.max(1,before.height);
+ const val=Math.min(zoomMax,Math.max(fitTile(),newTile));
+ st.fit=val<=fitTile()+.12;zoomRange.value=String(val);redrawSize();
+ if(!st.fit){
+  const after=board.getBoundingClientRect();
+  boardView.scrollLeft+=after.left+after.width*origX-toX;
+  boardView.scrollTop+=after.top+after.height*origY-toY;
+ }
+}
+function zoomCentered(size){
+ const b=boardView.getBoundingClientRect();zoomAt(b.left+b.width/2,b.top+b.height/2,size);
+}
+q("zoom-out").onclick=()=>zoomCentered(currentTile()/1.32);
+q("zoom-in").onclick=()=>zoomCentered(Math.max(currentTile()*1.32,currentTile()+4));
+q("fit").onclick=()=>{st.fit=true;redrawSize();};
+zoomRange.addEventListener("input",()=>zoomCentered(Number(zoomRange.value)));
+window.addEventListener("resize",redrawSize);
+new ResizeObserver(redrawSize).observe(boardView);
+
+const panControl=q("pan-toggle");
+panControl.onclick=()=>{
+ const on=boardView.classList.toggle("panning");panControl.setAttribute("aria-pressed",String(on));
+ if(on&&boardView.scrollWidth<=boardView.clientWidth+1&&boardView.scrollHeight<=boardView.clientHeight+1){
+  zoomCentered(Math.min(zoomMax,Math.max(25,currentTile()*1.4)));
+ }
+};
+let mouseDrag=null;
+boardView.addEventListener("pointerdown",e=>{
+ if(e.pointerType==="mouse")suppressTouchClick=false;
+ if(e.pointerType!=="mouse"||e.button!==0||!boardView.classList.contains("panning"))return;
+ boardView.setPointerCapture(e.pointerId);mouseDrag=[e.pointerId,e.clientX,e.clientY,boardView.scrollLeft,boardView.scrollTop];boardView.classList.add("pressed");e.preventDefault();
+});
+boardView.addEventListener("pointermove",e=>{
+ if(mouseDrag?.[0]!==e.pointerId)return;
+ boardView.scrollLeft=mouseDrag[3]+mouseDrag[1]-e.clientX;boardView.scrollTop=mouseDrag[4]+mouseDrag[2]-e.clientY;
+});
+for(const event of ["pointerup","pointercancel","lostpointercapture"])boardView.addEventListener(event,()=>{mouseDrag=null;boardView.classList.remove("pressed")});
+boardView.addEventListener("keydown",e=>{
+ if(e.target!==boardView)return;
+ const dir={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!dir)return;
+ e.preventDefault();boardView.scrollBy(dir[0]*52,dir[1]*52);
+});
+
+// Safari: route gestures inside the board, not the whole document.
+let touch=null,suppressTouchClick=false;
+const mid=(a,b)=>({x:(a.clientX+b.clientX)/2,y:(a.clientY+b.clientY)/2,gap:Math.max(1,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))});
+function touchReset(e,keep=false){
+ const t=e.touches;
+ if(t.length>=2){touch={...mid(t[0],t[1]),pinch:true,didMove:true};suppressTouchClick=true;if(e.cancelable)e.preventDefault();}
+ else if(t.length===1){touch={x:t[0].clientX,y:t[0].clientY,pinch:false,didMove:keep,l:boardView.scrollLeft,t:boardView.scrollTop};if(!keep)suppressTouchClick=false;}
+ else touch=null;
+}
+boardView.addEventListener("touchstart",e=>touchReset(e),{passive:false});
+boardView.addEventListener("touchmove",e=>{
+ if(!touch)return;
+ if(e.touches.length>=2){
+  if(e.cancelable)e.preventDefault();
+  const next=mid(e.touches[0],e.touches[1]);
+  if(touch.pinch)zoomAt(touch.x,touch.y,currentTile()*next.gap/touch.gap,next.x,next.y);
+  touch={...next,pinch:true,didMove:true};suppressTouchClick=true;return;
+ }
+ if(e.touches.length===1&&!touch.pinch){
+  const t=e.touches[0],dx=touch.x-t.clientX,dy=touch.y-t.clientY;
+  if(!touch.didMove&&Math.hypot(dx,dy)<6)return;
+  touch.didMove=true;suppressTouchClick=true;if(e.cancelable)e.preventDefault();
+  boardView.scrollLeft=touch.l+dx;boardView.scrollTop=touch.t+dy;
+ }
+},{passive:false});
+for(const event of ["touchend","touchcancel"])boardView.addEventListener(event,e=>{
+ if(touch?.didMove){if(e.cancelable)e.preventDefault();touchReset(e,true);}
+ else if(!e.touches.length)touch=null;
+},{passive:false});
+boardView.addEventListener("click",e=>{if(suppressTouchClick&&e.detail!==0){e.preventDefault();e.stopImmediatePropagation();suppressTouchClick=false;}},{capture:true});
 q("motion").onclick=()=>{const m=q("motion").parentElement;m.classList.remove("playing");void m.offsetWidth;m.classList.add("playing")};
 q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;st.values={};st.drafts={};st.numbers={};st.hints={};st.games={};st.firstName="";field.value="";greeting();st.solved=[];st.math={};st.filter="";q("scene").value="";clearGridFeedback();say(q("gridnote"),"");closeClue();};
 const mediaDialog=q("media-dialog");
@@ -475,4 +574,4 @@ fullscreen.onclick=async()=>{
 document.addEventListener("fullscreenchange",syncFullscreen);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&document.body.classList.contains("expandview")&&!mediaDialog.open&&!q("overview").open){document.body.classList.remove("expandview");syncFullscreen();fullscreen.focus();}});
 syncFullscreen();
-st.fit=true;q("fit").setAttribute("aria-pressed","true");q("fit").textContent="Förstora";closeClue();
+st.fit=true;syncBoardControls();closeClue();

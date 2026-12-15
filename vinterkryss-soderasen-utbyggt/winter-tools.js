@@ -1,7 +1,7 @@
 "use strict";
 (()=>{
  const q=id=>document.getElementById(id);
- const btn=q("music-toggle"),snow=q("snow-toggle"),pan=q("pan-toggle"),scroller=document.querySelector(".boardScroll");
+ const btn=q("music-toggle"),snow=q("snow-toggle");
  const src="audio/winter-r10/vinterfolkslinga.mp3", loopStart=3.40;
  const musicTime=()=>{const t=position+context.currentTime-began;if(t<buffer.duration)return t;return loopStart+(t-buffer.duration)%(buffer.duration-loopStart)};
  let context,gain,reading=null,running=null,buffer=null,musicWanted=false,position=0,began=0,generation=0,staged=null,requestedAt=0;
@@ -60,7 +60,7 @@
  let snowRate=1;
  setInterval(()=>{
   const off=document.body.classList.contains("snow-off");
-  const animations=off?[]:[...document.querySelectorAll(".winter-edges i")].flatMap(e=>e.getAnimations());
+  const animations=off?[]:[...document.querySelectorAll(".winter-edges i")].flatMap(e=>(e.getAnimations?.()??[]));
   if(!animations.length)return;
   let target=1;
   if(running&&buffer&&musicWanted&&!reading){
@@ -70,21 +70,11 @@
    target=snowRates[a%snowRates.length]*(1-f)+snowRates[(a+1)%snowRates.length]*f;
   }
   snowRate+=(target-snowRate)*.24;
-  animations.forEach(x=>x.updatePlaybackRate(snowRate));
+  animations.forEach(x=>{if(x.updatePlaybackRate)x.updatePlaybackRate(snowRate);else x.playbackRate=snowRate;});
  },300);
  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
  let snowOn;try{snowOn=localStorage.getItem("vinterspor:snow")!=="off"}catch{snowOn=true}
  function syncSnow(){const enabled=snowOn&&!reduced.matches;document.body.classList.toggle("snow-off",!enabled);snow.setAttribute("aria-pressed",String(enabled));snow.disabled=reduced.matches;snow.textContent=reduced.matches?"Snö av · minskad rörelse":enabled?"Snö på":"Snö av";}
  snow.onclick=()=>{snowOn=!snowOn;try{localStorage.setItem("vinterspor:snow",snowOn?"on":"off")}catch{}syncSnow()};
  reduced.addEventListener?.("change",syncSnow);syncSnow();
- let drag=null;
- pan.onclick=()=>pan.setAttribute("aria-pressed",String(scroller.classList.toggle("panning")));
- scroller.addEventListener("pointerdown",e=>{
-  if(e.pointerType!=="mouse"||e.button!==0||!scroller.classList.contains("panning"))return;
-  scroller.setPointerCapture(e.pointerId);drag={id:e.pointerId,x:e.clientX,y:e.clientY,l:scroller.scrollLeft,t:scroller.scrollTop};scroller.classList.add("pressed");e.preventDefault();
- });
- scroller.addEventListener("pointermove",e=>{
-  if(drag?.id!==e.pointerId)return;scroller.scrollLeft=drag.l+drag.x-e.clientX;scroller.scrollTop=drag.t+drag.y-e.clientY;
- });
- for(const type of ["pointerup","pointercancel","lostpointercapture"])scroller.addEventListener(type,()=>{drag=null;scroller.classList.remove("pressed")});
 })();

@@ -307,3 +307,36 @@ body.awaiting-clue .map,body.clueOverlay main:has(#panel:not([hidden]))>.map {
 .board-prompt .choose-label select{flex:1}
 /* Glesa flingor, en kristall bland de mindre snöprickarna. */
 .winter-edges i:first-of-type{width:7px;height:7px;top:-8px;left:2.9%;border-radius:0;background:linear-gradient(90deg,transparent 42%,#c9e2d9 42% 58%,transparent 58%),linear-gradient(34deg,transparent 44%,#c9e2d9 44% 56%,transparent 56%),linear-gradient(146deg,transparent 44%,#c9e2d9 44% 56%,transparent 56%)}
+
+/* R14: gestlager och en lugn skogskant, separat från spelplanet. */
+.map-controls{margin-left:auto;display:inline-flex;align-items:center;gap:4px;padding:3px;border:1px solid #d5dccb;border-radius:12px;background:#ecefe5;max-width:100%;isolation:isolate}
+.map-controls button{margin:0!important;min-height:44px;min-width:44px;padding:0 10px;justify-content:center;gap:6px;border:1px solid transparent;border-radius:9px;color:#23483c;background:#faf9f0;font-weight:650;white-space:nowrap;box-shadow:0 1px 2px #24433914}
+.map-controls button:disabled{opacity:.52}
+.map-controls button:not(:disabled):hover{background:#e2ebdb;border-color:#96ab97}
+.map-controls button[aria-pressed="true"]{background:#285144;color:#fffdf3;border-color:#285144}
+.map-controls button:focus-visible{outline:2px solid #a34a27;outline-offset:1px}
+.map-controls svg{width:18px;height:18px;flex-shrink:0;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round}
+.workspace{height:auto;min-height:54px;padding-block:4px;flex-wrap:wrap}
+.boardScroll{touch-action:none;overscroll-behavior:none;overflow-anchor:none;-webkit-overflow-scrolling:auto}
+.boardScroll.panning{cursor:grab}
+.boardScroll.panning #board{pointer-events:none}
+.boardStage{background:#142e26}
+.forest-edge{position:absolute;inset-block:0;width:min(23%,368px);background-repeat:no-repeat;background-size:auto 100%;opacity:.9;pointer-events:none}
+.forest-left{left:0;background-image:url(assets/winter-r14-forest.svg);background-position:left center;mask-image:linear-gradient(to right,#000 5%,#000b 41%,transparent 93%)}
+.forest-right{right:0;background-image:url(assets/winter-r14-forest.svg);background-position:right center;mask-image:linear-gradient(to left,#000 5%,#000b 41%,transparent 93%)}
+@media(min-width:1050px){.forest-edge{width:min(20%,320px)}}
+@media(max-width:850px){.forest-edge{width:13%;opacity:.52}}
+@media(max-width:600px){.forest-edge{width:8%;opacity:.38}.map-controls{margin-left:0}.workspace{gap:4px 6px}.map-controls button{padding-inline:7px}.workspace #checkwordgrid,.workspace #jump{min-height:36px}}
+.winter-edges i,.winter-edges i:first-of-type{--flake:8px;width:var(--flake);height:var(--flake);top:-12px;border-radius:0;background:linear-gradient(90deg,transparent 43%,#e0efe8 43% 57%,transparent 57%),linear-gradient(34deg,transparent 44%,#e0efe8 44% 56%,transparent 56%),linear-gradient(146deg,transparent 44%,#e0efe8 44% 56%,transparent 56%);animation-name:winter-edge-drift}
+.winter-edges i:nth-of-type(1){left:2.5%;--flake:8px;animation-duration:19s;animation-delay:-8s}
+.winter-edges i:nth-of-type(2){left:4.7%;--flake:5px;animation-duration:25s;animation-delay:-15s}
+.winter-edges i:nth-of-type(3){left:6.7%;--flake:9px;animation-duration:23s;animation-delay:-5s}
+.winter-edges i:nth-of-type(4){left:auto;right:2.4%;--flake:9px;animation-duration:21s;animation-delay:-16s}
+.winter-edges i:nth-of-type(5){left:auto;right:5.1%;--flake:6px;animation-duration:26s;animation-delay:-12s}
+.winter-edges i:nth-of-type(6){left:auto;right:8%;--flake:7px;animation-duration:24s;animation-delay:-3s}
+@keyframes winter-edge-drift{0%{transform:translate(0,0) rotate(0deg);opacity:0}12%{opacity:.65}48%{transform:translate(7px,42vh) rotate(28deg)}63%{opacity:.49}87%,100%{transform:translate(-3px,78vh) rotate(73deg);opacity:0}}
+@media(max-width:600px){.winter-edges i:nth-of-type(2),.winter-edges i:nth-of-type(3),.winter-edges i:nth-of-type(6){display:none}}
+@media(prefers-reduced-motion:reduce){.winter-edges i{animation:none;display:none}}
+
+.forest-edge{max-width:calc(var(--grid-room, 0px) + 60px)}
+@media(max-width:850px){.forest-edge{max-width:calc(var(--grid-room, 0px) + 37px)}}
