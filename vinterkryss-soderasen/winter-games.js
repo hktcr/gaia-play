@@ -6,11 +6,12 @@
    buttons=[...q("arcade-controls").querySelectorAll("button")], engine=globalThis.WinterArcadeEngine, reduce=matchMedia("(prefers-reduced-motion: reduce)");
  let ctx=canvas.getContext("2d",{alpha:false});
  const trails=globalThis.WinterTrails,places=globalThis.WinterPlaces,pulses=new Set();
- const make=m=>trails.isTrail(m)?trails.make(m):engine.make(m);
+ let stage=0,saveStage=null;
+ const make=m=>trails.isTrail(m)?trails.make(m,m==="maze"?stage:0):engine.make(m);
  let H=480;
  const puzzles=globalThis.WinterPuzzles;
  const games={
-  "EKORRE":{mode:"maze",name:"Tillbaka till tallen",title:"Tre gömmor i snön",scene:"Vinterarkad · Tallskogen",intro:"Hitta tre nötter och ta dig hem till tallen med gul vimpel. Akta dig för de två mårdarna! Om ni möts förlorar du ett liv och får börja om vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
+  "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
   "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på Kör eller mellanslag för att sätta fart. Tryck igen för att bromsa.",action:"Kör",unit:"Stopp"},
   "NÖTVÄCKA":{mode:"forest",name:"Samla vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Nå målet med minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
   "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Samla minst fem larver och ta dig hela vägen till mål. Undvik stenarna och hämta luft vid ytan.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
@@ -314,9 +315,9 @@
    const maze=st.mode==="maze",n=st.collected.size,seconds=Math.ceil(st.time);
    const mark=[n,st.level,st.life,st.run,st.cue,st.shield>0,seconds].join("/");
    if(mark!==hud){
-    q("arcade-score").textContent=g.unit+" "+n+"/3";
+    q("arcade-score").textContent=g.unit+" "+n+"/"+st.p.target;
     q("arcade-life").textContent=maze?"Liv "+st.life+" · "+seconds+" s":"Liv "+st.life;
-    q("arcade-distance").textContent=maze?(st.shield>0?"Skyddad!":n===3?"Till vimpeln!":"Hitta nötterna"):trails.stops[st.level].label;
+    q("arcade-distance").textContent=maze?(st.shield>0?"Skyddad!":n===st.p.target?"Till vimpeln!":"Hitta nötterna"):trails.stops[st.level].label;
     if(!maze)q("arcade-up").textContent=st.run==="ready"?"Kör":st.run==="dash"?"Bromsa":st.run==="brake"?"Bromsar…":"Vänta…";
     q("arcade-live").textContent=st.cue;hud=mark;
    }
@@ -377,13 +378,20 @@
   }
   stamp=t;draw();updateHud();
   if(state.finished){
+   if(state.mode==="maze"&&state.nextLevel!=null){
+    stage=state.nextLevel;saveStage?.(stage);
+    launch.textContent="Fortsätt med bana "+(stage+1);
+    state=make("maze");hud="";resize();updateHud();mazeHeader();
+    panel("next","Bana "+stage+" klar!",trails.levels[stage].help+" Ta dig sedan till tallen med gul vimpel. Du får tre nya liv.","Starta bana "+(stage+1));
+    return;
+   }
    if(state.won&&state.collected.size>=state.p.target){
     const solved=key.toLocaleLowerCase("sv");confirmed=true;
-    const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);
-    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du hittade alla tre nötter och hann hem till tallen. ":"Vid samma fart behövde du bromsa tidigare på isen. I sista åket ökade farten och flaggorna flyttades. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
+    const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);launch.textContent="Spela igen";
+    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du klarade alla tre banorna! Nötterna som ekorren har sparat till vintern är dess nötförråd. ":"Vid samma fart behövde du bromsa tidigare på isen. I sista åket ökade farten och flaggorna flyttades. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
     note(score+"Skriv ordet "+solved+".");
     panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till ordet");
-   }else panel("lost","Försök igen",state.reason,"Starta om");
+   }else panel("lost","Försök igen",state.reason,state.mode==="maze"?"Försök igen på bana "+(stage+1):"Starta om");
   }else frame=requestAnimationFrame(tick);
  }
  function backToWord(control){
@@ -392,7 +400,8 @@
   else control.focus({preventScroll:true});
  }
  function note(s){q("game-note").textContent=s;}
- function fresh(){state=make(games[key].mode);if(extraLife&&!trails.isTrail(state.mode))state.life=4;hud="";lastCue="";q("arcade-live").textContent="";resize();updateHud();panel("running","","","");}
+ function mazeHeader(){q("arcade-title").textContent="Bana "+(stage+1)+" av 3 · "+trails.levels[stage].name;}
+ function fresh(){if(key==="NÖTFÖRRÅD"){if(phase==="won"||(phase==="intro"&&confirmed))stage=0;mazeHeader();}state=make(games[key].mode);if(extraLife&&!trails.isTrail(state.mode))state.life=4;hud="";lastCue="";q("arcade-live").textContent="";resize();updateHud();panel("running","","","");}
  function togglePause(){if(phase==="running")panel("paused","Paus","Banan står still. Fortsätt när du är redo.","Fortsätt");else if(phase==="paused")panel("running","","","");}
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
@@ -427,13 +436,20 @@
   }
   const g=games[key];if(!g||dialog.open)return;
   window.dispatchEvent(new Event("winter-arcade-open"));
+  if(g.mode==="maze"&&confirmed)stage=0;
   extraLife=false;state=make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
   q("arcade-up").textContent=g.action;q("arcade-down").textContent=g.mode==="maze"?"Ner":"Dyk";
   dialog.dataset.mode=g.mode;
   canvas.setAttribute("aria-label",g.name+". "+g.how);
   for(const b of buttons)b.hidden=g.mode==="ice"?b.dataset.arcade!=="up":b.dataset.arcade==="down"&&!["maze","water"].includes(g.mode);
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-  layers.clear();resize();updateHud();panel("intro",g.title||(g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen"),g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
+  layers.clear();resize();updateHud();
+  if(g.mode==="maze"){
+   mazeHeader();
+   panel("intro",stage?"Fortsätt där du slutade":"Klara tre banor för att få ordet",trails.levels[stage].help+" "+g.intro+" "+g.how,"Starta bana "+(stage+1));
+   return;
+  }
+  panel("intro",g.title||(g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen"),g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
  };
  // Correct answers here buy a single extra life. Only the game loop can report a win.
  const challenges={
@@ -462,14 +478,15 @@
  };
 
  window.winterGames={
-  show(k,already,fn,record=0){
+  show(k,already,fn,record=0,checkpoint=0,remember=null){
+   stage=k==="NÖTFÖRRÅD"&&!already&&[1,2].includes(checkpoint)?checkpoint:0;saveStage=remember;
    this.hide();const task=puzzles.has(k);key=this.has(k)?k:null;onWin=fn;best=record;confirmed=already;dock.hidden=!key;if(!key)return;
    dock.classList.toggle("thought",task);
    q("game-label").textContent=task?"Klurighet":"Vinterarkad";
    q("game-heading").textContent=this.name(key);q("game-intro").textContent="";
    const recordText=best&&!task&&!trails.isTrail(games[key].mode)?"Personbästa "+best+" av "+make(games[key].mode).p.items.length+". ":"";
    note(confirmed?recordText+"Skriv ordet "+key.toLocaleLowerCase("sv")+".":"");
-   launch.textContent=confirmed?"Spela igen":task?"Öppna klurigheten":"Spela "+games[key].name;
+   launch.textContent=confirmed?"Spela igen":stage?"Fortsätt med bana "+(stage+1):task?"Öppna klurigheten":"Spela "+games[key].name;
   },
   hide(){
    if(dialog.open){cancel();phase="closed";dialog.close()}

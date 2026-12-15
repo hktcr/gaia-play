@@ -59,12 +59,12 @@
   return [16+((s.portrait?6-y:x)+.5)*dx,16+((s.portrait?8-x:y)+.5)*dy,dx,dy];
  }
  function woods(c,s,w,h){
-  box(c,0,0,w,h,grad(c,h,["#88a79d","#47756a","#305956"]));
+  box(c,0,0,w,h,grad(c,h,[["#bbceaa","#789981","#426b61"],["#88a79d","#47756a","#305956"],["#897e98","#455775","#233c54"]][s.level]));
   for(let j=0;j<7;j++)for(let i=0;i<9;i++){
    const [x,y,a,b]=mapPoint(s,i,j,w,h);
    const z=Math.min(a,b)/86,r=z*32;
-   if(!open(i,j))continue;
-   for(const [u,v] of [[0,1],[1,0]])if(open(i+u,j+v)){
+   if(!open(i,j,s.level))continue;
+   for(const [u,v] of [[0,1],[1,0]])if(open(i+u,j+v,s.level)){
     const [x2,y2]=mapPoint(s,i+u,j+v,w,h);
     poly(c,[x,y+5,x2,y2+5],null,"#274f50",r*2+9);
    }
@@ -72,9 +72,9 @@
   for(const [dy,col] of [[3,"#a4c4ca"],[0,"#e3eeea"]]){
    for(let j=0;j<7;j++)for(let i=0;i<9;i++){
     const [x,y,a,b]=mapPoint(s,i,j,w,h),r=Math.min(a,b)*.372;
-    if(!open(i,j))continue;
+    if(!open(i,j,s.level))continue;
     oval(c,x,y+dy,r,r,col);
-    for(const [u,v] of [[0,1],[1,0]])if(open(i+u,j+v)){
+    for(const [u,v] of [[0,1],[1,0]])if(open(i+u,j+v,s.level)){
      const [x2,y2]=mapPoint(s,i+u,j+v,w,h);
      poly(c,[x,y+dy,x2,y2+dy],null,col,r*2);
     }
@@ -82,7 +82,7 @@
   }
   for(let j=0;j<7;j++)for(let i=0;i<9;i++){
    const [x,y,a,b]=mapPoint(s,i,j,w,h),z=Math.min(a,b)/86;
-   if(open(i,j)){
+   if(open(i,j,s.level)){
     pose(c,x,y,z);
     paint(c,"M-25 -5 L-12 -15 L20 -10 L6 -9 L-16 -4Z M10 12 L25 7 L18 14Z","#fdfaf0");c.restore();
    }else{

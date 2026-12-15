@@ -120,8 +120,8 @@ const sources={
   "https://kak.naturskyddsforeningen.se/artiklar/stromstaren/#:~:text=med%20vingarnas%20hj%C3%A4lp"
  ],
  "r29_30": [
-  "Wikipedia · Ekorrens svans och örontofsar",
-  "https://sv.wikipedia.org/wiki/Ekorre#:~:text=yvig%20svans"
+  "Naturhistoriska riksmuseet · Ekorren",
+  "https://www.nrm.se/fakta-om-naturen/djur/daggdjur/gnagare/ekorre"
  ],
  "r29_31": [
   "Wikipedia · Habitat som en arts livsmiljö",
@@ -267,11 +267,23 @@ const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖ�
 try {
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
- const oldCoords=(i)=>{const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
+ const oldCoords=(i)=>{if(i===30)return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
    st.route="";st.filter="";
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
+   st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
+   if(old.mazeRevision!==32){
+     if(newest){
+       // Relocate the old leaf word. Keep letters shared with KLOROFYLL and CELLANDNING.
+       const leaf=Array.from({length:7},(_,j)=>st.values["4:"+(8+j)]);
+       for(let j=0;j<7;j++)delete st.values["4:"+(8+j)];
+       for(const r of [3,5,7])delete st.values[r+":12"];
+       leaf.forEach((ch,j)=>{if(ch)st.values["4:"+j]=ch});
+     }
+     st.solved=st.solved.filter(i=>i!==30);
+     delete st.drafts[30];delete st.hints[30];delete st.games.EKORRE;delete st.best.EKORRE;
+   }
    // R27: LIND became LUND. Only the second, non-crossing cell changed.
    if(old.memoryReward!=="LUND"){
      const pos=(!newest?oldCoords(34):coords(clues[34]));
@@ -329,7 +341,7 @@ try {
    for(const [k,v] of force)st.values[k]=v;
  }
 }catch{}
-st.memoryReward="LUND";
+st.memoryReward="LUND";st.mazeRevision=32;
 let winterPilotSnapshot=null;
 const save=()=>{if(winterPilotSnapshot)return;try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
 const spelling=x=>coords(x).map(k=>st.values[k]??"").join("");
@@ -357,12 +369,12 @@ if(st.arcadeVersion!==24){
 }
 const won=x=>st.games[x.a]===true;
 const known=x=>won(x)||solved(x);
-const blocked=x=>gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
-const gateMessage=x=>puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const blocked=x=>x.a==="NÖTFÖRRÅD"?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
+const gateMessage=x=>x.a==="NÖTFÖRRÅD"?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={
  ISOLERING:"Vinden har blottat en sorkgång. Lägg tillbaka snötäcket över den.",
  STRÖMSTARE:"Samla minst fem larver och ta dig hela vägen till mål.",
- EKORRE:"Hitta de tre gömmorna och ta dig förbi mårdarna på vägen hem.",
+ NÖTFÖRRÅD:"Hjälp ekorren att hitta nötterna och nå tallen med gul vimpel. Du får ordet efter tre banor.",
  NÖTVÄCKA:"Nå målet med minst fem frön. Se upp för sparvhöken!",
  FRIKTION:"Två gula vimplar markerar var räven ska stanna.",
  LUND:"Para ihop blad och frukter. Ordet du söker är ett namn på den lilla lövskogen.",
@@ -374,7 +386,6 @@ function safeText(value){
  let s=value||"";
  if(!known(gameByName.get("NÖTVÄCKA")))s=mask(s,/nötväckans|nötväckan|nötväcka/gi,w=>w.endsWith("ns")?"fågelns":w.endsWith("n")?"fågeln":"fågel");
  if(!known(gameByName.get("STRÖMSTARE")))s=mask(s,/strömstarar|strömstaren|strömstare/gi,w=>w.endsWith("ar")?"fåglar":w.endsWith("en")?"fågeln":"fågel");
- if(!known(gameByName.get("EKORRE")))s=mask(s,/ekorrar|ekorre/gi,w=>w==="ekorre"?"liten gnagare":"små gnagare");
  if(!known(gameByName.get("FRIKTION")))s=mask(s,/friktionen|friktion/gi,w=>w.endsWith("en")?"kraften":"kraft");
  if(!known(gameByName.get("ISOLERING")))s=mask(s,/isolering(en)?/gi,()=>"skydd");
  if(!known(gameByName.get("NÄRINGSKEDJA")))s=mask(s,/näringskedja(n)?/gi,()=>"följd");
@@ -631,7 +642,7 @@ function resetPilotPresentation(){
 }
 window.addEventListener("vinter-progress-session-start",()=>{
  if(!winterPilotSnapshot)winterPilotSnapshot=structuredClone(st);
- Object.assign(st,{values:{},solved:[],math:{},active:0,filter:"",route:"",fit:true,drafts:{},numbers:{},hints:{},games:{},best:{},firstName:""});
+ Object.assign(st,{values:{},solved:[],math:{},active:0,mazeStage:0,filter:"",route:"",fit:true,drafts:{},numbers:{},hints:{},games:{},best:{},firstName:""});
  resetPilotPresentation();
 });
 window.addEventListener("vinter-progress-session-end",()=>{
@@ -706,7 +717,7 @@ function open(i,scroll=false){
  q("linked").hidden=!x.linkTo;
  if(x.linkTo){q("linked").textContent="Gå till "+number(clues[x.linkTo-1]);q("linked").onclick=()=>open(x.linkTo-1,true);}
  hintView(x);
- window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a]);
+ window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a],st.mazeStage,stage=>{if(x.a==="NÖTFÖRRÅD"&&!won(x)){st.mazeStage=stage;save()}});
  say(q("feedback"),"");refresh();
  if(scroll){q("question-title").focus({preventScroll:true});q("panel").scrollTop=0;}
  if(document.body.classList.contains("boardMode")&&!cells.has(document.activeElement.dataset.key))revealWord();
@@ -870,7 +881,7 @@ function enlarge(on){
 }
 q("motion").onclick=()=>enlarge(!q("sceneimg").parentElement.classList.contains("zoomed"));
 q("sceneimg").onclick=()=>q("motion").click();
-q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;puzzles.clear();st.route="";earned=[];shared=[];returnIndex=-1;st.values={};st.drafts={};st.numbers={};st.hints={};st.best={};st.games={};st.firstName="";field.value="";greeting();st.solved=[];st.math={};st.filter="";q("scene").value="";clearGridFeedback();say(q("gridnote"),"");closeClue();};
+q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;puzzles.clear();st.route="";earned=[];shared=[];returnIndex=-1;st.values={};st.drafts={};st.numbers={};st.hints={};st.best={};st.games={};st.mazeStage=0;st.firstName="";field.value="";greeting();st.solved=[];st.math={};st.filter="";q("scene").value="";clearGridFeedback();say(q("gridnote"),"");closeClue();};
 const mediaDialog=q("media-dialog");
 function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(!clueOpened){open(i,true);if(matchMedia("(max-width:700px)").matches)q("question-title").focus({preventScroll:true});}else if(i!==st.active)open(i,false);q("caption").textContent=altFor(i);if(!mediaDialog.open)mediaDialog.showModal();enlarge(false);}
 q("media-open").addEventListener("click",()=>showMedia(st.active));

@@ -11,7 +11,7 @@
   "S...#...."
  ];
  const moves={up:[0,-1],down:[0,1],left:[-1,0],right:[1,0]};
- const open=(x,y)=>!!rows[y]?.[x]&&rows[y][x]!=="#";
+ const open=(x,y,level=1)=>{const cell=levels[level].map[y]?.[x];return !!cell&&cell!=="#"};
  const stops=[
   {label:"Grus",decel:370,goal:634,half:64,v:194},
   {label:"Blankis",decel:80,goal:634,half:64,v:194},
@@ -22,21 +22,36 @@
   [[0,2],[0,3],[1,3],[1,4],[2,4],[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3]],
   [[2,1],[2,2],[3,2],[4,2],[4,1],[4,0],[5,0],[6,0],[7,0],[7,1],[6,1],[6,2]]
  ];
- function patrol(id,t){
-  const route=patrols[id],end=route.length-1;
-  const clock=(t*(id?1.48:1.28)+(id?7.25:4.7))%(end*2);
+ const levels=[
+  {name:"Brynet",time:52,items:[[0,2],[5,4]],
+   map:["...#....H",".#...#.#.","...#.....",".#...#.#.","...#.....",".#...#.#.","S...#...."],
+   routes:[[[1,2],[2,2],[2,3],[2,4],[2,5],[2,6],[3,6]]],
+   help:"Hitta två nötter. En mård patrullerar stigen. Du kan vänta vid en gömma tills den har passerat."},
+  {name:"Tallskogen",time:48,items:[[0,0],[7,2],[5,6]],map:rows,routes:patrols,
+   help:"Hitta tre nötter. Nu finns två mårdar. Följ deras röda pilar och välj vilken gömma du tar först."},
+  {name:"Skymningsskogen",time:46,items:[[3,6],[0,2],[6,0],[8,6]],
+   map:["...#....H",".#.#.###.",".#...#...","##.#.#.#.","...#...#.",".#####.#.","S...#...."],
+   routes:[
+    [[0,4],[1,4],[2,4],[2,3],[2,2],[2,1],[2,0],[1,0]],
+    [[4,0],[4,1],[4,2],[4,3],[4,4],[5,4],[6,4],[6,5],[6,6],[5,6]],
+    [[7,6],[6,6],[6,5],[6,4],[6,3],[6,2],[7,2],[8,2],[8,3],[8,4]]
+   ],help:"Hitta fyra nötter och undvik tre mårdar. Två stigar slutar vid en gömma. Planera också hur du ska ta dig tillbaka."}
+ ];
+ function patrol(id,t,level=1){
+  const route=levels[level].routes[id],end=route.length-1;
+  const clock=(t*(level===0?1.05:[1.28,1.48,1.6][id])+[4.7,7.25,3][id])%(end*2);
   const a=clock<=end?clock:2*end-clock;
   const i=Math.min(end-1,Math.floor(a)),f=a-i,dir=clock<end?1:-1;
   const [x,y]=route[i],[tx,ty]=route[i+1];
   return {x:x+(tx-x)*f,y:y+(ty-y)*f,dx:(tx-x)*dir,dy:(ty-y)*dir};
  }
  const isTrail=m=>m==="maze"||m==="ice";
- function make(mode){
-  const m=mode==="maze";
+ function make(mode,level=0){
+  const m=mode==="maze",course=levels[level];
   return {mode,t:0,finished:false,won:false,collected:new Set(),life:3,reason:"",cue:"",
-   p:{target:3,items:m?[[0,0],[7,2],[5,6]]:[[0],[1],[2]]},
-   elapsed:0,shield:0,home:[0,6],martens:m?[patrol(0,0),patrol(1,0)]:[],x:m?0:145,y:m?6:0,dx:0,dy:0,tx:0,ty:6,face:1,walk:0,trail:[],time:48,started:false,
-   level:0,run:"ready",v:0,held:false,delay:0,previous:null,brake:null};
+   p:{target:m?course.items.length:3,items:m?course.items:[[0],[1],[2]]},
+   elapsed:0,shield:0,home:[0,6],martens:m?course.routes.map((_,i)=>patrol(i,0,level)):[],x:m?0:145,y:m?6:0,dx:0,dy:0,tx:0,ty:6,face:1,walk:0,trail:[],time:m?course.time:48,started:false,
+   level,run:"ready",v:0,held:false,delay:0,previous:null,brake:null};
  }
  function press(s,dir){
   if(s.finished)return;
@@ -51,14 +66,14 @@
  function advanceMaze(s,input,dt){
   if(s.started){
    s.time=Math.max(0,s.time-dt);s.elapsed+=dt;s.shield=Math.max(0,s.shield-dt);
-   s.martens=[patrol(0,s.elapsed),patrol(1,s.elapsed)];
+   s.martens=levels[s.level].routes.map((_,i)=>patrol(i,s.elapsed,s.level));
   }
-  if(!s.time){s.finished=true;s.reason="Snön har täckt spåren. Planera vägen till alla tre nötter och sedan hem till tallen innan du tar första steget.";return;}
+  if(!s.time){s.finished=true;s.reason="Snön har täckt spåren. Planera vägen till alla gömmor och sedan hem till tallen innan du tar första steget.";return;}
   if(!s.walk){
    let dir=s.queue||Object.keys(moves).find(k=>input[k]);s.queue=null;
    if(!dir)return encounter(s);
    let [u,v]=moves[dir];if(s.portrait)[u,v]=[-v,-u];
-   if(!open(s.x+u,s.y+v))return encounter(s);
+   if(!open(s.x+u,s.y+v,s.level))return encounter(s);
    s.started=true;s.dx=u;s.dy=v;s.tx=s.x+u;s.ty=s.y+v;
    s.walk=1;s.trail.push([s.x,s.y,u,v]);if(s.trail.length>17)s.trail.shift();
   }
@@ -68,11 +83,11 @@
   if(!s.walk){
    const n=s.p.items.findIndex(([x,y])=>s.x===x&&s.y===y);
    if(n>=0&&!s.collected.has(n)){
-    s.home=[s.x,s.y];s.collected.add(n);s.cue=s.collected.size===3?"Alla nötter hittade! Till tallen med den gula vimpeln.":"Du hittade en nöt. "+s.collected.size+" av tre.";
+    s.home=[s.x,s.y];s.collected.add(n);s.cue=s.collected.size===s.p.target?"Alla nötter hittade! Till tallen med den gula vimpeln.":"Du hittade en nöt. "+s.collected.size+" av "+s.p.target+".";
    }
    if(s.x===8&&s.y===0){
-    if(s.collected.size===3){s.finished=s.won=true;s.cue="Tillbaka vid tallen!";}
-    else s.cue="Tallen är här. Du har "+(3-s.collected.size)+" nötter kvar att hitta.";
+    if(s.collected.size===s.p.target){s.finished=true;s.won=s.level===levels.length-1;s.nextLevel=s.won?null:s.level+1;s.cue="Tillbaka vid tallen!";}
+    else s.cue="Tallen är här. Kvar att hitta: "+(s.p.target-s.collected.size)+".";
    }
   }
  }
@@ -120,5 +135,5 @@
   if(s.mode==="maze")advanceMaze(s,a,dt);
   else advanceIce(s,a,dt);
  }
- globalThis.WinterTrails=Object.freeze({rows,open,stops,patrol,isTrail,make,press,step});
+ globalThis.WinterTrails=Object.freeze({levels,rows,open,stops,patrol,isTrail,make,press,step});
 })();
