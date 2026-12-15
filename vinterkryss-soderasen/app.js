@@ -80,8 +80,8 @@ const sources={
   "https://www.smhi.se/kunskapsbanken/hydrologi/is-pa-sjoar-och-vattendrag/is-pa-sjoar#:~:text=Torr%20l%C3%B6s%20sn%C3%B6"
  ],
  "r29_19": [
-  "Sveriges Småfåglar · Nötväckans rörelser och teckning",
-  "https://xn--smfglar-fxab.se/faglar/notvacka#:~:text=huvudet%20ned%C3%A5t"
+  "Sveriges Småfåglar · Nötväckans föda och beteende",
+  "https://xn--smfglar-fxab.se/faglar/notvacka"
  ],
  "r29_20": [
   "Naturskyddsföreningen · Så går fotosyntesen till",
@@ -250,7 +250,7 @@ narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte h�
 
 const {clues,width,height}=DATA, key="vinterspor:soderasen:v5", beforeLayoutKey="vinterspor:soderasen:v4", r10Key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
-const st={values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
+const st={birdStages:{},birdRevision:33,values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
 const {routes,plates}=FIELD;
 const answers=x=>[x.a,...(x.also||[])], valid=(x,w)=>answers(x).includes(w);
 function verdict(x,cs,i){
@@ -267,12 +267,27 @@ const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖ�
 try {
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
- const oldCoords=(i)=>{if(i===30)return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
+ const oldCoords=(i)=>{if([0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
    st.route="";st.filter="";
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
+   if(old.birdRevision===33){
+     for(const i of [0,19])if([1,2].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
+   }else if(newest){
+     // Move 32 across, retaining the shared O in 20 down and any checked T in 11 down.
+     for(let j=0;j<3;j++){
+       const ch=st.values["9:"+(29+j)],dest="9:"+(38+j);
+       if(ch&&(!st.values[dest]||st.solved.includes(14)))st.values[dest]=ch;
+     }
+     delete st.values["9:30"];
+     for(const r of [3,6,7,8,9,10,11])delete st.values[r+":29"];
+     for(const col of [32,34,35,36,37])delete st.values["10:"+col];
+     st.solved=st.solved.filter(i=>i!==0&&i!==19);
+     for(const i of [0,19]){delete st.drafts[i];delete st.hints[i]}
+     for(const a of ["STRÖMSTARE","NÖTVÄCKA"]){delete st.games[a];delete st.best[a]}
+   }
    if(old.mazeRevision!==32){
      if(newest){
        // Relocate the old leaf word. Keep letters shared with KLOROFYLL and CELLANDNING.
@@ -359,7 +374,7 @@ for(const [i,x] of clues.entries())if(window.winterGames.has(x.a)){
 }
 if(st.arcadeVersion!==24){
  for(const [x] of gates){
-  if(puzzles.has(x.a)||(st.arcadeVersion!==23&&!(["STRÖMSTARE","NÖTVÄCKA"].includes(x.a)&&st.best?.[x.a]>=5)))delete st.games[x.a];
+  if(puzzles.has(x.a)||(st.arcadeVersion!==23))delete st.games[x.a];
   if(!solved(x)&&!st.games[x.a]){
    delete st.drafts[clues.indexOf(x)];
    for(const k of coords(x))if(cells.get(k).members.length===1)delete st.values[k];
@@ -369,13 +384,14 @@ if(st.arcadeVersion!==24){
 }
 const won=x=>st.games[x.a]===true;
 const known=x=>won(x)||solved(x);
-const blocked=x=>x.a==="NÖTFÖRRÅD"?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
-const gateMessage=x=>x.a==="NÖTFÖRRÅD"?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const threeStages=x=>["NÖTFÖRRÅD","STRÖMMANDE","NÖTKÄRNA"].includes(x.a);
+const blocked=x=>threeStages(x)?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
+const gateMessage=x=>threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={
  ISOLERING:"Vinden har blottat en sorkgång. Lägg tillbaka snötäcket över den.",
- STRÖMSTARE:"Samla minst fem larver och ta dig hela vägen till mål.",
+ STRÖMMANDE:"Hjälp strömstaren att dyka efter larver och hämta luft vid ytan. Klara tre banor för att få ordet.",
  NÖTFÖRRÅD:"Hjälp ekorren att hitta nötterna och nå tallen med gul vimpel. Du får ordet efter tre banor.",
- NÖTVÄCKA:"Nå målet med minst fem frön. Se upp för sparvhöken!",
+ NÖTKÄRNA:"Hjälp nötväckan att samla hasselnötter och ta sig förbi grenarna. Klara tre banor för att få ordet.",
  FRIKTION:"Två gula vimplar markerar var räven ska stanna.",
  LUND:"Para ihop blad och frukter. Ordet du söker är ett namn på den lilla lövskogen.",
  NÄRINGSKEDJA:"Två sidor i fältboken har hamnat i oordning. I äppelhagen väntar fler spår."
@@ -384,14 +400,12 @@ const gameByName=new Map([...gates.keys()].map(x=>[x.a,x]));
 function safeText(value){
  const mask=(s,re,f)=>s.replace(re,w=>{const r=f(w.toLowerCase());return w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r;});
  let s=value||"";
- if(!known(gameByName.get("NÖTVÄCKA")))s=mask(s,/nötväckans|nötväckan|nötväcka/gi,w=>w.endsWith("ns")?"fågelns":w.endsWith("n")?"fågeln":"fågel");
- if(!known(gameByName.get("STRÖMSTARE")))s=mask(s,/strömstarar|strömstaren|strömstare/gi,w=>w.endsWith("ar")?"fåglar":w.endsWith("en")?"fågeln":"fågel");
  if(!known(gameByName.get("FRIKTION")))s=mask(s,/friktionen|friktion/gi,w=>w.endsWith("en")?"kraften":"kraft");
  if(!known(gameByName.get("ISOLERING")))s=mask(s,/isolering(en)?/gi,()=>"skydd");
  if(!known(gameByName.get("NÄRINGSKEDJA")))s=mask(s,/näringskedja(n)?/gi,()=>"följd");
  return s;
 }
-const safeSource=src=>src&&src[1]!=="#"&&safeText(src[0])===src[0]&&(!/dipper/i.test(src.join(" "))||known(gameByName.get("STRÖMSTARE")))&&(!/friction/i.test(src.join(" "))||known(gameByName.get("FRIKTION")));
+const safeSource=src=>src&&src[1]!=="#"&&safeText(src[0])===src[0]&&(!/friction/i.test(src.join(" "))||known(gameByName.get("FRIKTION")));
 let sourceState="";
 function sourcesView(){
  const state=[...gates.keys()].map(known).join("/");
@@ -642,7 +656,7 @@ function resetPilotPresentation(){
 }
 window.addEventListener("vinter-progress-session-start",()=>{
  if(!winterPilotSnapshot)winterPilotSnapshot=structuredClone(st);
- Object.assign(st,{values:{},solved:[],math:{},active:0,mazeStage:0,filter:"",route:"",fit:true,drafts:{},numbers:{},hints:{},games:{},best:{},firstName:""});
+ Object.assign(st,{values:{},solved:[],math:{},active:0,mazeStage:0,birdStages:{},filter:"",route:"",fit:true,drafts:{},numbers:{},hints:{},games:{},best:{},firstName:""});
  resetPilotPresentation();
 });
 window.addEventListener("vinter-progress-session-end",()=>{
@@ -717,7 +731,7 @@ function open(i,scroll=false){
  q("linked").hidden=!x.linkTo;
  if(x.linkTo){q("linked").textContent="Gå till "+number(clues[x.linkTo-1]);q("linked").onclick=()=>open(x.linkTo-1,true);}
  hintView(x);
- window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a],st.mazeStage,stage=>{if(x.a==="NÖTFÖRRÅD"&&!won(x)){st.mazeStage=stage;save()}});
+ window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a],i===30?st.mazeStage:st.birdStages[i],stage=>{if(threeStages(x)&&!won(x)){if(i===30)st.mazeStage=stage;else st.birdStages[i]=stage;save()}});
  say(q("feedback"),"");refresh();
  if(scroll){q("question-title").focus({preventScroll:true});q("panel").scrollTop=0;}
  if(document.body.classList.contains("boardMode")&&!cells.has(document.activeElement.dataset.key))revealWord();
@@ -881,7 +895,7 @@ function enlarge(on){
 }
 q("motion").onclick=()=>enlarge(!q("sceneimg").parentElement.classList.contains("zoomed"));
 q("sceneimg").onclick=()=>q("motion").click();
-q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;puzzles.clear();st.route="";earned=[];shared=[];returnIndex=-1;st.values={};st.drafts={};st.numbers={};st.hints={};st.best={};st.games={};st.mazeStage=0;st.firstName="";field.value="";greeting();st.solved=[];st.math={};st.filter="";q("scene").value="";clearGridFeedback();say(q("gridnote"),"");closeClue();};
+q("reset").onclick=()=>{if(!confirm("Vill du radera svaren för det här krysset på den här enheten?"))return;puzzles.clear();st.route="";earned=[];shared=[];returnIndex=-1;st.values={};st.drafts={};st.numbers={};st.hints={};st.best={};st.games={};st.mazeStage=0;st.birdStages={};st.firstName="";field.value="";greeting();st.solved=[];st.math={};st.filter="";q("scene").value="";clearGridFeedback();say(q("gridnote"),"");closeClue();};
 const mediaDialog=q("media-dialog");
 function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(!clueOpened){open(i,true);if(matchMedia("(max-width:700px)").matches)q("question-title").focus({preventScroll:true});}else if(i!==st.active)open(i,false);q("caption").textContent=altFor(i);if(!mediaDialog.open)mediaDialog.showModal();enlarge(false);}
 q("media-open").addEventListener("click",()=>showMedia(st.active));

@@ -7,14 +7,14 @@
  let ctx=canvas.getContext("2d",{alpha:false});
  const trails=globalThis.WinterTrails,places=globalThis.WinterPlaces,pulses=new Set();
  let stage=0,saveStage=null;
- const make=m=>trails.isTrail(m)?trails.make(m,m==="maze"?stage:0):engine.make(m);
+ const make=m=>trails.isTrail(m)?trails.make(m,m==="maze"?stage:0):engine.make(m,stage);
  let H=480;
  const puzzles=globalThis.WinterPuzzles;
  const games={
   "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
   "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på Kör eller mellanslag för att sätta fart. Tryck igen för att bromsa.",action:"Kör",unit:"Stopp"},
-  "NÖTVÄCKA":{mode:"forest",name:"Samla vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Nå målet med minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
-  "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Samla minst fem larver och ta dig hela vägen till mål. Undvik stenarna och hämta luft vid ytan.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
+  "NÖTKÄRNA":{mode:"forest",name:"Nötväckans vinterförråd",scene:"Vinterarkad · Bokskogen",intro:"Samla nötter och ta dig till målet.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Nötter",action:"Hoppa"},
+  "STRÖMMANDE":{mode:"water",name:"Strömstaren i forsen",scene:"Vinterarkad · Vinterbäcken",intro:"Dyk efter larver och ta dig till målet.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
  let best=0;
@@ -111,7 +111,7 @@
   }
  }
  function forest(s){
-  rect(0,0,W,480,gradient(0,364,[[0,"#7194a1"],[.32,"#efccaf"],[.56,"#f6dfc7"],[1,"#aac5c5"]]));
+  rect(0,0,W,480,gradient(0,364,[[0,["#88b7c8","#7194a1","#4a587b"][s.level]],[.32,["#f2dfbe","#efccaf","#dda28d"][s.level]],[.56,"#f6dfc7"],[1,"#aac5c5"]]));
   winterLight();
   strip(s.cam,.12,466,(x)=>{
    poly([[x,162],[x+69,123],[x+127,137],[x+185,112],[x+281,173],[x+390,128],[x+469,162],[x+469,328],[x,328]],"#9cabab");
@@ -168,7 +168,7 @@
  }
  function river(s){
   const level=s.p.surface,still=reduce.matches,t=still?0:s.t;
-  rect(0,0,W,level,gradient(0,level,[[0,"#7da5ac"],[.68,"#f8d8ba"],[1,"#e2e8de"]]));
+  rect(0,0,W,level,gradient(0,level,[[0,["#98c6d4","#7da5ac","#495f84"][s.level]],[.68,["#fff1c8","#f8d8ba","#d9a593"][s.level]],[1,"#e2e8de"]]));
   winterLight();
   backdrop(s.cam,.18,318,(x,i)=>{
    const peak=i%2?95:146,y=54+Math.sin(i*52)*17;
@@ -242,8 +242,8 @@
    line([[x-r*.12,oy-r*.33],[x+r*.01,oy-r*.02],[x-r*.2,oy+r*.16]],"#506b6e",2.5);
   }
   for(const [cx,w] of s.p.currents){const x=cx-s.cam;if(x+w<0||x>W)continue;
-   rect(x,180,w,273,"#71bdca16");
-   for(const y of [228,292,359,418])line([[x+12,y],[x+31,y+10],[x+41,y+1]],"#97d8d69c",2.2);
+   rect(x,180,w,273,"#71bdca38");
+   for(const y of [228,292,359,418])line([[x+12,y],[x+31,y+10],[x+41,y+1]],"#d4fff1cc",3);
   }
  }
  function collectible(x,y,mode,i,s){
@@ -252,11 +252,16 @@
   ellipse(x,y,20,20,seed?"#fcec9d70":"#eec18a2b");
   ctx.beginPath();ctx.arc(x,y,18,0,Math.PI*2);ctx.strokeStyle=seed?"#a25b21":"#ffe3ac";ctx.lineWidth=1.6;ctx.stroke();
   line([[x-14,y-6],[x-10,y-11],[x-6,y-13]],"#fff2d6",1.9);
+  if(engine.marked(s,i)){
+   const star=Array.from({length:10},(_,k)=>{const a=k*Math.PI/5,r=k%2?5:12;return [x+Math.sin(a)*r,y-29-Math.cos(a)*r]});
+   poly(star,"#ffdf67");ctx.lineWidth=2;ctx.strokeStyle="#513617";ctx.stroke();
+  }
   if(seed){
-   poly([[x-11,y+9],[x-10,y+2],[x-5,y-7],[x+9,y-12],[x+12,y-7],[x+8,y+5],[x+1,y+11]],"#5d3c28");
-   poly([[x-8,y+7],[x-7,y+1],[x-2,y-6],[x+9,y-10],[x+9,y-4],[x+5,y+5],[x+1,y+8]],"#f0be65");
-   poly([[x-8,y+7],[x-2,y+5],[x+6,y-2],[x+9,y-10],[x+9,y-4],[x+5,y+5],[x+1,y+8]],"#b97938");
-   line([[x-5,y+4],[x-2,y-2],[x+5,y-6]],"#fce5b1",1.7);
+   ellipse(x,y,11,12,"#844120");
+   ellipse(x-3,y-2,6,9,"#bc6934");
+   poly([[x-3,y-10],[x,y-15],[x+5,y-9]],"#743618");
+   ellipse(x,y+8,9,4,"#e5bd7f");
+   line([[x-6,y-5],[x-3,y-8]],"#ffdc8d",2);
   }else{
    const pts=[[x-13,y+6],[x-7,y+1],[x-2,y-4],[x+4,y-5],[x+10,y-3]];
    line(pts,"#4b3830",9.6);line(pts,"#e8bb88",6.4);
@@ -324,11 +329,11 @@
    return;
   }
   const d=Math.min(100,Math.floor((st.cam+st.x-160)/(st.p.length-160)*100)), air=Math.round(st.air/5)*5;
-  const mark=[st.collected.size,st.life,d,air].join("/");
+  const mark=[st.collected.size,st.life,d,air,st.stars].join("/");
   if(mark!==hud){
-   q("arcade-score").textContent=g.unit+" "+st.collected.size+" av "+st.p.items.length+" · Mål "+st.p.target+(st.collected.size>=st.p.target?" ✓":"");
+   q("arcade-score").textContent=g.unit+" "+st.collected.size+"/"+st.p.target+(st.collected.size>=st.p.target?" ✓":"")+(st.p.special?" · ★ "+st.stars+"/2"+(st.stars>=2?" ✓":""):"");
    q("arcade-life").textContent="Liv: "+st.life+(st.mode==="water"?" · Luft: "+air+" %":"");
-   q("arcade-distance").textContent="Bana: "+Math.max(0,d)+" %";hud=mark;
+   q("arcade-distance").textContent="Tillryggalagt "+Math.max(0,d)+" %";hud=mark;
   }
   if(st.cue&&st.cue!==lastCue){q("arcade-live").textContent=st.cue;lastCue=st.cue;}
  }
@@ -378,20 +383,24 @@
   }
   stamp=t;draw();updateHud();
   if(state.finished){
-   if(state.mode==="maze"&&state.nextLevel!=null){
+   if(state.nextLevel!=null){
     stage=state.nextLevel;saveStage?.(stage);
     launch.textContent="Fortsätt med bana "+(stage+1);
-    state=make("maze");hud="";resize();updateHud();mazeHeader();
+    state=make(state.mode);extraLife=false;hud="";layers.clear();resize();updateHud();courseHeader();
+    if(state.mode!=="maze"){
+     panel("next","Bana "+stage+" klar!",birdGoal()+" Du får tre nya liv.","Starta bana "+(stage+1));
+     return;
+    }
     panel("next","Bana "+stage+" klar!",trails.levels[stage].help+" Ta dig sedan till tallen med gul vimpel. Du får tre nya liv.","Starta bana "+(stage+1));
     return;
    }
    if(state.won&&state.collected.size>=state.p.target){
     const solved=key.toLocaleLowerCase("sv");confirmed=true;
     const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);launch.textContent="Spela igen";
-    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du klarade alla tre banorna! Nötterna som ekorren har sparat till vintern är dess nötförråd. ":"Vid samma fart behövde du bromsa tidigare på isen. I sista åket ökade farten och flaggorna flyttades. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
+    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du klarade alla tre banorna! Nötterna som ekorren har sparat till vintern är dess nötförråd. ":"Vid samma fart behövde du bromsa tidigare på isen. I sista åket ökade farten och flaggorna flyttades. "):(state.mode==="water"?"Strömstaren söker föda i strömmande vatten. ":"När nötväckan hackar upp skalet kommer den åt en nötkärna. ")+(best>before?"Nytt personbästa på sista banan! ":"");
     note(score+"Skriv ordet "+solved+".");
     panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till ordet");
-   }else panel("lost","Försök igen",state.reason,state.mode==="maze"?"Försök igen på bana "+(stage+1):"Starta om");
+   }else panel("lost","Försök igen",state.reason,state.mode!=="ice"?"Försök igen på bana "+(stage+1):"Starta om");
   }else frame=requestAnimationFrame(tick);
  }
  function backToWord(control){
@@ -400,8 +409,15 @@
   else control.focus({preventScroll:true});
  }
  function note(s){q("game-note").textContent=s;}
- function mazeHeader(){q("arcade-title").textContent="Bana "+(stage+1)+" av 3 · "+trails.levels[stage].name;}
- function fresh(){if(key==="NÖTFÖRRÅD"){if(phase==="won"||(phase==="intro"&&confirmed))stage=0;mazeHeader();}state=make(games[key].mode);if(extraLife&&!trails.isTrail(state.mode))state.life=4;hud="";lastCue="";q("arcade-live").textContent="";resize();updateHud();panel("running","","","");}
+ function courseHeader(){
+  const m=games[key].mode;
+  const course=m==="maze"?trails.levels[stage]:engine.courses[m][stage];
+  q("arcade-title").textContent="Bana "+(stage+1)+" av 3 · "+course.name;
+ }
+ function birdGoal(){
+  return "Ta dig i mål med minst "+state.p.target+(state.mode==="forest"?" nötter. ":" larver. ")+state.p.help;
+ }
+ function fresh(){if(games[key].mode!=="ice"){if(phase==="won"||(phase==="intro"&&confirmed))stage=0;courseHeader();}state=make(games[key].mode);if(extraLife&&!trails.isTrail(state.mode))state.life=4;hud="";lastCue="";q("arcade-live").textContent="";resize();updateHud();panel("running","","","");}
  function togglePause(){if(phase==="running")panel("paused","Paus","Banan står still. Fortsätt när du är redo.","Fortsätt");else if(phase==="paused")panel("running","","","");}
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
@@ -436,7 +452,7 @@
   }
   const g=games[key];if(!g||dialog.open)return;
   window.dispatchEvent(new Event("winter-arcade-open"));
-  if(g.mode==="maze"&&confirmed)stage=0;
+  if(confirmed)stage=0;
   extraLife=false;state=make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
   q("arcade-up").textContent=g.action;q("arcade-down").textContent=g.mode==="maze"?"Ner":"Dyk";
   dialog.dataset.mode=g.mode;
@@ -445,8 +461,13 @@
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
   layers.clear();resize();updateHud();
   if(g.mode==="maze"){
-   mazeHeader();
+   courseHeader();
    panel("intro",stage?"Fortsätt där du slutade":"Klara tre banor för att få ordet",trails.levels[stage].help+" "+g.intro+" "+g.how,"Starta bana "+(stage+1));
+   return;
+  }
+  if(!trails.isTrail(g.mode)){
+   courseHeader();
+   panel("intro",stage?"Fortsätt där du slutade":"Klara tre banor för att få ordet",birdGoal()+" "+g.how,"Starta bana "+(stage+1));
    return;
   }
   panel("intro",g.title||(g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen"),g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
@@ -454,7 +475,7 @@
  // Correct answers here buy a single extra life. Only the game loop can report a win.
  const challenges={
   forest:[
-   ["Du hittar ett frö och flyger upp i en bok. Var kan du kila fast fröet så att det blir kvar till i morgon?",["På en slät lodrät yta","I en smal spricka i barken","På ovansidan av en gren"],1,"Kanten på barksprickan kan hålla fröet på plats.","Tänk på vad som kan hindra ett runt frö från att falla."],
+   ["Var kan nötväckan kila fast en hasselnöt så att den ligger still när fågeln hackar?",["På en slät lodrät yta","I en smal spricka i barken","På ovansidan av en gren"],1,"Kanten på barksprickan kan hålla nöten på plats.","Tänk på vad som kan hindra ett runt frö från att falla."],
   ],
   water:[
    ["Isen har lagt sig längs bäckens kanter. Var kan du dyka och sedan stiga rakt upp till luften igen?",["I en öppen fåra mellan iskanterna","Under ett tunt, helt istäcke","Under en lång sammanhängande isyta"],0,"Fågeln andas med lungor och behöver en fri väg till ytan.","Till skillnad från många smådjur i bäcken behöver fågeln komma åt luften ovanför vattnet."],
@@ -471,7 +492,7 @@
   question[1].forEach((s,i)=>{
    const b=document.createElement("button");b.type="button";b.textContent=s;
    b.onclick=()=>{extraLife=i===question[2];q("arcade-phase").textContent=extraLife?"Du börjar med fyra liv!":"Du börjar med tre liv";
-    help.textContent=question[3]+" "+games[key].how;go.textContent="Starta";go.focus();};
+    help.textContent=question[3]+" "+birdGoal()+" "+games[key].how;go.textContent="Starta bana "+(stage+1);go.focus();};
    group.append(b);
   });
   go.textContent="Hoppa över och spela";group.firstChild.focus();
@@ -479,12 +500,12 @@
 
  window.winterGames={
   show(k,already,fn,record=0,checkpoint=0,remember=null){
-   stage=k==="NÖTFÖRRÅD"&&!already&&[1,2].includes(checkpoint)?checkpoint:0;saveStage=remember;
+   stage=["NÖTFÖRRÅD","NÖTKÄRNA","STRÖMMANDE"].includes(k)&&!already&&[1,2].includes(checkpoint)?checkpoint:0;saveStage=remember;
    this.hide();const task=puzzles.has(k);key=this.has(k)?k:null;onWin=fn;best=record;confirmed=already;dock.hidden=!key;if(!key)return;
    dock.classList.toggle("thought",task);
    q("game-label").textContent=task?"Klurighet":"Vinterarkad";
    q("game-heading").textContent=this.name(key);q("game-intro").textContent="";
-   const recordText=best&&!task&&!trails.isTrail(games[key].mode)?"Personbästa "+best+" av "+make(games[key].mode).p.items.length+". ":"";
+   const recordText=best&&!task&&!trails.isTrail(games[key].mode)?"Personbästa på sista banan "+best+" av "+engine.courses[games[key].mode][2].items.length+". ":"";
    note(confirmed?recordText+"Skriv ordet "+key.toLocaleLowerCase("sv")+".":"");
    launch.textContent=confirmed?"Spela igen":stage?"Fortsätt med bana "+(stage+1):task?"Öppna klurigheten":"Spela "+games[key].name;
   },
