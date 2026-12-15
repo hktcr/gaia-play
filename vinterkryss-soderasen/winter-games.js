@@ -7,7 +7,7 @@
  let ctx=canvas.getContext("2d",{alpha:false});
  const trails=globalThis.WinterTrails,places=globalThis.WinterPlaces,pulses=new Set();
  const make=m=>trails.isTrail(m)?trails.make(m):engine.make(m);
- let H=480,calm=false;
+ let H=480;
  const puzzles=globalThis.WinterPuzzles;
  const games={
   "EKORRE":{mode:"maze",name:"Tillbaka till tallen",title:"Tre gömmor i snön",scene:"Vinterarkad · Tallskogen",intro:"Hitta tre nötter och ta dig hem till tallen med gul vimpel. Akta dig för de två mårdarna! Om ni möts förlorar du ett liv och får börja om vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
@@ -311,7 +311,7 @@
  function updateHud(){
   const st=state,g=games[key];
   if(trails.isTrail(st.mode)){
-   const maze=st.mode==="maze",n=st.collected.size,seconds=Math.ceil(st.time*(calm?2:1));
+   const maze=st.mode==="maze",n=st.collected.size,seconds=Math.ceil(st.time);
    const mark=[n,st.level,st.life,st.run,st.cue,st.shield>0,seconds].join("/");
    if(mark!==hud){
     q("arcade-score").textContent=g.unit+" "+n+"/3";
@@ -362,9 +362,6 @@
   else q("narration").pause();
   cancel();bonus.hidden=p!=="intro"||trails.isTrail(games[key].mode);phase=p;menu.hidden=p==="running";q("arcade-phase").textContent=title;q("arcade-help").textContent=description;
   pause.hidden=p!=="running"&&p!=="paused";pause.textContent=p==="paused"?"Fortsätt":"Paus";
-  let easy=q("gentle-retry");
-  if(!easy){easy=document.createElement("button");easy.id="gentle-retry";easy.type="button";easy.textContent="Försök i halv fart";retry.after(easy);easy.onclick=()=>{calm=true;q("arcade-scene").textContent=games[key].scene+" · Lugnt tempo";fresh()};}
-  easy.hidden=p!=="lost"||calm;
   retry.hidden=p!=="won";go.textContent=button;for(const b of buttons)b.disabled=p!=="running";
   if(p==="running"){canvas.focus({preventScroll:true});frame=requestAnimationFrame(tick);}else{go.focus({preventScroll:true});}
  }
@@ -376,7 +373,7 @@
    if(state.mode==="ice")a.up=false;
    pulses.clear();
    const runner=trails.isTrail(state.mode)?trails:engine;
-   for(let i=0;i<steps&&!state.finished;i++)runner.step(state,a,dt/steps*(calm?.5:1));
+   for(let i=0;i<steps&&!state.finished;i++)runner.step(state,a,dt/steps);
   }
   stamp=t;draw();updateHud();
   if(state.finished){
@@ -419,10 +416,7 @@
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>fingers.delete(e.pointerId));
   b.addEventListener("click",e=>{if(e.detail!==0||phase!=="running")return;press(b.dataset.arcade);if(trails.isTrail(state.mode))return;const id="button-"+b.dataset.arcade;fingers.set(id,b.dataset.arcade);setTimeout(()=>fingers.delete(id),125);});
  }
- launch.onclick=()=>launchMode(false);
- q("slow").onclick=()=>launchMode(true);
- function launchMode(relaxed){
-  calm=relaxed;
+ launch.onclick=()=>{
   if(puzzles.has(key)){
    const current=key;
    puzzles.open(current,word=>{
@@ -433,13 +427,13 @@
   }
   const g=games[key];if(!g||dialog.open)return;
   window.dispatchEvent(new Event("winter-arcade-open"));
-  extraLife=false;state=make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene+(calm?" · Lugnt tempo":"");
+  extraLife=false;state=make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
   q("arcade-up").textContent=g.action;q("arcade-down").textContent=g.mode==="maze"?"Ner":"Dyk";
   dialog.dataset.mode=g.mode;
   canvas.setAttribute("aria-label",g.name+". "+g.how);
   for(const b of buttons)b.hidden=g.mode==="ice"?b.dataset.arcade!=="up":b.dataset.arcade==="down"&&!["maze","water"].includes(g.mode);
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-  layers.clear();resize();updateHud();panel("intro",g.title||(g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen"),g.intro+" "+g.how+(calm?" Banan går i halv fart.":"")+(best?" Ditt rekord är "+best+".":""),"Starta");
+  layers.clear();resize();updateHud();panel("intro",g.title||(g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen"),g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
  };
  // Correct answers here buy a single extra life. Only the game loop can report a win.
  const challenges={
@@ -472,11 +466,10 @@
    this.hide();const task=puzzles.has(k);key=this.has(k)?k:null;onWin=fn;best=record;confirmed=already;dock.hidden=!key;if(!key)return;
    dock.classList.toggle("thought",task);
    q("game-label").textContent=task?"Klurighet":"Vinterarkad";
-   q("slow").hidden=task;
    q("game-heading").textContent=this.name(key);q("game-intro").textContent="";
    const recordText=best&&!task&&!trails.isTrail(games[key].mode)?"Personbästa "+best+" av "+make(games[key].mode).p.items.length+". ":"";
    note(confirmed?recordText+"Skriv ordet "+key.toLocaleLowerCase("sv")+".":"");
-   launch.textContent=confirmed?"Spela igen":task?"Öppna klurigheten":"Spela banan";
+   launch.textContent=confirmed?"Spela igen":task?"Öppna klurigheten":"Spela "+games[key].name;
   },
   hide(){
    if(dialog.open){cancel();phase="closed";dialog.close()}
