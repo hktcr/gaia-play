@@ -61,11 +61,11 @@ const sources={
 };
 const q=id=>document.getElementById(id);
 const narration=q("narration"), buttonListen=q("listen");
-function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label==="Lyssna"?"Lyssna på frågan":label;q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
+function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label==="Lyssna"?"Lyssna på berättelsen och frågan":label;q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
 buttonListen.addEventListener("click",async()=>{
  if(!narration.paused){ narration.pause();audioState("Fortsätt","Pausad");return }
  const requested=narration.getAttribute("src");
- try {if(!await window.winterAudio.playVoice(narration,requested))return; if(narration.getAttribute("src")===requested&&!narration.paused)audioState("Pausa","Spelar upp frågan",true)}
+ try {if(!await window.winterAudio.playVoice(narration,requested))return; if(narration.getAttribute("src")===requested&&!narration.paused)audioState("Pausa","Spelar upp berättelsen och frågan",true)}
  catch(e){if(narration.getAttribute("src")===requested&&e?.name!=="AbortError")audioState("Lyssna","Ljudet kunde inte spelas. Frågan går fortfarande att läsa.")}
 });
 narration.addEventListener("ended",()=>audioState("Lyssna igen","Uppläsningen är slut"));
@@ -319,14 +319,14 @@ function open(i,scroll=false){
  if(scroll)showBoard(false);
   const changed=!clueOpened||st.active!==i||!q("question-title").textContent;
   clueOpened=true;q("panel").hidden=false;syncClueOverlay();document.body.classList.remove("awaiting-clue");q("jump").disabled=false;q("checkwordgrid").disabled=false;
-  if(changed){window.winterAudio.cancel();stopSupport();clearGridFeedback();say(q("gridnote"),"");}
+  if(changed){window.winterAudio.cancel();clearGridFeedback();say(q("gridnote"),"");}
   st.active=i;
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(changed&&!reduced)q("panel").animate([{opacity:.58,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:190,easing:"ease-out"});
   q("extra").hidden=![6,11].includes(i);
  if(!q("extra").hidden)q("detail").src=photo(i===6?4:2);
  
-  const track=x.clip||null;
+  const track=x.narrationClip||null;
   if(narration.getAttribute("src")!==track){
     q("restart").hidden=q("speed").hidden=true;narration.pause();
     if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
@@ -345,7 +345,7 @@ function open(i,scroll=false){
   showStory(x.scene);q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
  wordView(x);q("caption").textContent=x.q;
  q("length").textContent=x.a.length+" bokstäver"+(x.kind==="Matte"?" · skriv talet med bokstäver":"");
- q("readingtext").textContent=x.reading??"";q("reading").hidden=!x.reading;q("supportplay").hidden=!x.supportClip;
+ q("readingtext").textContent=x.reading??"";q("reading").hidden=!x.reading;
  q("why").textContent=x.why;hintView(x);
  window.winterGames.show(x.a,Boolean(st.games[x.a]||solved(x)),word=>{st.games[word]=true;save();});
  say(q("feedback"),"");refresh();
@@ -367,7 +367,7 @@ q("scene").onchange=()=>{st.filter=q("scene").value;refresh()};
 for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{const v=clues.map((x,i)=>[x,i]).filter(([x])=>!st.filter||x.scene===st.filter),i=v.findIndex(([,i])=>i===st.active);open(v[(i+d+v.length)%v.length][1],true);};
 function closeClue(focus=false){
   window.winterGames.hide();clueOpened=false;document.body.classList.add("awaiting-clue");q("panel").hidden=true;document.body.classList.add("boardMode");
-  q("jump").disabled=true;q("checkwordgrid").disabled=true;q("choose-word").value="";window.winterAudio.cancel();narration.pause();stopSupport();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
+  q("jump").disabled=true;q("checkwordgrid").disabled=true;q("choose-word").value="";window.winterAudio.cancel();narration.pause();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
   syncClueOverlay();refresh();redrawSize();if(focus&&(lastClueControl?.isConnected??false))lastClueControl.focus({preventScroll:true});else if(focus)q("nextopen").focus({preventScroll:true});
 }
 q("closeclue").onclick=()=>closeClue(true);
@@ -538,7 +538,7 @@ q("random").onclick=()=>{
  if(pool.length)open(clues.indexOf(pool[Math.floor(Math.random()*pool.length)]),true);
  else open(clues.findIndex(x=>!solved(x)),true);
 };
-q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;stopSupport();buttonListen.click()};
+q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
 q("restart").onclick=()=>{narration.currentTime=0;if(narration.paused)buttonListen.click()};
 q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.playbackRate<1?1.15:1;narration.defaultPlaybackRate=narration.playbackRate=rate;q("speed").textContent=String(rate).replace(".",",")+"×"};
 narration.addEventListener("timeupdate",()=>{if(Number.isFinite(narration.duration))q("time").textContent=Math.floor(narration.currentTime)+" / "+Math.ceil(narration.duration)+" s"});
@@ -546,19 +546,6 @@ q("menu").onclick=()=>q("overview").showModal();
 q("closemenu").onclick=()=>{q("overview").close();if(st.filter&&clues[st.active].scene!==st.filter)open(clues.findIndex(x=>x.scene===st.filter),true)};
 q("overview").onclose=()=>{if(st.filter&&clues[st.active].scene!==st.filter){st.filter="";q("scene").value="";refresh()}};
 q("help").onclick=()=>{const x=clues[st.active], limit=(x.hints??[x.hint]).length, n=Number(st.hints[st.active]??0);if(n>=limit)return;st.hints[st.active]=n+1;hintView(x);save();const p=q("hintstack").lastElementChild;p?.setAttribute("tabindex","-1");p?.focus({preventScroll:true});p?.scrollIntoView({block:"nearest"});};
-const supportAudio=new Audio();
-function stopSupport(){supportAudio.pause();q("supportplay").setAttribute("aria-label","Lyssna på lästexten");q("supportplay").textContent="Lyssna på lästexten";q("scene-play").textContent="Lyssna på berättelsen";q("supportplay").setAttribute("aria-pressed","false");q("scene-play").setAttribute("aria-pressed","false");q("scene-play").setAttribute("aria-label","Lyssna på berättelsen");}
-supportAudio.addEventListener("ended",stopSupport);
-async function playSupport(btn,src,label){
- if(!src)return;
- const same=supportAudio.getAttribute("src")===src;
- if(!supportAudio.paused&&same){stopSupport();return;}
- stopSupport();narration.pause();if(!same)supportAudio.src=src;
- try{if(!await window.winterAudio.playVoice(supportAudio,src))return;btn.setAttribute("aria-label","Pausa "+label);btn.textContent="Pausa "+label;btn.setAttribute("aria-pressed","true");}
- catch{say(q("feedback"),"Ljudet gick inte att spela.");}
-}
-q("supportplay").onclick=()=>playSupport(q("supportplay"),clues[st.active].supportClip,"lästexten");
-q("scene-play").onclick=()=>playSupport(q("scene-play"),DATA.scene_clips?.[clues[st.active].scene],"berättelsen");
 const greeting=()=>q("field-greeting").textContent=(st.firstName?st.firstName+", följ":"Följ")+" vinterspåren genom Söderåsen. Välj ett ord för att börja.";
 const field=q("field-first");
 field.value=st.firstName??"";
@@ -570,7 +557,7 @@ q("field-done").onclick=()=>{
 field.addEventListener("keydown",ev=>{if(ev.key==="Enter"){ev.preventDefault();q("field-done").click();}});
 function showStory(scene){
  q("scene-line").textContent=(st.firstName?"Hej "+st.firstName+". ":"")+sceneStories[scene];
- q("scene-play").hidden=!DATA.scene_clips?.[scene];
+
 }
 greeting();
 q("nextpanel").onclick=q("nextopen").onclick=q("cross").onclick=()=>{
