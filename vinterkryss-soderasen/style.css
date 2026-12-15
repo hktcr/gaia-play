@@ -173,3 +173,34 @@ body.boardMode main:has(#panel:not([hidden])) .map{height:100%;display:flex}
 #name-toggle{border:1px solid var(--edge)}
 #scene-label{position:relative;background:#f3ecdc;border-radius:6px;padding:10px 12px;color:#45574f;font-size:.88rem;line-height:1.55;margin-top:12px}
 #scene-label:has(button:not([hidden])){padding-right:58px}
+/* Svarsrutorna ligger på samma plats och delar data med brädet. */
+#pattern{gap:clamp(4px,.65vw,8px);max-width:100%;align-items:center}
+#pattern input{width:clamp(24px,5vw,36px);height:clamp(35px,8vw,52px);aspect-ratio:auto;border-radius:6px;flex-shrink:0}
+.boardStage{position:relative;display:flex;flex:1;min-width:0;min-height:0;isolation:isolate;border-radius:10px;overflow:hidden;background:#142e26}
+.boardScroll{position:relative;z-index:1;background:transparent;min-width:0;max-width:100%;touch-action:pan-x pan-y pinch-zoom}
+#board{background:#19362c}
+.boardScroll.panning{cursor:grab}
+.boardScroll.panning.pressed{cursor:grabbing;user-select:none}
+.boardScroll.panning>*{pointer-events:none}
+#pan-toggle[aria-pressed=true]{background:#e2eee3;border-color:#487e70}
+.boardScroll:focus-visible,#music-toggle:focus-visible,#snow-toggle:focus-visible{outline:2px solid #d59b44;outline-offset:-3px}
+.winter-edges{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.winter-tree,.winter-fox,.winter-edges i{position:absolute;pointer-events:none}
+.winter-tree{bottom:0;width:min(17%,120px);height:34%;clip-path:polygon(25% 0,48% 53%,38% 52%,65% 94%,43% 87%,48% 100%,30% 100%,30% 87%,0 100%,15% 57%,5% 60%);background:linear-gradient(135deg,#446455,#264739 63%,#152e26);opacity:.62}
+.trees-left{left:0}.trees-right{right:0;transform:scaleX(-1);height:46%}
+.winter-fox{width:min(9%,66px);height:min(6%,34px);right:1.6%;bottom:3%;opacity:.42;clip-path:polygon(0 61%,24% 43%,40% 42%,55% 57%,62% 41%,72% 33%,77% 3%,82% 32%,91% 40%,100% 56%,87% 63%,77% 62%,69% 71%,67% 98%,59% 98%,58% 76%,44% 72%,40% 95%,33% 95%,31% 68%,17% 71%);background:linear-gradient(155deg,#d6976f,#835b4d 60%,#c69460)}
+.winter-edges i{width:3px;height:3px;background:#d9ebe4;border-radius:50%;top:-6px;left:2%;opacity:0;animation:winter-drift 23s linear infinite}
+.winter-edges i:nth-last-child(2){left:auto;right:2%;animation-delay:-8s}
+.winter-edges i:last-child{left:4%;animation-delay:-15s}
+@keyframes winter-drift{0%{transform:translate(0,0);opacity:0}10%{opacity:.55}90%{opacity:.35}100%{transform:translate(9px,90vh);opacity:0}}
+body.snow-off .winter-edges i{display:none}
+@media(prefers-reduced-motion:reduce){.winter-edges i{animation:none;display:none}}
+@media(max-width:700px){.winter-tree,.winter-fox{opacity:.23}.workspace{height:auto;min-height:45px;gap:4px;flex-wrap:wrap}.workspace .zoom{margin-left:0}#music-toggle{margin-left:auto}}
+@media(max-width:370px){header{flex-wrap:wrap;height:auto;gap:5px}header h1{width:100%}.count{margin-right:auto;gap:4px}.workspace button{font-size:.76rem}#pan-toggle{display:none}}
+#winter-game{background:#edf1e9;border:1px solid #c7d5ca;border-radius:8px;padding:12px;margin:6px 0 12px}
+#winter-game h3{margin:0 0 6px;font:1.32rem Georgia,serif}#winter-game p{margin-block:5px 10px}
+#game-board{width:min(100%,278px);display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:2px;margin:9px auto;background:#192f26;padding:4px;border-radius:6px}
+.game-tile{min-width:0;display:grid;place-items:center;aspect-ratio:1;border-radius:2px;background:#dce7dc;color:#193529;font-weight:800}
+.game-tile[data-kind="#"]{background:#496658}.game-tile[data-kind="~"],.game-tile[data-kind=">"]{background:#b9dbe2;color:#234854}.game-tile[data-kind="G"]{background:#9abd9d}.game-tile.player{background:#fde4a8;color:#543503}.game-tile.hawk{background:#f8bfad;color:#621f10}
+#game-pad{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}#game-pad button{min-width:36px;justify-content:center;padding:4px 8px}#game-note{font-size:.87rem}
+#art-note{font-size:.77rem;color:var(--muted);margin:3px 0 6px}
