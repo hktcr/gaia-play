@@ -79,5 +79,29 @@
   paint(c,"M26 7 L37 7 L42 4 M10 -10 L17 -11",null,outline,1.6);
   c.restore();c.restore();c.restore();
  }
- globalThis.WinterAnimals={pose,paint,oval,nut,squirrel,fox};
+ function marten(c,x,y,z,t,flip){
+  // Low body, rounded pale ear rims, golden bib, long bushy tail.
+  const a=Math.sin(t*13);
+  pose(c,x,y+1.6*a*z,z,0,flip);
+  pose(c,-24,-4,1,.1*a);
+  paint(c,"M3 -6C-18 -21 -33 -11 -47 1Q-57 12 -69 6 Q-55 23 -39 15L-42 19Q-20 15 -18 6L2 7Z","#321f21","#281b20",2);
+  paint(c,"M1 -5Q-11 -15 -25 -8L-43 5 -33 3 -37 8 -14 0Z","#654338");c.restore();
+  for(let n=0;n<2;n++)for(const back of [0,1]){
+   pose(c,back?-18:16,-2,1,(n?1:-1)*(back?-.63:.63)*a);
+   paint(c,"M-6 2L-5 17Q-1 22 10 18L9 15 3 13 5 0Z",n?"#41252a":"#231922","#241925",1.3);c.restore();
+  }
+  paint(c,"M-32 4Q-35 -19 -12 -17L11 -14 21 -27 43 -18 32 -6 22 6 8 8 -10 6 -21 10Z","#52332b","#271d22",2.4);
+  paint(c,"M-29 -6 Q-25 -17 -11 -14L11 -11 1 -7 -12 -8 -19 -4Z","#805843");
+  paint(c,"M16 -16L24 -21 39 -10 28 -4 23 6 18 2 14 8 10 -2Z","#e8a43c");
+  paint(c,"M22 -13L35 -11 28 -5 22 -6 21 0 17 -8Z","#ffda80");
+  paint(c,"M27 -23Q31 -38 40 -32L39 -20Z","#a97141","#302123",2);
+  paint(c,"M17 -13L20 -26Q31 -31 40 -21L50 -15 45 -9 33 -10 27 -8 19 -12Z","#51332c",outline,1.8);
+  paint(c,"M25 -18Q10 -15 12 -29Q13 -37 22 -33Q30 -31 25 -18Z","#39242a","#e9b878",3);
+  paint(c,"M16 -28Q23 -32 23 -22L16 -24Z","#aa6b4c");
+  paint(c,"M29 -22L35 -25 43 -18 38 -18Z","#996342");
+  paint(c,"M39 -14L49 -15 44 -10 34 -10Z","#eac89e");
+  eye(c,36,-19,3.3);oval(c,49,-15,3.1,2.4,black);
+  c.restore();
+ }
+ globalThis.WinterAnimals={marten,pose,paint,oval,nut,squirrel,fox};
 })();

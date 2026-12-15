@@ -3,9 +3,9 @@
  // All coordinates are independent of canvas size. The maze is transposed for portrait play.
  const rows=[
   "...#....H",
-  ".#.#.##..",
+  ".#.#.#...",
   ".#...#..#",
-  "..##..#..",
+  "...#..#..",
   "#...#..#.",
   "..#...#..",
   "S...#...."
@@ -17,12 +17,25 @@
   {label:"Blankis",decel:80,goal:634,half:64,v:194},
   {label:"Blankis · högre fart",decel:80,goal:693,half:62,v:243}
  ];
+ // The two animals travel along real paths. No spawning on top of a player, nest or cache.
+ const patrols=[
+  [[0,2],[0,3],[1,3],[1,4],[2,4],[3,4],[3,5],[4,5],[5,5],[5,4],[5,3],[4,3]],
+  [[2,1],[2,2],[3,2],[4,2],[4,1],[4,0],[5,0],[6,0],[7,0],[7,1],[6,1],[6,2]]
+ ];
+ function patrol(id,t){
+  const route=patrols[id],end=route.length-1;
+  const clock=(t*(id?1.48:1.28)+(id?7.25:4.7))%(end*2);
+  const a=clock<=end?clock:2*end-clock;
+  const i=Math.min(end-1,Math.floor(a)),f=a-i,dir=clock<end?1:-1;
+  const [x,y]=route[i],[tx,ty]=route[i+1];
+  return {x:x+(tx-x)*f,y:y+(ty-y)*f,dx:(tx-x)*dir,dy:(ty-y)*dir};
+ }
  const isTrail=m=>m==="maze"||m==="ice";
  function make(mode){
   const m=mode==="maze";
   return {mode,t:0,finished:false,won:false,collected:new Set(),life:3,reason:"",cue:"",
    p:{target:3,items:m?[[0,0],[7,2],[5,6]]:[[0],[1],[2]]},
-   x:m?0:145,y:m?6:0,dx:0,dy:0,tx:0,ty:6,face:1,walk:0,trail:[],time:48,started:false,
+   elapsed:0,shield:0,home:[0,6],martens:m?[patrol(0,0),patrol(1,0)]:[],x:m?0:145,y:m?6:0,dx:0,dy:0,tx:0,ty:6,face:1,walk:0,trail:[],time:48,started:false,
    level:0,run:"ready",v:0,held:false,delay:0,previous:null,brake:null};
  }
  function press(s,dir){
@@ -36,28 +49,44 @@
   }
  }
  function advanceMaze(s,input,dt){
-  if(s.started)s.time=Math.max(0,s.time-dt);
+  if(s.started){
+   s.time=Math.max(0,s.time-dt);s.elapsed+=dt;s.shield=Math.max(0,s.shield-dt);
+   s.martens=[patrol(0,s.elapsed),patrol(1,s.elapsed)];
+  }
   if(!s.time){s.finished=true;s.reason="Snön har täckt spåren. Planera vägen till alla tre nötter och sedan hem till tallen innan du tar första steget.";return;}
   if(!s.walk){
    let dir=s.queue||Object.keys(moves).find(k=>input[k]);s.queue=null;
-   if(!dir)return;
+   if(!dir)return encounter(s);
    let [u,v]=moves[dir];if(s.portrait)[u,v]=[-v,-u];
-   if(!open(s.x+u,s.y+v))return;
+   if(!open(s.x+u,s.y+v))return encounter(s);
    s.started=true;s.dx=u;s.dy=v;s.tx=s.x+u;s.ty=s.y+v;
    s.walk=1;s.trail.push([s.x,s.y,u,v]);if(s.trail.length>17)s.trail.shift();
   }
   s.walk=Math.max(0,s.walk-dt/.235);
   s.x=s.tx-s.dx*s.walk;s.y=s.ty-s.dy*s.walk;
+  if(encounter(s))return;
   if(!s.walk){
    const n=s.p.items.findIndex(([x,y])=>s.x===x&&s.y===y);
    if(n>=0&&!s.collected.has(n)){
-    s.collected.add(n);s.cue=s.collected.size===3?"Alla nötter hittade! Till tallen med den gula vimpeln.":"Du hittade en nöt. "+s.collected.size+" av tre.";
+    s.home=[s.x,s.y];s.collected.add(n);s.cue=s.collected.size===3?"Alla nötter hittade! Till tallen med den gula vimpeln.":"Du hittade en nöt. "+s.collected.size+" av tre.";
    }
    if(s.x===8&&s.y===0){
     if(s.collected.size===3){s.finished=s.won=true;s.cue="Tillbaka vid tallen!";}
     else s.cue="Tallen är här. Du har "+(3-s.collected.size)+" nötter kvar att hitta.";
    }
   }
+ }
+ function encounter(s){
+  if(!s.started||s.shield>0||!s.martens.some(m=>Math.hypot(m.x-s.x,m.y-s.y)<.49))return false;
+  s.life--;
+  if(!s.life){
+   s.reason="En mård hann ikapp. Vänta i en sidogång tills den sprungit förbi. Titta på de röda pilarna innan du väljer väg.";
+   s.finished=true;return true;
+  }
+  s.shield=2.2;s.walk=0;s.queue=null;s.dy=s.dx=0;s.trail=[];
+  s.x=s.tx=s.home[0];s.y=s.ty=s.home[1];
+  s.cue=(s.collected.size?"Tillbaka vid senaste gömman. ":"Tillbaka vid starten. ")+(s.life===1?"Ett liv kvar.":"Två liv kvar.");
+  return true;
  }
  function advanceIce(s,a,dt){
   const g=stops[s.level];
@@ -90,5 +119,5 @@
   if(s.mode==="maze")advanceMaze(s,a,dt);
   else advanceIce(s,a,dt);
  }
- globalThis.WinterTrails=Object.freeze({rows,open,stops,isTrail,make,press,step});
+ globalThis.WinterTrails=Object.freeze({rows,open,stops,patrol,isTrail,make,press,step});
 })();

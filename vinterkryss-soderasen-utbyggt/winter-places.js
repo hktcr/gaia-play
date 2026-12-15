@@ -1,6 +1,6 @@
 "use strict";
 (()=>{
- const {pose,paint,oval,nut,squirrel,fox}=WinterAnimals;
+ const {marten,pose,paint,oval,nut,squirrel,fox}=WinterAnimals;
  const {stops,open}=WinterTrails;
  const cream="#fff8d9",pine="#183e3c",gold="#ffc24d";
  function box(c,x,y,w,h,fill){c.fillStyle=fill;c.fillRect(x,y,w,h);}
@@ -108,7 +108,19 @@
    oval(c,x,y+2,25*z,25*z,"#f4bd477d");oval(c,x,y,21*z,21*z,cream);
    nut(c,x,y+2*Math.sin(t*3+id),z*1.12,-.33);
   });
+  for(const m of s.martens){
+   const [mx,my,tw,th]=mapPoint(s,m.x,m.y,w,h),k=Math.min(tw,th)/86;
+   const u=s.portrait?-m.dy:m.dx,v=s.portrait?-m.dx:m.dy;
+   oval(c,mx,my+10*k,28*k,9*k,"#40222a42");
+   pose(c,mx+u*43*k,my+v*38*k,k,Math.atan2(v,u));
+   paint(c,"M-6 -11L10 0 -6 11 -3 0Z","#b93327","#fff5dd",2.4);c.restore();
+   marten(c,mx+4*(u||1)*k,my+3*k,k*.60,t,u||1);
+  }
   const [x,y,a,b]=mapPoint(s,s.x,s.y,w,h),z=Math.min(a,b)/86;
+  if(s.shield>0){
+   c.beginPath();c.arc(x,y,34*z,0,Math.PI*2);c.fillStyle="#ffd879aa";c.fill();
+   c.strokeStyle="#b1571b";c.lineWidth=3*z;c.stroke();
+  }
   const dx=s.portrait?-s.dy:s.dx;if(dx)s.face=dx;
   oval(c,x,y+20*z,26*z,6*z,"#2642504a");
   squirrel(c,x+4*s.face*z,y+6*z,z*.79,t,!!s.walk,s.face);
@@ -184,7 +196,7 @@
   (s.mode==="maze"?drawMaze:dash)(c,s,w,h,t);
  }
  function sample(c,mode){
-  if(mode==="maze"){squirrel(c,83,68,1.04);nut(c,159,55,1.22);pineTree(c,227,88,.95);flag(c,250,81,62);}
+  if(mode==="maze"){squirrel(c,69,67,1);nut(c,141,54,1.15);marten(c,234,61,1.13,0,-1);}
   else{fox(c,120,87,.79);flag(c,227,86,69,-1);flag(c,290,86,69,1);box(c,227,84,64,5,gold);}
  }
  globalThis.WinterPlaces={layout,render,sample,clear(){cache=null;}};

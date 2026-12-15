@@ -15,11 +15,11 @@ button[aria-pressed=true]{background:#184e43;color:#fff}span{margin-left:8px}ifr
 <button data-size="320,640">Liten mobil</button><button data-size="390,844" aria-pressed="true">Mobil</button>
 <button data-size="844,390">Liggande mobil</button><button data-size="820,1180">Stående platta</button><button data-size="1024,768">Liggande platta</button>
 <button data-size="1280,720">Dator</button><span>Provsvar sparas inte.</span></nav>
-<iframe title="Testa krysset" sandbox="allow-scripts allow-forms allow-modals" width="390" height="844" src="index.html?v=1512r23-test"></iframe>
+<iframe title="Testa krysset" sandbox="allow-scripts allow-forms allow-modals" width="390" height="844" src="index.html?v=1512r24-test"></iframe>
 <script>
 const frame=document.querySelector("iframe"),options=document.querySelectorAll("button");
 const game=new URLSearchParams(location.search).get("spel");
-if(["36v","10l","8l","5l"].includes(game))frame.src+="&spel="+game;
+if(["36v","10l","8l","5l","3l","19l","42v"].includes(game))frame.src+="&spel="+game;
 for(const option of options)option.onclick=()=>{
  [frame.width,frame.height]=option.dataset.size.split(",");
  for(const b of options)b.setAttribute("aria-pressed",String(b===option));
