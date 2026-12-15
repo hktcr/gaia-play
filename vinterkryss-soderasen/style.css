@@ -224,3 +224,18 @@ dialog{padding:24px;width:min(760px,94vw);max-height:92dvh;max-width:96vw}dialog
 @media(min-height:551px){#arcade-intro:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:5px}#arcade-phase,#specimen,#arcade-help{flex-basis:100%}}
 @media(max-height:550px){#arcade .arcade-intro{max-width:96%;padding:8px 15px;font-size:.9rem;max-height:calc(100% - 6px)}#arcade-phase{font-size:19px}#specimen{float:left;max-width:35%;margin:1px 14px 4px 0}#plumage{font-size:.77rem}#arcade button{font-size:.87rem}#arcade-help{margin:4px auto}}
 @media(max-width:470px){#arcade .arcade-intro{padding:14px 12px;font-size:.93rem}#specimen{margin-bottom:10px}#plumage{font-size:.85rem}}
+
+/* Keep the frozen puzzle out of the paint loop while the game is open. */
+#arcade::backdrop{background:#102824;backdrop-filter:none}
+body:has(#arcade[open]) .winter-edges,body:has(#arcade[open]) #clue-scrim{display:none!important}
+#arcade-canvas{isolation:isolate}
+#arcade #arcade-go{background:#174d3d;color:#fffef6;border-color:#174d3d;min-width:104px}
+#arcade #arcade-go:hover{background:#246149}
+#arcade #arcade-bonus{background:transparent}
+#arcade #arcade-bonus:hover{background:#e2edda}
+#arcade .arcade-controls button{display:inline-flex;align-items:center;gap:7px;min-width:60px}
+#arcade .arcade-controls button[hidden]{display:none!important}
+#arcade .arcade-controls .arrow{font:700 23px/1 system-ui,sans-serif}
+#arcade #arcade-intro{background:#faf8ef}
+@media (max-width:480px){#arcade .arcade-controls button{min-width:0;gap:2px;padding-inline:5px}#arcade .arcade-controls .arrow{font-size:20px}}
+@media (max-height:550px){#arcade #arcade-help{max-width:none}#arcade .arcade-controls .arrow{font-size:21px}}

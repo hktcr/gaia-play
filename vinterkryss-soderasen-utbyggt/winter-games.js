@@ -1,12 +1,13 @@
 "use strict";
 (()=>{
  const q=id=>document.getElementById(id);
- const dialog=q("arcade"),dock=q("winter-game"),launch=q("game-start"),canvas=q("arcade-canvas"),ctx=canvas.getContext("2d"),
+ const dialog=q("arcade"),dock=q("winter-game"),launch=q("game-start"),canvas=q("arcade-canvas"),
    menu=q("arcade-intro"),go=q("arcade-go"),retry=q("arcade-retry"),pause=q("arcade-pause"),close=q("arcade-close"),
    buttons=[...q("arcade-controls").querySelectorAll("button")], engine=globalThis.WinterArcadeEngine, reduce=matchMedia("(prefers-reduced-motion: reduce)");
+ let ctx=canvas.getContext("2d",{alpha:false});
  const games={
-  "NÖTVÄCKA":{mode:"forest",name:"Göm vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Samla minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med ← och →. Hoppa med ↑ eller mellanslag.",unit:"Frön",action:"Hoppa"},
-  "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Fånga minst fem larver, väj för stenarna och gå upp till ytan för att hämta luft.",how:"Styr med ← och →. Dyk med ↓ och simma upp med ↑.",unit:"Larver",action:"Ytan"}
+  "NÖTVÄCKA":{mode:"forest",name:"Göm vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Samla minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
+  "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Fånga minst fem larver, väj för stenarna och gå upp till ytan för att hämta luft.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
  let best=0;
@@ -43,6 +44,25 @@
   const offset=cam*rate,first=Math.floor(offset/period);
   for(let i=first-1;i<=first+Math.ceil(W/period)+1;i++)render(i*period-offset,i);
  }
+ // Cache broad layers of trees and the banks. Only objects that move within a layer need repainting.
+ const layers=new Map();
+ function backdrop(cam,rate,period,render){
+  const shift=cam*rate,offset=Math.floor(shift/480)*480;
+  let layer=layers.get(rate);
+  if(!layer||layer.offset!==offset){
+   const el=layer?.el||document.createElement("canvas");
+   const w=W+481,h=rate===.18||rate===.52?156:368;
+   const scale=Math.min(1.45,canvas.width/W);
+   el.width=Math.ceil(w*scale);el.height=Math.ceil(h*scale);
+   const screen=ctx;ctx=el.getContext("2d");ctx.setTransform(el.width/w,0,0,el.height/h,0,0);
+   try{
+    const first=Math.floor(offset/period)-2,last=Math.ceil((offset+w)/period)+2;
+    for(let i=first;i<=last;i++)render(i*period-offset,i);
+   }finally{ctx=screen;}
+   layer={el,offset,w,h};layers.set(rate,layer);
+  }
+  ctx.drawImage(layer.el,layer.offset-shift,0,layer.w,layer.h);
+ }
  function gradient(y,end,stops){
   const g=ctx.createLinearGradient(0,y,0,end);
   for(const [p,c] of stops)g.addColorStop(p,c);return g;
@@ -76,7 +96,7 @@
   ellipse(cx,cy,34,34,"#fffadf");
  }
  function flurries(s){
-  if(reduce.matches)return;
+  if(reduce.matches||document.body.classList.contains("snow-off"))return;
   for(let i=0;i<Math.floor(W/25);i++){
    const x=((i*233.7-s.cam*.43+Math.cos(i+s.t*.57)*9)%W+W)%W;
    const y=((i*81.3+s.t*(9+i%9))%392)-26;
@@ -90,19 +110,19 @@
    poly([[x,162],[x+69,123],[x+127,137],[x+185,112],[x+281,173],[x+390,128],[x+469,162],[x+469,328],[x,328]],"#9cabab");
    poly([[x,176],[x+115,188],[x+206,134],[x+242,174],[x+293,184],[x+383,158],[x+468,176],[x+469,330],[x,330]],"#849c9d");
   });
-  strip(s.cam,.21,97,(x,i)=>{
+  backdrop(s.cam,.21,97,(x,i)=>{
    const h=161+Math.sin(i*37)*45;
    beech(x+14,316,h+37,.56,"#748c8c","#aab4aa",false);
    if(i%3)tree(x+51,302,h*.82,"#698787",true);
   });
   rect(0,125,W,205,gradient(125,330,[[0,"#f9ead100"],[1,"#d4e4de"]]));
-  strip(s.cam,.37,185,(x,i)=>{
+  backdrop(s.cam,.37,185,(x,i)=>{
    beech(x,338,256+Math.cos(i*21)*59,.74,"#6e8586","#9fadaa",false);
    if(i%3===0)tree(x+69,316,158,"#446c6c",true);
    poly([[x,305],[x+74,295],[x+127,301],[x+176,305],[x+176,367],[x,367]],"#c6dcda");
    poly([[x,316],[x+109,304],[x+41,324],[x,323]],"#9cbcc0");
   });
-  strip(s.cam,.59,338,(x,i)=>{
+  backdrop(s.cam,.59,338,(x,i)=>{
    const k=i%2?1:-1;
    beech(x+134,344,396+27*Math.sin(i),k*1.35,"#506268","#819094",true);
    poly([[x+116,339],[x+137,335],[x+170,343],[x+185,353],[x+76,354]],"#dae5dc");
@@ -143,15 +163,18 @@
   const level=s.p.surface,still=reduce.matches,t=still?0:s.t;
   rect(0,0,W,level,gradient(0,level,[[0,"#7da5ac"],[.68,"#f8d8ba"],[1,"#e2e8de"]]));
   winterLight();
-  strip(s.cam,.18,318,(x,i)=>{
-   poly([[x,103],[x+118,36],[x+206,85],[x+270,59],[x+321,103],[x+321,151],[x,151]],"#718e92");
-   poly([[x,110],[x+78,67],[x+127,57],[x+202,88],[x+139,73],[x+79,82]],"#b7cacc");
-   tree(x+81,123,103,"#386062",true);tree(x+51,128,79,"#567677",true);
-   beech(x+222,135,166,.7,"#526569","#7b8b89",false);
+  backdrop(s.cam,.18,318,(x,i)=>{
+   const peak=i%2?95:146,y=54+Math.sin(i*52)*17;
+   poly([[x,103],[x+peak,y],[x+206,85],[x+270,69+Math.sin(i)*17],[x+321,103],[x+321,151],[x,151]],"#718e92");
+   poly([[x,110],[x+peak-34,y+19],[x+peak,y+8],[x+202,88],[x+peak-6,y+22],[x+54,93]],"#b7cacc");
+   if(i%3!==0)tree(x+81,123,100+15*Math.sin(i*31),"#386062",true);
+   if(i%3!==2)tree(x+51,128,69+12*Math.cos(i*13),"#567677",true);
+   if(i%3===0)beech(x+135,132,126,-.5,"#5b7276","#8b9b99",false);
+   beech(x+222+34*Math.sin(i*11),135,151+20*Math.cos(i),i%2?.54:-.74,"#526569","#7b8b89",false);
    poly([[x,120],[x+62,113],[x+110,117],[x+188,108],[x+280,110],[x+320,120],[x+320,level],[x,level]],"#eff2e7");
    poly([[x,130],[x+76,121],[x+109,129],[x+243,115],[x+319,129],[x+320,152],[x,152]],"#acc6cc");
   });
-  strip(s.cam,.52,164,(x)=>{
+  backdrop(s.cam,.52,164,(x)=>{
    poly([[x,146],[x+29,131],[x+56,129],[x+74,143],[x+128,138],[x+165,146],[x+165,154],[x,154]],"#465e65");
    poly([[x-1,144],[x+14,129],[x+39,125],[x+61,127],[x+67,136],[x+22,135]],"#f4f6ed");
    line([[x+75,143],[x+125,136],[x+150,139]],"#ebf6f1",5);
@@ -188,8 +211,22 @@
    }
   });
   for(const [ox,oy,r] of s.p.obstacles){const x=ox-s.cam;if(x+r<0||x-r>W)continue;
+   if(oy>340){
+    ellipse(x+4,459,r*1.35,6,"#132c3f91");
+    for(const [f,d,w,h] of [[-.28,449,.74,44],[.45,451,.67,35],[-.91,457,.49,23],[.21,461,.48,18],[1,456,.36,20]]){
+     const u=x+r*f,m=r*w;
+     poly([[u-m,d],[u-m*.77,d-h*.69],[u+m*.3,d-h],[u+m,d-h*.47],[u+m*.8,d+5],[u-m*.6,d+6]],"#283f50");
+     poly([[u-m,d],[u-m*.77,d-h*.69],[u+m*.3,d-h],[u-m*.42,d-h*.44]],"#618083");
+     poly([[u-m*.42,d-h*.44],[u+m*.3,d-h],[u+m,d-h*.47],[u+m*.44,d-h*.63]],"#405e67");
+    }
+   }
    line([[x-r+1,oy+14],[x-r*.7,oy-r*.65],[x+r*.15,oy-r],[x+r*.77,oy-r*.42],[x+r,oy+15],[x+r*.45,oy+r*.7],[x-r*.55,oy+r*.68],[x-r+1,oy+14]],"#132e3f",4);
    poly([[x-r,oy+14],[x-r*.7,oy-r*.65],[x+r*.15,oy-r],[x+r*.77,oy-r*.42],[x+r,oy+15],[x+r*.45,oy+r*.7],[x-r*.55,oy+r*.68]],"#536c6d");
+   if(oy>340){
+    poly([[x-r*.61,oy+r*.41],[x+r*.66,oy+r*.47],[x+r*1.03,468],[x-r*1.44,469]],"#233e4e");
+    poly([[x-r*.61,oy+r*.41],[x-r*.27,oy+r*.64],[x-r*.83,460],[x-r*1.19,463]],"#496c71");
+    ellipse(x+4,464,r*1.4,6,"#132c3f91");
+   }
    line([[x-r+1,oy+14],[x-r*.7,oy-r*.65],[x+r*.15,oy-r],[x+r*.77,oy-r*.42],[x+r,oy+15],[x+r*.45,oy+r*.7],[x-r*.55,oy+r*.68],[x-r+1,oy+14]],"#132e3f",4);
    poly([[x-r,oy+14],[x-r*.7,oy-r*.65],[x+r*.15,oy-r],[x+r*.06,oy-r*.39]],"#90aaa0");
    poly([[x+r*.06,oy-r*.39],[x+r*.15,oy-r],[x+r*.77,oy-r*.42],[x+r*.48,oy+r*.08]],"#6d8b8b");
@@ -247,10 +284,15 @@
  function resize(){
   const v=canvas.parentElement.getBoundingClientRect();
   if(v.width<=1)return;
-  W=Math.min(960,Math.max(255,Math.round(v.width/Math.max(1,v.height)*480)));
-  const scale=Math.min(3,Math.max(1,Math.min(v.width/W,v.height/480)*(window.devicePixelRatio||1)));
-  canvas.width=Math.round(W*scale);canvas.height=Math.round(480*scale);
-  ctx.setTransform(canvas.width/W,0,0,canvas.height/480,0,0);draw();
+  const aspect=v.width/Math.max(1,v.height);
+  // Trim only sky and foreground on landscape phones. Keep the whole playable depth.
+  const sceneH=Math.round(Math.max(360,Math.min(480,960/aspect)));
+  const top=(480-sceneH)*(state?.mode==="water"?.9:.55);
+  W=Math.min(1960,Math.max(220,Math.round(aspect*sceneH)));
+  const scale=Math.min(2.35,Math.max(1,Math.min(v.width/W,v.height/sceneH)*(window.devicePixelRatio||1)));
+  const cw=Math.round(W*scale),ch=Math.round(sceneH*scale);
+  if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;layers.clear();}
+  ctx.setTransform(cw/W,0,0,ch/sceneH,0,-top*ch/sceneH);draw();
  }
  new ResizeObserver(resize).observe(canvas.parentElement);
  function updateHud(){
@@ -291,9 +333,9 @@
  function tick(t){
   if(phase!=="running")return;
   if(stamp){
-   const dt=Math.min(.04,(t-stamp)/1000), a={};
+   const dt=Math.min(.12,(t-stamp)/1000), steps=Math.max(1,Math.ceil(dt/.025)),a={};
    for(const k of [...keys,...fingers.values()])a[k]=true;
-   engine.step(state,a,dt);
+   for(let i=0;i<steps;i++)engine.step(state,a,dt/steps);
   }
   stamp=t;draw();updateHud();
   if(state.finished){
@@ -316,7 +358,7 @@
  function togglePause(){if(phase==="running")panel("paused","Paus","Banan står still. Fortsätt när du är redo.","Fortsätt");else if(phase==="paused")panel("running","","","");}
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
- dialog.addEventListener("close",()=>{cancel();if(!dock.hidden&&key)backToWord(launch);});
+ dialog.addEventListener("close",()=>{cancel();layers.clear();if(!dock.hidden&&key)backToWord(launch);});
  dialog.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();dialog.close();return;}
   if(ev.key.toLowerCase()==="p"&&(phase==="running"||phase==="paused")){ev.preventDefault();togglePause();return;}
@@ -338,7 +380,7 @@
   extraLife=false;state=engine.make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
   q("arcade-up").textContent=g.action;buttons.find(b=>b.dataset.arcade==="down").hidden=g.mode!=="water";
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-  resize();updateHud();panel("intro",g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen",g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
+  layers.clear();resize();updateHud();panel("intro",g.mode==="forest"?"Förbi sparvhöken":"Ner i strömmen",g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
  };
  // A turn is a field decision. All choices work with a keyboard and without a timer.
  const challenges={
@@ -350,7 +392,7 @@
   water:[
    ["Isen har lagt sig längs bäckens kanter. Var kan du dyka och sedan stiga rakt upp till luften igen?",["I en öppen fåra mellan iskanterna","Under ett tunt, helt istäcke","Under en lång sammanhängande isyta"],0,"Fågeln andas med lungor och behöver en fri väg till ytan.","Till skillnad från många smådjur i bäcken behöver fågeln komma åt luften ovanför vattnet."],
    ["Fågeln lämnar bottnen med fötterna sträckta bakåt. Hur tar den sig fram mellan stenarna?",["Genom att slå med stjärten som en fisk","Genom att paddla med simhud mellan tårna","Genom att slå med vingarna under ytan"],2,"Fågeln kan använda vingarna under vatten och gå med fötterna på bottnen.","Tänk på hur fågeln tar sig fram i luften. Den kan göra liknande rörelser under vatten."],
-   ["Luften räcker i två drag till. Larven är två drag bort och du behöver ett drag för att nå ytan. Vad gör du först?",["Tar larven först","Går upp och andas före nästa dyk","Stannar under vattnet för att fylla på luft"],1,"Två drag till larven och ett upp till ytan blir tre drag. Du behöver hämta luft först.","Räkna ihop vägen till larven och vägen upp till luften."]
+   ["Luften räcker i två drag till. Larven är två drag bort och du behöver ett drag för att nå ytan. Vad gör du först?",["Simmar halvvägs och väntar vid bottnen","Går upp och andas före nästa dyk","Använder båda dragen till att simma mot larven"],1,"Två drag till larven och ett upp till ytan blir tre drag. Du behöver hämta luft först.","Räkna ihop vägen till larven och vägen upp till luften."]
   ]
  };
  const slow=q("fieldgame"),bonus=q("arcade-bonus");
