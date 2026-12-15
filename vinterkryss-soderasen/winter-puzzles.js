@@ -66,7 +66,7 @@
    const visual=s.id==="tower"?woods:s.id==="pairs"?species.map((a,i)=>'<div class="p-answerpair"><span>'+draw(a[0])+draw(a[1])+'</span>'+a[5]+'</div>').join(""):"";
    stage.innerHTML='<div class="p-prize '+s.id+'">'+visual+'</div><p>Ditt ord</p><strong>'+key.toLocaleLowerCase("sv")+'</strong>';
    if(isWeb())stage.querySelector(".p-prize").append(diagram(true));
-   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är sju.":s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med sex pilar. Alla stämmer med fältboken. Djuren kan äta annat också.");
+   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är sju.":s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med tio pilar. Alla stämmer med fältboken. Djuren kan äta annat också.");
    const back=action("Tillbaka till ordet",()=>modal.close(),true);action("Spela igen",reset);
    back.focus({preventScroll:true});modal.scrollTop=0;return;
   }
@@ -162,13 +162,14 @@
   }else{refresh(i);say("Olika träd. Välj ett nytt kort för att fortsätta.",true)}
  }
  // Each edge represents one observation in the fictional field notes, never the entire diet.
- const wildlife=["fox","owl","hare","vole","grass","apple"];
- const webNames=["Rödräv","Kattuggla","Fälthare","Åkersork","Gräs","Äppelträd"];
+ const wildlife=["fox","owl","tit","hare","vole","caterpillar","grass","apple","birch"];
+ const webNames=["Rödräv","Kattuggla","Talgoxe","Fälthare","Åkersork","Fjärilslarv","Gräs","Äppelträd","Björk"];
  const observations=[
-  {text:"Båda växtätarna har ätit gräs i gläntan.",links:["4:2","4:3"]},
-  {text:"Den mindre av dem har också gnagt bark på ett ungt äppelträd under snön.",links:["5:3"]},
-  {text:"Kattugglans spyboll innehåller ben från den lilla gnagaren.",links:["3:1"]},
-  {text:"I rödrävens spillning finns päls från båda växtätarna.",links:["2:0","3:0"]}
+  {text:"I februari såg vi haren gnaga på äppelträdets kvistar. Under snön åt sorken bark från stammen.",links:["7:3","7:4"]},
+  {text:"När snön smälte såg vi samma två djur beta gräs.",links:["6:3","6:4"]},
+  {text:"I rävens spillning hittade vi päls från båda. I ugglans spyboll låg ben från den mindre av dem.",links:["3:0","4:0","4:1"]},
+  {text:"I maj åt frostfjärilens larver blad på båda trädslagen.",links:["7:5","8:5"]},
+  {text:"Den gulbröstade fågeln plockade och svalde en av larverna.",links:["5:2"]}
  ];
  const required=observations.flatMap(row=>row.links);
  const isWeb=()=>s.id==="chain"&&s.level===2;
@@ -187,10 +188,11 @@
    b.innerHTML=draw(v)+"<span>"+webNames[i]+"</span>";grid.append(b);
   });
   const seg=s.edges.map(k=>{
-   const [a,b]=k.split(":").map(Number),xa=100+200*(a%2),xb=100+200*(b%2),dir=Math.sign(xb-xa),y=156*Math.floor(a/2);
-   return '<path d="M'+(xa+dir*39)+' '+(y-3)+' L'+(xb-dir*39)+' '+(y-63)+'" marker-end="url(#web-tip)"/>';
+   const [a,b]=k.split(":").map(Number),xa=100+200*(a%3),xb=100+200*(b%3),dir=Math.sign(xb-xa),y=156*Math.floor(a/3);
+   const d="M"+(xa+dir*48)+" "+(y-3)+" L"+(xb-dir*48)+" "+(y-63);
+   return '<path d="'+d+'" stroke="#f7fcf6" stroke-width="10"/><path d="'+d+'" marker-end="url(#web-tip)"/>';
   }).join("");
-  grid.insertAdjacentHTML("beforeend",'<svg class="web-ink" viewBox="0 0 400 400" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs><marker id="web-tip" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" refX="12" refY="8" orient="auto"><path d="M0 0L15 8 0 16 3 8Z" fill="#145949"/></marker></defs><g stroke="#145949" stroke-width="4" fill="none" stroke-linecap="round">'+seg+'</g></svg>');
+  grid.insertAdjacentHTML("beforeend",'<svg class="web-ink" viewBox="0 0 600 400" preserveAspectRatio="none" focusable="false" aria-hidden="true"><defs><marker id="web-tip" markerWidth="16" markerHeight="16" markerUnits="userSpaceOnUse" refX="12" refY="8" orient="auto"><path d="M0 0L15 8 0 16 3 8Z" fill="#145949"/></marker></defs><g stroke="#145949" stroke-width="4" fill="none" stroke-linecap="round">'+seg+'</g></svg>');
   return grid;
  }
  function web(){
@@ -198,9 +200,9 @@
   $("p-sub").textContent="Sida 3 av 3 · Äppelhagen";
   $("p-title").textContent="Knyt ihop näringsväven";
   $("p-meter").textContent=s.edges.length+" av "+required.length+" pilar";
-  $("p-instruction").textContent="Bygg väven utifrån just de här anteckningarna. Dra en pil från maten till den som åt, eller tryck på båda bilderna i tur och ordning.";
+  $("p-instruction").textContent="Följ fältboken. Tryck först på maten och sedan på den som åt, eller dra en pil mellan dem.";
   const notes=document.createElement("section");notes.className="web-notes";
-  notes.innerHTML="<h3>Vid snösmältningen</h3><ol>"+observations.map((o,i)=>'<li'+(i===s.mark?' class="web-mark"':'')+'>'+o.text+'</li>').join("")+"</ol>";
+  notes.innerHTML="<h3>Äppelhagen från februari till maj</h3><ol>"+observations.map((o,i)=>'<li'+(i===s.mark?' class="web-mark"':'')+'>'+o.text+'</li>').join("")+"</ol>";
   stage.append(notes,diagram());
   action("Kontrollera",()=>{
    s.pick=-1;s.mark=-1;
@@ -208,7 +210,7 @@
    const extra=s.edges.find(e=>!required.includes(e));
    if(extra){refresh();say(edgeText(extra)+". Den pilen saknar stöd i fältboken. Tryck på samma två bilder igen för att ta bort den.",true);return}
    s.mark=observations.findIndex(o=>o.links.some(k=>!s.edges.includes(k)));
-   refresh();say("Det saknas en pil. Läs anteckning "+(s.mark+1)+" igen.",true);
+   refresh();say("Det saknas minst en pil. Läs anteckning "+(s.mark+1)+" igen.",true);
   },true);
   action("Ångra",()=>{if(s.log.length){s.edges=s.log.pop();s.pick=s.mark=-1;refresh();say(webHelp)}}).disabled=!s.log.length;
   action("Rensa pilar",()=>{if(s.edges.length){s.log.push(s.edges);s.edges=[];s.pick=s.mark=-1;refresh();say(webHelp)}}).disabled=!s.edges.length;
@@ -216,11 +218,11 @@
  function connect(a,b){
   s.pick=s.mark=-1;
   if(a===b){refresh(a);say(webHelp);return}
-  if(Math.floor(a/2)!==Math.floor(b/2)+1){
+  if(Math.floor(a/3)!==Math.floor(b/3)+1){
    refresh(a);say("Här går pilarna en rad uppåt. Välj först maten och sedan den som åt.",true);return;
   }
   const link=a+":"+b,removing=s.edges.includes(link);
-  if(!removing&&s.edges.length===required.length){refresh();say("Du har lagt sex pilar. Kontrollera väven eller ta bort en pil.",true);return}
+  if(!removing&&s.edges.length===required.length){refresh();say("Du har lagt tio pilar. Kontrollera väven eller ta bort en pil.",true);return}
   s.log.push(s.edges);
   s.edges=removing?s.edges.filter(e=>e!==link):[...s.edges,link];
   refresh(a);say((removing?"Pil borttagen. ":"")+edgeText(link)+". "+(s.edges.length===required.length?"Kontrollera väven.":"Välj mat för nästa pil."));
@@ -265,8 +267,8 @@
   if(s.id==="pairs"){flip(j);return}
   if(isWeb()){
    if(s.pick!==-1){connect(s.pick,j);return}
-   if(j<2){say("Börja med det som blir uppätet. Välj en växt eller en växtätare.",true);return}
-   s.pick=j;s.mark=-1;refresh(j);say("Välj den som åt. Pilen börjar vid "+["","","fältharen","åkersorken","gräset","äppelträdet"][j]+".");return;
+   if(j<3){say("Börja med det som blir uppätet. Välj en växt eller en växtätare.",true);return}
+   s.pick=j;s.mark=-1;refresh(j);say("Välj den som åt. Du valde "+webNames[j]+".");return;
   }
   if(s.pick!==-1){(s.id==="tower"?relocate:swap)(s.pick,j);return}
   if(s.id==="tower"&&!s.stacks[j].length){say("Välj först en plats med en snöskiva.",true);return}
@@ -308,7 +310,7 @@
    const j=grid[e.key]?.[+i.dataset.pick];if(j==null)return;
    e.preventDefault();if(j>=0)stage.querySelector('[data-pick="'+j+'"]')?.focus();return;
   }
-  const stride=isWeb()?2:s.id==="pairs"?4:0;
+  const stride=isWeb()?3:s.id==="pairs"?4:0;
   const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-stride,ArrowDown:stride}[e.key];if(!delta)return;
   e.preventDefault();let j=+i.dataset.pick+delta;
   while(j>=0&&j<stage.querySelectorAll("[data-pick]").length){const b=stage.querySelector('[data-pick="'+j+'"]');if(b&&!b.disabled){b.focus();break}j+=delta}
