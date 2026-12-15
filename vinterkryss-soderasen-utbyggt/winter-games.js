@@ -5,10 +5,11 @@
    menu=q("arcade-intro"),go=q("arcade-go"),retry=q("arcade-retry"),pause=q("arcade-pause"),close=q("arcade-close"),
    buttons=[...q("arcade-controls").querySelectorAll("button")], engine=globalThis.WinterArcadeEngine, reduce=matchMedia("(prefers-reduced-motion: reduce)");
  const games={
-  "NÖTVÄCKA":{mode:"forest",name:"Göm vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Hoppa över grenar, väj för sparvhöken och fånga minst fem frön innan du når förrådet. Hoppen är spelmekanik: nötväckor klättrar på stammar och kan gömma frön i barksprickor.",how:"Styr med ← och →. Hoppa med ↑ eller mellanslag. På pekskärm använder du knapparna under spelet.",unit:"Frön",action:"Hoppa"},
+  "NÖTVÄCKA":{mode:"forest",name:"Göm vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Hoppa över grenar, väj för sparvhöken och fånga minst fem frön innan du når förrådet. I naturen kan fågeln klättra på stammar och gömma frön i barksprickor.",how:"Styr med ← och →. Hoppa med ↑ eller mellanslag. På pekskärm använder du knapparna under spelet.",unit:"Frön",action:"Hoppa"},
   "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Dyk efter minst fem larver, väj för stenarna och ta dig till målet. Gå upp till ytan för att andas. Sedan kan du dyka igen.",how:"Styr med ← och →. Simma upp med ↑ och dyk med ↓. På pekskärm använder du knapparna under spelet.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
+ let best=0;
  let key=null,onWin=null,confirmed=false,state=null,phase="intro",frame=0,stamp=0,keys=new Set(),fingers=new Map(),W=960,hud="",lastCue="";
  const xy=(x,y)=>[x,y];
  function poly(points,color){ctx.fillStyle=color;ctx.beginPath();points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.closePath();ctx.fill();}
@@ -170,7 +171,7 @@
   const st=state,g=games[key],d=Math.min(100,Math.floor((st.cam+st.x-160)/(st.p.length-160)*100)), air=Math.round(st.air/5)*5;
   const mark=[st.collected.size,st.life,d,air].join("/");
   if(mark!==hud){
-   q("arcade-score").textContent=g.unit+": "+st.collected.size+" av "+st.p.target;
+   q("arcade-score").textContent=g.unit+" "+st.collected.size+" av "+st.p.items.length+" · Mål "+st.p.target+(st.collected.size>=st.p.target?" ✓":"");
    q("arcade-life").textContent="Liv: "+st.life+(st.mode==="water"?" · Luft: "+air+" %":"");
    q("arcade-distance").textContent="Bana: "+Math.max(0,d)+" %";hud=mark;
   }
@@ -178,7 +179,7 @@
  }
  function cancel(){cancelAnimationFrame(frame);frame=0;stamp=0;keys.clear();fingers.clear();}
  function panel(p,title,description,button){
-  cancel();phase=p;menu.hidden=p==="running";q("arcade-phase").textContent=title;q("arcade-help").textContent=description;
+  cancel();bonus.hidden=p!=="intro";phase=p;menu.hidden=p==="running";q("arcade-phase").textContent=title;q("arcade-help").textContent=description;
   pause.hidden=p!=="running"&&p!=="paused";pause.textContent=p==="paused"?"Fortsätt":"Paus";
   retry.hidden=p!=="won";go.textContent=button;for(const b of buttons)b.disabled=p!=="running";
   if(p==="running"){canvas.focus({preventScroll:true});frame=requestAnimationFrame(tick);}else{go.focus({preventScroll:true});}
@@ -193,18 +194,25 @@
   stamp=t;draw();updateHud();
   if(state.finished){
    if(state.won){
-    const solved=key.toLocaleLowerCase("sv");confirmed=true;onWin?.(key);
-    note("Spelet är klarat. Skriv ordet: "+solved+".");
-    panel("won","Ordet är "+solved,"Du klarade banan. Skriv in ordet själv när du kommer tillbaka.","Tillbaka till frågan");
+    const solved=key.toLocaleLowerCase("sv");confirmed=true;
+    const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);
+    const score=state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
+    note(score+"Skriv ordet "+solved+".");
+    panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till frågan");
    }else panel("lost","Försök igen",state.reason,"Starta om");
   }else frame=requestAnimationFrame(tick);
  }
+ function backToWord(control){
+  const first=q("pattern").querySelector("input:not([readonly])");
+  if(confirmed&&first){first.focus({preventScroll:true});first.scrollIntoView({block:"center"})}
+  else control.focus({preventScroll:true});
+ }
  function note(s){q("game-note").textContent=s;}
- function fresh(){state=engine.make(games[key].mode);hud="";lastCue="";q("arcade-live").textContent="";draw();updateHud();panel("running","","","");}
+ function fresh(){state=engine.make(games[key].mode);if(extraLife)state.life=4;hud="";lastCue="";q("arcade-live").textContent="";draw();updateHud();panel("running","","","");}
  function togglePause(){if(phase==="running")panel("paused","Paus","Banan står still. Fortsätt när du är redo.","Fortsätt");else if(phase==="paused")panel("running","","","");}
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
- dialog.addEventListener("close",()=>{cancel();if(!dock.hidden&&key)launch.focus({preventScroll:true});});
+ dialog.addEventListener("close",()=>{cancel();if(!dock.hidden&&key)backToWord(launch);});
  dialog.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();dialog.close();return;}
   if(ev.key.toLowerCase()==="p"&&(phase==="running"||phase==="paused")){ev.preventDefault();togglePause();return;}
@@ -223,15 +231,72 @@
  launch.onclick=()=>{
   const g=games[key];if(!g||dialog.open)return;
   window.dispatchEvent(new Event("winter-arcade-open"));
-  state=engine.make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
+  extraLife=false;state=engine.make(g.mode);hud="";q("arcade-title").textContent=g.name;q("arcade-scene").textContent=g.scene;
   q("arcade-up").textContent=g.action;buttons.find(b=>b.dataset.arcade==="down").hidden=g.mode!=="water";
   if(typeof dialog.showModal==="function")dialog.showModal();else dialog.setAttribute("open","");
-  resize();updateHud();panel("intro","Redo?",g.intro+" "+g.how,"Starta");
+  resize();updateHud();panel("intro","Redo?",g.intro+" "+g.how+(best?" Ditt rekord är "+best+".":""),"Starta");
  };
- window.winterGames={show(k,already,fn){
+ // A turn is a field decision. All choices work with a keyboard and without a timer.
+ const challenges={
+  forest:[
+   ["Du har ett frö. Var på stammen kan du kila fast det så att det blir kvar?",["På en slät lodrät yta","I en smal spricka i barken","På den lösa snön"],1,"Kanten på barksprickan kan hålla fröet på plats.","Tänk på vad som kan hindra ett runt frö från att falla."],
+   ["Ett nytt frö sitter strax nedanför dig. Hur kan den här fågeln nå det längs stammen?",["Klättra nedåt med huvudet först","Vänta på att fröet ska falla uppåt","Släppa taget och glida på barken"],0,"Med klorna får fågeln fäste också på vägen ned.","Klorna kan få grepp i ojämnheter i barken. Vilket val låter fötterna behålla sitt grepp?"],
+   ["Du har tre frön. En annan fågel kan hitta en av gömmorna. Vilket val gör att du ändå har frön kvar?",["Alla i samma djupa spricka","Alla under samma barkbit","Ett i varje spricka på tre platser"],2,"Om en gömma töms finns det fortfarande frön på två platser.","Pröva att tänka bort en av gömmorna. Var finns det då frön kvar?"]
+  ],
+  water:[
+   ["Det är vinter vid bäcken. Var kan du dyka och komma upp för att andas igen?",["I en öppen fåra mellan iskanterna","Genom ett tjockt lager is","Under en lång sammanhängande isyta"],0,"Fågeln andas med lungor och behöver en fri väg till ytan.","Till skillnad från många smådjur i bäcken behöver fågeln komma åt luften ovanför vattnet."],
+   ["Du lämnar botten för att simma mot en sten. Vilka kroppsdelar hjälper dig att ta dig fram genom vattnet?",["Stjärtfjädrarna som griper om stenen","Näbben som drar i vattnet","Vingarna som arbetar under ytan"],2,"Fågeln kan använda vingarna under vatten och gå med fötterna på bottnen.","Tänk på hur fågeln tar sig fram i luften. Den kan göra liknande rörelser under vatten."],
+   ["Du ser en larv längre nedströms. Luften räcker i två steg till. Vägen till larven tar två steg och vägen upp ett. Vad gör du?",["Tar larven först","Går upp och andas före nästa dyk","Väntar på botten"],1,"Två steg till larven och ett tillbaka kräver tre steg. Ta luft först.","Räkna med vägen tillbaka till ytan. Stegen är ett sätt att räkna i spelet."]
+  ]
+ };
+ const slow=q("fieldgame"),bonus=q("arcade-bonus");
+ let turn=0,extraLife=false;
+ function stage(){
+  const mode=games[key].mode,steps=challenges[mode],done=turn===steps.length;
+  const task=steps[turn],buttons=q("fg-options"),p=q("fg-prompt");
+  buttons.replaceChildren();q("fg-result").textContent="";
+  q("fg-counter").textContent=done?"Alla tre uppdragen klara":"Val "+(turn+1)+" av "+steps.length+" · I egen takt";
+  const add=(t,f)=>{const a=document.createElement("button");a.textContent=t;a.onclick=f;buttons.append(a);return a};
+  if(done){
+   confirmed=true;onWin?.(key);p.textContent="Ordet är "+key.toLocaleLowerCase("sv")+". Skriv in det när du kommer tillbaka.";
+   note(p.textContent);add("Tillbaka till frågan",()=>slow.close()).className="primary";
+  }else{
+   p.textContent=task[0];task[1].forEach((choice,i)=>add(choice,()=>{
+    if(i===task[2]){
+     buttons.replaceChildren();q("fg-result").textContent="Rätt! "+task[3];
+     const next=add(turn===2?"Visa ordet":"Nästa val →",()=>{turn++;stage()});next.className="correct";next.focus();
+    }else q("fg-result").textContent=task[4]+" Prova igen.";
+   }));
+  }
+  p.focus();
+ }
+ q("slow").onclick=()=>{
+  if(!key||slow.open)return;
+  window.dispatchEvent(new Event("winter-arcade-open"));turn=0;
+  q("fg-title").textContent=games[key].name;
+  const art=document.createElement("img");art.alt="";art.src=q("preview").src;
+  q("fg-art").replaceChildren(art);slow.showModal();stage();
+ };
+ q("fg-close").onclick=()=>slow.close();
+ slow.addEventListener("close",()=>{if(!dock.hidden)backToWord(q("slow"))});
+ bonus.onclick=()=>{
+  const question=challenges[games[key].mode][0];
+  q("arcade-phase").textContent="Ett extra liv";
+  const help=q("arcade-help");help.textContent=question[0];bonus.hidden=true;
+  const group=document.createElement("span");group.className="bonusQuestions";help.append(group);
+  question[1].forEach((s,i)=>{
+   const b=document.createElement("button");b.type="button";b.textContent=s;
+   b.onclick=()=>{extraLife=i===question[2];q("arcade-phase").textContent=extraLife?"Du börjar med fyra liv!":"Du börjar med tre liv";
+    help.textContent=question[3]+" "+games[key].how;go.textContent="Starta";go.focus();};
+   group.append(b);
+  });
+  go.textContent="Hoppa över och spela";group.firstChild.focus();
+ };
+
+ window.winterGames={show(k,already,fn,record=0){
    if(k===key&&!dock.hidden)return;
-   if(dialog.open)dialog.close();key=games[k]?k:null;onWin=fn;confirmed=already;dock.hidden=!key;if(!key)return;
-   const g=games[key];q("game-heading").textContent=g.name;q("game-intro").textContent=g.intro;
-   note(confirmed?"Spelet är klarat. Skriv ordet: "+key.toLocaleLowerCase("sv")+".":"");launch.textContent=confirmed?"Spela igen":"Öppna spelet";
-  },hide(){if(dialog.open)dialog.close();key=null;dock.hidden=true;},has:k=>Boolean(games[k])};
+   if(dialog.open)dialog.close();key=games[k]?k:null;onWin=fn;best=record;confirmed=already;dock.hidden=!key;if(!key)return;
+   const g=games[key];q("game-heading").textContent=g.name;q("game-intro").textContent="Du kan svara direkt eller vinna ordet. Välj en bana med rörelse eller tre beslut utan tidspress.";
+   note(confirmed?(best?"Personbästa "+best+" av "+engine.make(g.mode).p.items.length+". ":"")+"Skriv ordet "+key.toLocaleLowerCase("sv")+".":"");launch.textContent=confirmed?"Spela banan igen":"Spela banan";
+  },hide(){if(dialog.open)dialog.close();if(slow.open)slow.close();key=null;dock.hidden=true;},has:k=>Boolean(games[k])};
 })();

@@ -164,3 +164,47 @@ dialog{padding:24px;width:min(760px,94vw);max-height:92dvh;max-width:96vw}dialog
 .begin #walks{order:-1;background:#fffdf7;color:var(--ink);border-color:var(--line)}
 @media(max-width:720px){.begin .choose-label{display:none}.begin #nextopen{font-size:13px}.begin #walks{font-size:13px}.route-numbers:after{font-size:10px}.begin .workspace{gap:4px}.begin .workspace button{padding-inline:6px}.begin .map-controls #worksize{display:none}}
 @media(max-width:370px){.begin .workspace .map-controls #zoom-out:disabled{display:none}.begin .workspace .map-controls button{width:29px}}
+
+#cross.secondary{color:var(--ink);background:transparent;border:1px solid #b1c6b8}
+#cross.secondary:hover,.begin #walks:hover{background:#e5eee7}
+#play:before{content:"";width:0;height:0;border-left:10px solid #184f43;border-top:6px solid transparent;border-bottom:6px solid transparent}
+#play[aria-pressed=true]:before{content:"";width:4px;height:13px;border:0;border-inline:3px solid #184f43}
+#question-meta.route-numbers:after{font-size:clamp(10px,1vw,12px)}
+#gridnote:empty{display:none}.mapnote:has(#gridnote:not(:empty)) #activeword{flex-shrink:0}
+#pattern input:focus-visible{outline-offset:0}
+@media(max-width:850px){.on-trail.awaiting-clue #nextopen{display:inline-flex}.on-trail.awaiting-clue .choose-label{display:none}}
+@media(max-width:720px){.mapnote:has(#gridnote:not(:empty)) #activeword{display:none}.on-trail.awaiting-clue #worksize{display:none}}
+@media(max-width:520px){.on-trail.awaiting-clue #nextopen{font-size:13px}.workspace #checkwordgrid,.workspace #jump{padding-inline:6px;font-size:12px}.on-trail .workspace #walks{padding-inline:6px}}
+/* Keep the number, answer shortcut and return action visible together. */
+.wordbar .turns{min-width:0}
+.wordbar button{flex:none}
+.wordbar #closeclue{white-space:nowrap}
+#pattern{scroll-margin-top:12px}
+#overview,#paths,#panel{scrollbar-width:thin;scrollbar-color:#9caca3 transparent}
+@media(max-width:520px){
+ .wordbar{padding:7px 8px;gap:6px}
+ .wordbar .turns{flex:1;justify-content:space-between}
+ #question-meta{max-width:160px}
+ .route-numbers:after{content:"Nummerordning"}
+ #writegrid{max-width:none;padding-inline:8px}
+ #closeclue{padding-inline:10px}
+ .body{gap:10px}
+ #question-title{font-size:30px}
+ .clue-sheet{gap:8px}
+ #preview{max-height:28dvh}
+ .image-description summary{padding:6px 0}
+ .on-trail.awaiting-clue #nextopen{max-width:100px}
+}
+@media(max-width:385px){
+ .wordbar{gap:4px;padding-inline:5px}
+ .turns{gap:3px}
+ #writegrid{width:53px;padding:3px;white-space:normal}
+ #closeclue{padding-inline:7px}
+ #question-meta{font-size:10px;overflow-wrap:anywhere;letter-spacing:0}
+ .wordbar button{font-size:13px}
+ .wordbar .turns button{font-size:18px;padding:4px;min-width:32px}
+ .on-trail.awaiting-clue #nextopen{max-width:76px;padding-inline:5px}
+}
+@media(max-height:530px) and (min-width:721px){.small-map:after{content:"Tryck på kartan för att förstora";display:block;position:absolute;align-self:center;bottom:2px;color:white;background:#143939d9;border-radius:20px;padding:5px 13px;font-size:12px;pointer-events:none}}
+@media(max-height:530px) and (max-width:720px){.small-map:after{display:block;bottom:0;padding:4px 10px;font-size:12px}#preview{max-height:49dvh}}
+@media(prefers-reduced-motion:reduce){.tile.shine,#pattern .earned{border:2px solid #995726}}

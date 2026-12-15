@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Skärmprov för Vinterspår</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e6ebe7;color:#133831;font:15px/1.3 system-ui,sans-serif}
+nav{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px;padding:8px;background:#fcf9f0}
+strong{font:600 19px Georgia,serif;margin-right:8px}button{background:white;border:1px solid #95ac9e;border-radius:9px;color:inherit;min-height:40px;padding:6px 12px;font:inherit;cursor:pointer}
+button[aria-pressed=true]{background:#184e43;color:#fff}span{margin-left:8px}iframe{display:block;border:0;margin:10px auto;box-shadow:0 6px 24px #10372d35;background:white}
+</style></head>
+<body>
+<nav aria-label="Skärmstorlek"><strong>Skärmprov</strong>
+<button data-size="320,640">Liten mobil</button><button data-size="390,844" aria-pressed="true">Mobil</button>
+<button data-size="844,390">Liggande mobil</button><button data-size="820,1180">Stående platta</button><button data-size="1024,768">Liggande platta</button>
+<button data-size="1280,720">Dator</button><span>Provsvar sparas inte.</span></nav>
+<iframe title="Testa krysset" sandbox="allow-scripts allow-forms allow-modals" width="390" height="844" src="index.html?v=1512r21b-test"></iframe>
+<script>
+const frame=document.querySelector("iframe"),options=document.querySelectorAll("button");
+for(const option of options)option.onclick=()=>{
+ [frame.width,frame.height]=option.dataset.size.split(",");
+ for(const b of options)b.setAttribute("aria-pressed",String(b===option));
+};
+</script></body></html>

@@ -202,12 +202,17 @@
    }else panel("lost","Försök igen",state.reason,"Starta om");
   }else frame=requestAnimationFrame(tick);
  }
+ function backToWord(control){
+  const first=q("pattern").querySelector("input:not([readonly])");
+  if(confirmed&&first){first.focus({preventScroll:true});first.scrollIntoView({block:"center"})}
+  else control.focus({preventScroll:true});
+ }
  function note(s){q("game-note").textContent=s;}
  function fresh(){state=engine.make(games[key].mode);if(extraLife)state.life=4;hud="";lastCue="";q("arcade-live").textContent="";draw();updateHud();panel("running","","","");}
  function togglePause(){if(phase==="running")panel("paused","Paus","Banan står still. Fortsätt när du är redo.","Fortsätt");else if(phase==="paused")panel("running","","","");}
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
- dialog.addEventListener("close",()=>{cancel();if(!dock.hidden&&key)launch.focus({preventScroll:true});});
+ dialog.addEventListener("close",()=>{cancel();if(!dock.hidden&&key)backToWord(launch);});
  dialog.addEventListener("keydown",ev=>{
   if(ev.key==="Escape"){ev.preventDefault();ev.stopPropagation();dialog.close();return;}
   if(ev.key.toLowerCase()==="p"&&(phase==="running"||phase==="paused")){ev.preventDefault();togglePause();return;}
@@ -273,7 +278,7 @@
   q("fg-art").replaceChildren(art);slow.showModal();stage();
  };
  q("fg-close").onclick=()=>slow.close();
- slow.addEventListener("close",()=>{if(!dock.hidden)q("slow").focus({preventScroll:true})});
+ slow.addEventListener("close",()=>{if(!dock.hidden)backToWord(q("slow"))});
  bonus.onclick=()=>{
   const question=challenges[games[key].mode][0];
   q("arcade-phase").textContent="Ett extra liv";
