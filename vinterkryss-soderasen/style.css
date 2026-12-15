@@ -75,7 +75,7 @@ header{padding-block:5px}.turns,.workspace{height:46px}#question{font-size:16px;
 }
 @media(max-width:950px){main{gap:15px;grid-template-columns:.94fr 1.06fr;padding-inline:12px}#question-meta{font-size:12px}.line{gap:6px}.primary{padding-inline:12px}h1{font-size:24px}#preview{max-height:30vw}.count{margin:0}#pattern{gap:3px}}
 @media(max-width:700px){
-header{padding:6px 12px;gap:5px}h1{font-size:26px}h1 i,progress,#full,#menu svg{display:none}
+header{padding:6px 12px;gap:5px}h1{font-size:26px}h1 i,progress,#menu svg{display:none}
 .count{font-size:12px;margin-right:6px}#menu{font-size:14px;min-height:40px;padding-inline:10px}main{display:block;padding:0 12px 6px}
 #panel,.map{height:100%}.map,.boardMode #panel{display:none}.boardMode .map{display:flex}
 #jump,#backgrid{display:flex;font-size:14px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
@@ -121,3 +121,9 @@ html:fullscreen main,html:fullscreen body>header{width:100%;padding-inline:0}
 #after-board:focus{outline:2px solid var(--green);margin:.2rem auto}
 .actions #source{overflow-wrap:anywhere}
 .field-illustration #preview{object-fit:contain;background:#e4e6ed}
+
+#full{flex-shrink:0}#jump{min-height:44px}body.expandview{padding:6px;min-height:100dvh}body.expandview main{min-width:0;max-width:none;width:100%}body.expandview header{max-width:none;width:100%}
+@media(max-width:700px){#full{width:44px;min-height:44px;justify-content:center;padding:0}body.expandview .workspace{padding-inline:4px}}
+#board .tile.err::after,#board .tile.partial::after{position:absolute;right:1px;bottom:0;line-height:1;font-size:clamp(9px,calc(var(--tile) * .31),14px);font-weight:800;pointer-events:none}
+#board .tile.err::after{content:"×";color:#7b231b}
+#board .tile.partial::after{content:"·";color:#624200}
