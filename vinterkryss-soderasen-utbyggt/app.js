@@ -143,6 +143,25 @@ for(const [i,x] of clues.entries()) for(const [j,k] of coords(x).entries()){
 q("progress").max=clues.length;
 for(const [k,[name]] of Object.entries(scenes)) q("scene").add(new Option(name,k));
 const board=q("board");board.style.setProperty("--w",width);const feedbackKeys=new Set();
+// Let the canopy show in the gaps. Dim it immediately around real letter cells only.
+const shadeNS="http://www.w3.org/2000/svg";
+const canopyShade=document.createElementNS(shadeNS,"svg");
+canopyShade.setAttribute("class","canopy-shade");
+canopyShade.setAttribute("viewBox",`0 0 ${width} ${height}`);
+canopyShade.setAttribute("preserveAspectRatio","none");
+canopyShade.setAttribute("aria-hidden","true");
+const shadePath=document.createElementNS(shadeNS,"path");
+shadePath.setAttribute("d",[...cells.keys()].map(k=>{
+ const [r,c]=k.split(":").map(Number);return `M${c},${r}h1v1h-1Z`;
+}).join(""));
+for(const [klass,stroke] of [["canopy-soft","1.45"],["canopy-near",".44"]]){
+ const layer=shadePath.cloneNode();
+ layer.setAttribute("class",klass);
+ layer.setAttribute("stroke-width",stroke);
+ canopyShade.append(layer);
+}
+board.append(canopyShade);
+
 for(let r=0;r<height;r++)for(let c=0;c<width;c++){
   const k=[r,c].join(":"), v=cells.get(k), el=document.createElement("div");
   if(!v){el.className="void";board.append(el);continue;}

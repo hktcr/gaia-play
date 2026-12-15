@@ -343,3 +343,21 @@ body.awaiting-clue .map,body.clueOverlay main:has(#panel:not([hidden]))>.map {
 
 #full span{white-space:nowrap}
 @media(max-width:850px){#full span{display:none}}
+
+/* R16: show the landscape in the quiet gaps, darken it just around the letters. */
+.forest-edge{width:min(36%,520px);max-width:none;opacity:.93}
+.forest-left{mask-image:linear-gradient(to right,#000 38%,#000a 76%,transparent 100%)}
+.forest-right{mask-image:linear-gradient(to left,#000 38%,#000a 76%,transparent 100%)}
+#board{position:relative;isolation:isolate}
+.canopy-shade{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1;fill:#142e26;stroke:#142e26;stroke-linejoin:round}
+.canopy-soft{filter:blur(clamp(2px, calc(var(--tile) * .44), 13px));opacity:.82}
+.canopy-near{filter:blur(clamp(1px,calc(var(--tile) * .16),7px));opacity:.94}
+@media(max-width:850px){.forest-edge{width:29%;opacity:.72}}
+@media(max-width:600px){.forest-edge{width:25%;opacity:.56}}
+@media(max-width:600px){
+ body>header{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;height:auto;gap:3px 6px;padding-block:4px}
+ .winter-brand{grid-column:1/-1;justify-content:flex-start;gap:10px}
+ .winter-brand h1{width:auto}
+ .count{min-width:0}
+ #music-toggle{margin:0;white-space:nowrap;min-width:0;padding-inline:8px}
+}
