@@ -404,14 +404,21 @@ function zoomCentered(size){
 }
 q("zoom-out").onclick=()=>zoomCentered(currentTile()/1.32);
 q("zoom-in").onclick=()=>zoomCentered(Math.max(currentTile()*1.32,currentTile()+4));
-q("fit").onclick=()=>{st.fit=true;redrawSize();};
+q("fit").onclick=()=>{
+ st.fit=true;setPan(false);suppressTouchClick=false;touch=null;
+ redrawSize();boardView.scrollLeft=0;boardView.scrollTop=0;
+};
 zoomRange.addEventListener("input",()=>zoomCentered(Number(zoomRange.value)));
 window.addEventListener("resize",redrawSize);
 new ResizeObserver(redrawSize).observe(boardView);
 
 const panControl=q("pan-toggle");
+function setPan(on){
+ boardView.classList.toggle("panning",on);panControl.setAttribute("aria-pressed",String(on));
+ if(!on){boardView.classList.remove("pressed");mouseDrag=null;}
+}
 panControl.onclick=()=>{
- const on=boardView.classList.toggle("panning");panControl.setAttribute("aria-pressed",String(on));
+ const on=!boardView.classList.contains("panning");setPan(on);
  if(on&&boardView.scrollWidth<=boardView.clientWidth+1&&boardView.scrollHeight<=boardView.clientHeight+1){
   zoomCentered(Math.min(zoomMax,Math.max(25,currentTile()*1.4)));
  }
@@ -560,7 +567,7 @@ const nativeFullscreen=()=>Boolean(document.fullscreenEnabled&&document.document
 function expanded(){return !!document.fullscreenElement||document.body.classList.contains("expandview")}
 function syncFullscreen(){
  const on=expanded(), label=on?"Lämna helskärm":nativeFullscreen()?"Helskärm":"Fyll vyn";
- fullscreen.title=label;fullscreen.setAttribute("aria-label",label);fullscreen.setAttribute("aria-pressed",String(on));
+ fullscreen.querySelector("span").textContent=on?"Lämna helskärm":"Helskärm";fullscreen.title=label;fullscreen.setAttribute("aria-label",label);fullscreen.setAttribute("aria-pressed",String(on));
  redrawSize();revealWord();
 }
 fullscreen.onclick=async()=>{

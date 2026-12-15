@@ -340,3 +340,6 @@ body.awaiting-clue .map,body.clueOverlay main:has(#panel:not([hidden]))>.map {
 
 .forest-edge{max-width:calc(var(--grid-room, 0px) + 60px)}
 @media(max-width:850px){.forest-edge{max-width:calc(var(--grid-room, 0px) + 37px)}}
+
+#full span{white-space:nowrap}
+@media(max-width:850px){#full span{display:none}}
