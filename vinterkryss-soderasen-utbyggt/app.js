@@ -386,7 +386,7 @@ function showBoard(on){
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
 q("writegrid").onclick=()=>{const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
-for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title,String(i)));
+for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title+(window.winterGames.has(x.a)?" · minispel":""),String(i)));
 q("choose-word").onchange=()=>{if(q("choose-word").value==="")return;lastClueControl=q("choose-word");open(Number(q("choose-word").value),true);q("question-title").focus({preventScroll:true})};
 const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
 const fitTile=()=>Math.max(1,Math.floor(Math.min((boardView.clientWidth-16-(width-1))/width,(boardView.clientHeight-16-(height-1))/height)*10)/10);

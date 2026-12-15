@@ -151,7 +151,7 @@
   const k=directions[ev.key];if(!k)return;
   ev.preventDefault();keys.add(k);
  });
- dialog.addEventListener("keyup",ev=>{const k=directions[ev.key];if(k){ev.preventDefault();keys.delete(k);}});
+ dialog.addEventListener("keyup",ev=>{const k=directions[ev.key];if(k&&keys.has(k)){ev.preventDefault();keys.delete(k);}});
  window.addEventListener("blur",()=>{if(dialog.open&&phase==="running")togglePause();});
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open&&phase==="running")togglePause();});
  for(const b of buttons){
