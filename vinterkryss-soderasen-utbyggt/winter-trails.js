@@ -94,6 +94,7 @@
   if(s.run==="ready")return;
   if(s.run==="result"){
    s.delay-=dt;if(s.delay>0)return;
+   if(s.success&&s.level===2){s.finished=s.won=true;return;}
    if(s.success){s.level++;s.previous=null;}
    s.x=145;s.v=0;s.brake=null;s.run="ready";s.cue=s.success?"Nästa sträcka på "+stops[s.level].label.toLowerCase()+". Starta när du är redo.":s.cue;
    return;
@@ -105,7 +106,7 @@
   s.v=0;s.success=Math.abs(s.x-g.goal)<=g.half;
   if(s.success){
    s.collected.add(s.level);s.cue="Mitt i spåret! "+s.collected.size+" av tre stopp.";
-   if(s.level===2){s.finished=s.won=true;return;}
+   if(s.level===2){s.run="result";s.delay=2.4;return;}
   }else{
    s.life--;s.previous=s.brake;
    s.cue=s.brake===null?"Du sprang förbi. Tryck en gång till för att bromsa.":s.x<g.goal?"För kort. Bromsa lite senare.":"För långt. Bromsa lite tidigare.";

@@ -184,8 +184,8 @@ const sources={
   "https://www.naturskyddsforeningen.se/faktablad/vattnets-kretslopp-och-fotosyntesen/#:~:text=druvsocker%20%28glukos%29"
  ],
  "r29_46": [
-  "Wikipedia · Enheten för energi",
-  "https://sv.wikipedia.org/wiki/Energi#:~:text=grundenheten%20f%C3%B6r%20energi"
+  "NIST · Joule som härledd SI-enhet (tabell 3)",
+  "https://www.nist.gov/pml/special-publication-811/nist-guide-si-chapter-4-two-classes-si-units-and-si-prefixes"
  ],
  "r29_47": [
   "OpenStax, engelska · Värmeledning genom direktkontakt",
@@ -361,11 +361,11 @@ const blocked=x=>gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).ev
 const gateMessage=x=>puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={
  ISOLERING:"Vinden har blottat en sorkgång. Lägg tillbaka snötäcket över den.",
- STRÖMSTARE:"Dyk ner bland stenarna och hitta mat innan luften tar slut.",
+ STRÖMSTARE:"Samla minst fem larver och ta dig hela vägen till mål.",
  EKORRE:"Hitta de tre gömmorna och ta dig förbi mårdarna på vägen hem.",
- NÖTVÄCKA:"Samla frön till vintern och håll utkik efter sparvhöken.",
+ NÖTVÄCKA:"Nå målet med minst fem frön. Se upp för sparvhöken!",
  FRIKTION:"Två gula vimplar markerar var räven ska stanna.",
- LUND:"Korten har ramlat ur fältboken. Para ihop bladen med rätt frukter.",
+ LUND:"Para ihop blad och frukter. Ordet du söker är ett namn på den lilla lövskogen.",
  NÄRINGSKEDJA:"Två sidor i fältboken har hamnat i oordning. I äppelhagen väntar fler spår."
 };
 const gameByName=new Map([...gates.keys()].map(x=>[x.a,x]));
@@ -515,7 +515,7 @@ function cellFeedback(v, type=""){
 function clearGridFeedback(){for(const k of feedbackKeys){const v=cells.get(k);if(v)cellFeedback(v);}feedbackKeys.clear();}
 function focusCurrent(){showBoard(true);if(currentTile()<30){zoomCentered(38);revealWord()}const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
 const alternatives={
- TOLV:{"TRETTIOSEX":"36 är antalet frön fågeln hämtade. Hur många blev kvar?"},
+ TOLV:{"TRETTIOSEX":"Din kompis tog 36 frön. Hur många lämnade ni kvar?"},
  RAVIN:{SPRICKDAL:"Ja, det är en sprickdal. Vilket kortare ord ingår i platsens namn?"},
  FUKT:{VÄTA:"Väta beskriver också ytan. Här behöver vi substantivet som hör ihop med fuktig."},
  MILDVÄDER:{TÖVÄDER:"Töväder är en bra tanke. Här söker vi ett ord på nio bokstäver som slutar på väder."},
@@ -875,6 +875,7 @@ const mediaDialog=q("media-dialog");
 function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(!clueOpened){open(i,true);if(matchMedia("(max-width:700px)").matches)q("question-title").focus({preventScroll:true});}else if(i!==st.active)open(i,false);q("caption").textContent=altFor(i);if(!mediaDialog.open)mediaDialog.showModal();enlarge(false);}
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 function showDetail(i){
+ q("panel").classList.toggle("compare-beak",i===4||i===39);
  const p=plates[i+1];
  q("extra").hidden=!p||!!p.after&&!solved(clues[i]);if(!p)return;
  q("detail").src=p.url;q("detail-label").textContent=p.label+" ↗";
@@ -932,7 +933,9 @@ function renderText(x){
  q("closeclue").setAttribute("aria-label",task?"Stäng berättelsen och gå tillbaka till korsordet":"Stäng frågan och gå tillbaka till korsordet");
  q("question-box").hidden=task;
  q("question").textContent=task?"":x.q;
- q("media-reading").textContent=q("readingtext").textContent;
+ const note=x.a==="RAVIN"?"Skäralids_____en":x.a==="KOL"?"Ur fältboken · CO₂":"";
+ q("field-note").hidden=!note;q("field-note").textContent=note;
+ q("media-reading").textContent=[q("readingtext").textContent,note].filter(Boolean).join(" ");
  q("media-question").textContent=q("question").textContent;
  q("onlyq").hidden=task;
  q("play").title=task?"Lyssna på berättelsen":"Lyssna på berättelsen och frågan";

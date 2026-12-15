@@ -3,8 +3,8 @@
  const $=id=>document.getElementById(id), modal=$("puzzle"),stage=$("p-stage"),tools=$("p-tools"),status=$("p-status");
  const {draw,woods,twig,fruit}=WinterCards;
  const book={
-  ISOLERING:{id:"tower",name:"Snötornet",place:"Vid sorkgången",text:"Täck sorkgången med de tre snöskivorna. Flytta bara den översta skivan. Du får använda stenen, men aldrig lägga en större skiva på en mindre.",done:"Nu har sorken ett snötäcke. Luften mellan snökornen bromsar värmeförlusten från marken. Det kallas isolering."},
-  LUND:{id:"pairs",name:"Trädens memory",place:"I gläntan",text:"Para ihop ett blad med en frukt från samma träd. Välj ett grönt och ett brunt kort. Hitta alla åtta par för att få korsordsordet.",done:"Alla åtta par är på plats! Tänk dig att du går in bland träden. En liten skog med lövträd kallas ofta en lund."},
+  ISOLERING:{id:"tower",name:"Snötornet",place:"Vid sorkgången",text:"Täck sorkgången med de tre snöskivorna. Flytta bara den översta skivan. Du får använda stenen, men aldrig lägga en större skiva på en mindre.",done:"Nu har sorken ett snötäcke. Luften mellan snökornen bromsar värmeförlusten så att sorken lättare håller värmen. Det kallas isolering."},
+  LUND:{id:"pairs",name:"Trädens memory",place:"I gläntan",text:"Para ihop ett blad med en frukt från samma träd. Välj ett grönt och ett brunt kort. Hitta alla åtta par för att få korsordsordet.",done:"Alla åtta par är på plats! Nu söker vi namnet på den lilla skogen. Den kallas en lund. Skogslinden är ett av träden i den."},
   NÄRINGSKEDJA:{id:"chain",name:"Vem åt vad?",place:"I skogsbrynet",text:"Ordna bilderna i fältboken. Pilen ska gå från det som blir uppätet till den som äter. Börja med växten.",done:"Gräs → åkersork → kattuggla är en näringskedja. I väven går flera sådana kedjor ihop. Följ pilarna från gräset så ser du flera vägar som energin kan ta."}
  };
  const species=[
@@ -170,7 +170,7 @@
   {text:"När snön smälte såg vi både fältharar och åkersorkar äta gräs.",links:["6:3","6:4"]},
   {text:"I rävens spillning hittade vi päls från båda. I ugglans spyboll låg ben från den mindre av dem.",links:["3:0","4:0","4:1"]},
   {text:"I maj åt frostfjärilens larver blad på båda trädslagen.",links:["7:5","8:5"]},
-  {text:"Den gulbröstade fågeln plockade och svalde en av larverna.",links:["5:2"]}
+  {text:"Talgoxen plockade en larv från bladet och svalde den.",links:["5:2"]}
  ];
  const required=observations.flatMap(row=>row.links);
  const isWeb=()=>s.id==="chain"&&s.level===2;

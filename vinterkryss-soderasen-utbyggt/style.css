@@ -268,3 +268,12 @@ body:has(#arcade[open]) .winter-edges,body:has(#arcade[open]) #clue-scrim{displa
 #arcade #arcade-intro{overflow-y:auto;display:block;max-height:calc(100% - 12px)}
 #arcade #arcade-intro[hidden],#arcade-story[hidden]{display:none!important}
 #board input:focus:not(:focus-visible){outline:none}#pattern input.fixed:focus-visible{outline-color:#227780}#cross{scroll-margin-block:14px}
+
+#field-note{font:700 1.16rem Georgia,serif;letter-spacing:.05em;color:#18443f;background:#edf5ef;border-radius:8px;padding:.55em .8em;overflow-wrap:anywhere}
+#panel.compare-beak .art{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:center;gap:6px}
+#panel.compare-beak .art :is(#media-open,#extra){grid-row:1;width:100%;min-width:0;padding:0;display:block}
+#panel.compare-beak #media-open{grid-column:1}
+#panel.compare-beak #extra{grid-column:2}
+#panel.compare-beak #extra img{display:block;width:100%;height:auto;object-fit:contain}
+#panel.compare-beak #detail-label{display:block;font-size:.78rem;text-align:center;padding:4px}
+#panel.compare-beak .image-description{grid-column:1/-1;grid-row:2}

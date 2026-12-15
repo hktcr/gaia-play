@@ -25,7 +25,7 @@ const FIELD=(()=>{
  '<path fill="#a74b2e" stroke="none" d="M0 0H200Q339 23 365 184L342 301Q329 361 195 460H0Z"/><path fill="#d87c4a" stroke="none" d="M0 0H204L321 119 188 85 43 159 0 236Z"/><circle cx="218" cy="136" r="36" fill="#40291f"/><circle cx="210" cy="124" r="9" fill="#fff"/><path fill="#344e50" stroke="#1b3133" stroke-width="8" d="M329 158Q549 146 604 360Q518 261 337 245L309 219Z"/><path stroke="#81908b" stroke-width="9" d="M357 177Q459 183 516 223"/><path fill="#d7a65a" stroke="#453930" stroke-width="8" d="M327 249Q500 268 593 142Q574 317 332 320Z"/><path stroke="#fff1bc" d="M364 282Q483 283 553 213"/><ellipse cx="365" cy="198" rx="12" ry="6" fill="#132827"/>');
  plates[40]=plates[5];plates[7]=plates[5];
  fig(23,"Knoppens skarvar","Förstoring av en avlång bokknopp med spetsiga, överlappande skyddsdelar.",'<path stroke="#65503d" stroke-width="50" d="M-12 430L195 331"/><path fill="#aa6232" d="M143 324Q183 199 657 63Q280 391 157 375Z"/><path fill="#d28c4c" stroke="#71432a" stroke-width="6" d="M165 374L267 291 189 277M268 350L341 234 242 239M358 301L405 183 301 203M436 242L477 147 399 153M508 190L555 108 489 124"/><path stroke="#f8d48d" d="M172 322L237 301M280 289L320 250M360 238L387 201M445 194L466 158"/>');
- fig(16,"Stam och kvist","En slät grå stam bakom en kvist med långa, smala och spetsiga bruna knoppar.",'<path stroke="none" fill="#898c89" d="M56 0H385L353 460H32Z"/><path stroke="none" fill="#b5b5a7" d="M120 0H287L225 460H76Z"/><path stroke="#616c69" d="M73 221Q173 189 199 227T310 255M96 214Q122 241 180 215"/><path stroke="#77513c" stroke-width="18" d="M70 470L494 178M338 286L349 220"/><path fill="#be743c" d="M480 179Q525 123 663 65Q525 195 485 193ZM344 244Q330 206 386 73Q388 201 354 246ZM248 351Q295 331 425 326Q270 389 248 351Z"/>',"#e6eddf");
+ fig(16,"Stam och kvist","En slät grå stam bakom en kvist med långa, smala och spetsiga bruna knoppar.",'<path stroke="none" fill="#898c89" d="M12 0H438L392 460H0Z"/><path stroke="none" fill="#b5b5a7" d="M65 0H312L255 460H30Z"/><path stroke="#616c69" d="M73 221Q173 189 199 227T310 255M96 214Q122 241 180 215"/><path stroke="#77513c" stroke-width="18" d="M185 470L494 178M362 303L349 220"/><path fill="#be743c" d="M480 179Q525 123 663 65Q525 195 485 193ZM344 244Q330 206 386 73Q388 201 354 246ZM301 362Q336 344 453 329Q353 389 301 362Z"/>',"#e6eddf");
  fig(54,"Öppningen","En mörk öppning med en ljus kant i en gammal stam.",bark+'<path stroke="#e8b779" stroke-width="23" fill="#242c29" d="M229 225C258 7 541 73 470 281Q455 352 364 363Q211 370 229 225Z"/><path stroke="#88603e" stroke-width="9" d="M257 167Q405 12 477 207"/>');
  fig(28,"Kärlet från sidan","Ett ljust, tunt islock flyter på vattnet i ett kärl. Vattnet under locket är fortfarande flytande.",'<path fill="#abcfda" stroke="none" d="M165 144H555L515 401H201Z"/><path fill="#fffef2" d="M162 125Q347 85 559 125L552 165Q355 200 168 165Z"/><ellipse cx="360" cy="124" rx="198" ry="35" fill="#e2f5f3"/><path stroke-width="8" d="M149 63L198 404Q361 431 522 404L571 63"/><ellipse cx="360" cy="63" rx="211" ry="33"/><path stroke="#fff" stroke-width="12" d="M208 210L228 364M304 129L352 117 385 131 464 118"/>',"#dce7e1");
  fig(43,"Mät spåren","Spåren går åt höger. Två mindre avtryck följs av två längre på ungefär 7,5 cm vardera. Skalan visar 10 cm.",
@@ -75,13 +75,13 @@ const FIELD=(()=>{
  const salt='<path fill="#fefdf3" stroke="#517686" stroke-width="2.5" d="M-12 -7L-4 -14 12 -13 12 4 4 11H-12Z"/><path fill="#a5cad2" stroke="none" d="M5 -6L11 -11V4L5 10Z"/><path stroke="#7896aa" stroke-width="2" d="M-11 -7H4L11 -13 M4 -7V10"/>';
  primary(63,null,"Ett glas med klart saltvatten och ett fat med små kantiga kristaller där en droppe har torkat.",table+at(180,32,glass)+'<ellipse cx="512" cy="332" rx="173" ry="49" fill="#72939c" stroke="none"/><ellipse cx="508" cy="314" rx="172" ry="55" fill="#f2eadc"/><ellipse cx="508" cy="314" rx="133" ry="35" fill="#cfdcdb" stroke="#9caeaa"/>'+each(13,i=>at(421+i*37%170,304+i*29%25,salt,.6+(i%3)*.26,i*31)),pale);
  const sand='<path stroke="none" fill="#c59057" d="M-91 266L-31 274 23 259 90 267 87 303Q0 332 -88 303Z"/>'+each(60,i=>at(-81+i*51%162,273+(i*29%32),'<ellipse rx="5" ry="4" stroke="none" fill="'+["#ecd099","#72503e","#93603a"][i%3]+'"/>',.7+i%4*.18,i*43));
- primary(64,"Före smältning","Två glas. Till vänster syns sand på botten. Till höger är vattnet klart trots att det innehåller salt.",table+at(183,33,glass+sand)+at(532,33,glass),pale);
+ primary(64,"Snön innan ni smälte den","Två burkar. Till vänster syns sand på botten. Till höger är vattnet klart trots att det innehåller salt.",table+at(183,33,glass+sand)+at(532,33,glass),pale);
  // Field observations and scale models. Numbering follows the field book (one based).
  const useDetail=id=>{const p=plates[id];Object.assign(DATA.clues[id-1],{img:p.url,alt:p.alt});delete plates[id]};
  useDetail(16);
  plates[54].label="I dag · det tomma hålet";
  plates[54].alt="I dag syns en öppning i stammen. Ingen fågel syns till.";
- plates[5].label="Se näbbspetsarna";
+ plates[5].label="Från sidan";
  plates[58].label="Jämför grupperna";
  DATA.clues[57].img=svg(each(16,i=>at(122+i%4*158,73+Math.floor(i/4)*103,wood)),pale);
  DATA.clues[57].alt="Sexton likadana vedbitar, ordnade i fyra rader.";
@@ -95,5 +95,20 @@ const FIELD=(()=>{
  reveal[54]="Förra våren såg ni en hackspett. I dag ser ni hålet.";
  reveal[52]="Samma startfart · längre bromssträcka på is";
  reveal[53]="Gräs → åkersork → kattuggla";
+ plates[40]={...plates[5],label:"Från sidan"};
+ plates[7]={...plates[5],label:"Från sidan"};
+ const profile=(cx,dy)=>at(cx,40,
+  '<path fill="#7899a8" d="M-146 295L-145 148Q-138 34 -41 34Q55 34 78 148L69 259L125 316H-145Z"/>'+
+  '<path fill="#fff5df" stroke="none" d="M-141 300Q-87 173 74 158L69 258L124 315H-144Z"/>'+
+  '<path fill="#314e55" d="M68 142L159 162L70 173Z"/>'+
+  '<path d="M-135 '+(141+dy)+'Q-63 '+(151+dy)+' 15 '+(151+dy)+'L67 '+(151+dy)+'" fill="none" stroke="#152b35" stroke-width="17"/>'+
+  '<circle cx="10" cy="151" r="20" fill="#dac5a3"/><circle cx="10" cy="151" r="15" fill="#16262b"/><circle cx="15" cy="145" r="4" fill="white" stroke="none"/>');
+ primary(36,"I närbild","Din teckning till vänster har ett streck genom ögat. På din kompis teckning ligger strecket ovanför ögat.",profile(178,0)+profile(540,-44)+label(178,414,"Din bild")+label(540,414,"Din kompis bild"),pale);
+ const vessel=(x,h)=>at(x,298,
+  '<rect x="-106" y="-66" width="212" height="189" rx="14" fill="#e5f1ef"/><path fill="#74b4cb" d="M-95 -8H95V108H-95Z"/>'+
+  '<rect x="-116" y="-82" width="232" height="20" rx="6" fill="#486367"/>'+
+  '<rect x="-115" y="'+(-82-h)+'" width="230" height="'+h+'" rx="6" fill="#fff" stroke="#779cab"/>'+
+  each(5,j=>'<circle cx="'+(-82+40*j)+'" cy="-101" r="4" stroke="none" fill="#bed7e4"/>'));
+ primary(14,null,DATA.clues[13].alt,vessel(186,46)+vessel(534,143)+label(186,140,"Tunnare lager")+label(534,49,"Tjockare lager"),"#d4e7eb");
  return {plates,routes,reveal};
 })();

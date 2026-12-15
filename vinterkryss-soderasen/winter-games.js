@@ -12,8 +12,8 @@
  const games={
   "EKORRE":{mode:"maze",name:"Tillbaka till tallen",title:"Tre gömmor i snön",scene:"Vinterarkad · Tallskogen",intro:"Hitta tre nötter och ta dig hem till tallen med gul vimpel. Akta dig för de två mårdarna! Om ni möts förlorar du ett liv och får börja om vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
   "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på Kör eller mellanslag för att sätta fart. Tryck igen för att bromsa.",action:"Kör",unit:"Stopp"},
-  "NÖTVÄCKA":{mode:"forest",name:"Samla vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Samla minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
-  "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Fånga minst fem larver, väj för stenarna och gå upp till ytan för att hämta luft.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
+  "NÖTVÄCKA":{mode:"forest",name:"Samla vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Nå målet med minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
+  "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Samla minst fem larver och ta dig hela vägen till mål. Undvik stenarna och hämta luft vid ytan.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
  let best=0;
@@ -345,8 +345,9 @@
   }
   if(forest){
    g.save();g.translate(220,48);g.scale(.64,.64);art.hawk(g,0,0,0,true);g.restore();
-   g.save();g.translate(86,52);g.scale(1.09,1.09);art.nuthatch(g,0,0);g.restore();
-   q("plumage").textContent="Känn igen sparvhöken på de rundade vingarna och den långa, tvärbandade stjärten.";
+   g.save();g.fillStyle="#795a41";g.fillRect(41,0,16,96);
+   g.translate(74,42);g.rotate(Math.PI/2);g.scale(.89,.89);art.nuthatch(g,0,0);g.restore();
+   q("plumage").textContent="Se hur den lilla fågeln klättrar med huvudet nedåt. Sparvhöken har en lång, tvärbandad stjärt.";
   }else{
    g.save();g.translate(80,39);g.scale(1.16,1.16);art.dipper(g,0,0);g.restore();
    g.beginPath();g.moveTo(5,38);g.quadraticCurveTo(46,45,87,39);g.lineTo(154,39);g.strokeStyle="#50848c";g.lineWidth=2;g.stroke();
@@ -382,7 +383,7 @@
    if(state.won&&state.collected.size>=state.p.target){
     const solved=key.toLocaleLowerCase("sv");confirmed=true;
     const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);
-    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du hittade alla tre nötter och hann hem till tallen. ":"Vid samma fart behövde du bromsa tidigare på isen. I spelet är friktionen mindre där än på gruset. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
+    const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du hittade alla tre nötter och hann hem till tallen. ":"Vid samma fart behövde du bromsa tidigare på isen. I sista åket ökade farten och flaggorna flyttades. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
     note(score+"Skriv ordet "+solved+".");
     panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till ordet");
    }else panel("lost","Försök igen",state.reason,"Starta om");

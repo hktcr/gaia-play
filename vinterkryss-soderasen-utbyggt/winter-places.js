@@ -175,6 +175,18 @@
    const q=(t*4+.26*j)%1;oval(c,s.x-48-q*68,y-26*Math.sin(q*3.14),4*(1-q),3*(1-q),s.level?"#edf7ff":"#755039");
   }
   poly(c,[s.x-10,y+13,s.x,y+27,s.x+10,y+13],pine,cream,2);
+  if(s.brake!=null){
+   const base=y+44, size=w/h<1?26:19;
+   poly(c,[s.brake,base,s.x,base],null,"#163e43",5);
+   for(const [x,txt,side] of [[s.brake,"Bromsstart",-1],[s.x,"Stopp",1]]){
+    if(side===1&&s.v>0)continue;
+    poly(c,[x,base-11,x,base+11],null,"#163e43",6);
+    const half=size*(side===1?1.8:3.4),cx=Math.max(half,Math.min(w-half,x+side*half));
+    box(c,cx-half,y-116,2*half,1.55*size,"#163e43");
+    label(c,txt,cx,y-116+size*1.08,size,cream);
+    poly(c,[x,y-116+1.55*size,x,y-40],null,"#163e43",3);
+   }
+  }
   if(s.run==="ready"||s.run==="result"){
    const note=s.run==="result"?(s.success?"Inom fältet!":s.brake===null?"Tryck igen för att bromsa":s.x<level.goal?"Bromsa senare":"Bromsa tidigare"):"Starta när du är redo";
    const size=w/h<1?38:25;
