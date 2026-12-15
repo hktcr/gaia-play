@@ -496,7 +496,7 @@ function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 q("extra").onclick=()=>{const j=st.active===6?4:2;q("sceneimg").src=photo(j);q("sceneimg").alt=descriptions[j];mediaDialog.showModal()};
 document.addEventListener("keydown",ev=>{
- if(!clueOpened||ev.defaultPrevented||mediaDialog.open||q("overview").open)return;
+ if(!clueOpened||ev.defaultPrevented||mediaDialog.open||q("arcade").open||q("overview").open)return;
  if(ev.key==="Escape"){ev.preventDefault();closeClue(true);return;}
  if(ev.key!=="Tab"||!document.body.classList.contains("clueOverlay"))return;
  const panel=q("panel"), tabs=[...panel.querySelectorAll("button,input,select,summary,a[href],[tabindex]")].filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length);
@@ -538,6 +538,7 @@ q("random").onclick=()=>{
  if(pool.length)open(clues.indexOf(pool[Math.floor(Math.random()*pool.length)]),true);
  else open(clues.findIndex(x=>!solved(x)),true);
 };
+window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("Lyssna","");});
 q("play").onclick=()=>{if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
 q("restart").onclick=()=>{narration.currentTime=0;if(narration.paused)buttonListen.click()};
 q("speed").onclick=()=>{const rate=narration.playbackRate===1?0.8:narration.playbackRate<1?1.15:1;narration.defaultPlaybackRate=narration.playbackRate=rate;q("speed").textContent=String(rate).replace(".",",")+"×"};
@@ -585,6 +586,6 @@ fullscreen.onclick=async()=>{
  document.body.classList.add("expandview");syncFullscreen();
 };
 document.addEventListener("fullscreenchange",syncFullscreen);
-document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&document.body.classList.contains("expandview")&&!mediaDialog.open&&!q("overview").open){document.body.classList.remove("expandview");syncFullscreen();fullscreen.focus();}});
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&document.body.classList.contains("expandview")&&!mediaDialog.open&&!q("arcade").open&&!q("overview").open){document.body.classList.remove("expandview");syncFullscreen();fullscreen.focus();}});
 syncFullscreen();
 st.fit=true;syncBoardControls();closeClue();
