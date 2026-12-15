@@ -134,3 +134,6 @@ body.awaiting-clue .map{width:min(100%,1040px);margin-inline:auto}
 #panel[hidden]{display:none!important}
 #closeclue{display:block;margin:4px 0 10px auto;min-height:36px}
 .workspace button:disabled{opacity:.45;cursor:default}
+
+#organism-lead { color:var(--muted); margin:6px 0; font-size:.94rem; line-height:1.45 }
+@media (max-width:700px){#panel #preview{height:clamp(112px,28vh,215px)} #panel .actions button { min-height:40px }}
