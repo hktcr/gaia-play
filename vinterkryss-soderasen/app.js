@@ -12,6 +12,7 @@ const scenes={
 };
 const sceneStories={"bock": "Du går in mellan de grå bokstammarna. Några snabba slag hörs högt upp. Längre ner mellan träden hör du bäcken. Här finns spår efter både det som lever nu och det som väntar på våren.", "back": "Vid bäcken knastrar isen nära kanten. Något mörkt rör sig på en sten. Innan du hinner titta ordentligt försvinner det ner i vattnet. Du hukar dig och försöker se var det kommer upp.", "forrad": "Du följer små märken till en gammal stam. Där står ett frö på högkant, fastkilat i en spricka. Varför skulle någon lägga mat just här?", "kotte": "Under en gran knäpper det till. En kotte faller och slår mot snön. Mellan grenarna arbetar en fågel med en kotte. Den hittar något du knappt ser.", "sno": "Från stigen ser du en rad märken i snön. De närmaste är skarpa, de längre bort nästan utsuddade. Vem har passerat här, och vad skulle du behöva se innan du vågar svara?", "ved": "Bakom den fallna boken droppar smältvatten. Du hukar dig och ser en hård ticka på veden. Trädet växer inte längre, men här finns både föda och skydd åt annat liv."};
 const sources={
+  radjurBeta:["SLU · Rådjurets föda under året","https://www.slu.se/om-slu/organisation/institutioner/vilt-fisk-miljo/vara-forskningsomraden/manadens-hjortmat/manadens-hjortmat--hela-aret/"],
   waterphase:["SMHI · Vattnets övergångar till olika faser","https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser"],
   solution:["OpenStax · Solutions and Colloids","https://openstax.org/books/chemistry-2e/pages/11-introduction"],
   cellBio:["OpenStax · Energy and Metabolism","https://openstax.org/books/biology-2e/pages/6-1-energy-and-metabolism"],
@@ -70,17 +71,22 @@ buttonListen.addEventListener("click",async()=>{
 narration.addEventListener("ended",()=>audioState("Lyssna igen","Uppläsningen är slut"));
 narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte hämtas."));
 
-const {clues,width,height}=DATA, key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
+const {clues,width,height}=DATA, key="vinterspor:soderasen:v4", r10Key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
 const st={values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
 let clueOpened=false, lastClueControl=null;
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
 try {
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
- let old=read(key);
+ const newest=read(key), imported=!newest&&read(r10Key), old=newest??imported;
  if(old && typeof old==="object") {
    st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
+   if(imported){
+     for(const k of DATA.removed_r10_cells??[])delete st.values[k];
+     for(const i of [28,40]){delete st.drafts[i];delete st.hints[i];}
+     st.solved=st.solved.filter(i=>i!==28&&i!==40);
+   }
    st.active=Number.isInteger(old.active)&&clues[old.active]?old.active:0;
  } else {
    const previous=read(prevKey), legacy=previous?null:read(legacyKey), prior=previous??legacy;
@@ -296,7 +302,7 @@ function open(i,scroll=false){
  q("preview").src=photo(i);q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=!["back","sno","bock"].includes(x.scene)||matchMedia("(prefers-reduced-motion: reduce)").matches;
  q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0];
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
- q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent=x.q;q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&i!==56);q("art-note").textContent="Illustration. Använd talen i frågan.";
+ q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent=x.q;q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&i!==56);q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
 
   showStory(x.scene);q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
  wordView(x);q("caption").textContent=x.q;
@@ -311,8 +317,8 @@ function open(i,scroll=false){
 q("answer").addEventListener("submit",e=>{
  e.preventDefault();const x=clues[st.active], chars=coords(x).map(k=>st.values[k]??"");
  if(isGameLocked(x)){say(q("feedback"),"Klara minispelet först.");q("game-start").focus();return;}
- if(chars.join("")!==x.a){say(q("feedback"),describeWrong(x,chars),false);wordView(x);return;}
- acceptWord(x);hintView(x);say(q("feedback"),"Rätt! Hela ordet stämmer.",true);
+ if(chars.join("")!==x.a){say(q("feedback"),describeWrong(x,chars),false);wordView(x);q("feedback").scrollIntoView({block:"nearest"});return;}
+ acceptWord(x);hintView(x);say(q("feedback"),"Rätt! Hela ordet stämmer.",true);q("feedback").scrollIntoView({block:"nearest"});
 });
 q("checkall").onclick=()=>{q("overview").close();showBoard(true);
  for(const [i,x] of clues.entries())if(!isGameLocked(x)&&spelling(x)===x.a)if(!st.solved.includes(i))st.solved.push(i);
@@ -341,7 +347,7 @@ function showBoard(on){
 }
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
-q("writegrid").onclick=()=>{const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"nearest"});el?.focus({preventScroll:true});};
+q("writegrid").onclick=()=>{const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
 for(const [i,x] of numberOrder) q("choose-word").add(new Option(x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title,String(i)));
 q("choose-word").onchange=()=>{if(q("choose-word").value==="")return;lastClueControl=q("choose-word");open(Number(q("choose-word").value),true);q("question-title").focus({preventScroll:true})};
 q("fit").onclick=()=>{st.fit=!st.fit;q("fit").setAttribute("aria-pressed",String(st.fit));q("fit").textContent=st.fit?"Förstora":"Visa hela";redrawSize();revealWord()};
@@ -416,14 +422,14 @@ q("closemenu").onclick=()=>{q("overview").close();if(st.filter&&clues[st.active]
 q("overview").onclose=()=>{if(st.filter&&clues[st.active].scene!==st.filter){st.filter="";q("scene").value="";refresh()}};
 q("help").onclick=()=>{const x=clues[st.active], limit=(x.hints??[x.hint]).length, n=Number(st.hints[st.active]??0);if(n>=limit)return;st.hints[st.active]=n+1;hintView(x);save();const p=q("hintstack").lastElementChild;p?.setAttribute("tabindex","-1");p?.focus({preventScroll:true});p?.scrollIntoView({block:"nearest"});};
 const supportAudio=new Audio();
-function stopSupport(){supportAudio.pause();q("supportplay").setAttribute("aria-label","Lyssna på lästexten");q("supportplay").textContent="▶";q("scene-play").textContent="▶";q("scene-play").setAttribute("aria-label","Lyssna på berättelsen");}
+function stopSupport(){supportAudio.pause();q("supportplay").setAttribute("aria-label","Lyssna på lästexten");q("supportplay").textContent="Lyssna på lästexten";q("scene-play").textContent="Lyssna på berättelsen";q("supportplay").setAttribute("aria-pressed","false");q("scene-play").setAttribute("aria-pressed","false");q("scene-play").setAttribute("aria-label","Lyssna på berättelsen");}
 supportAudio.addEventListener("ended",stopSupport);
 async function playSupport(btn,src,label){
  if(!src)return;
  const same=supportAudio.getAttribute("src")===src;
  if(!supportAudio.paused&&same){stopSupport();return;}
  stopSupport();narration.pause();if(!same)supportAudio.src=src;
- try{if(!await window.winterAudio.playVoice(supportAudio,src))return;btn.setAttribute("aria-label","Pausa "+label);btn.textContent="Ⅱ";}
+ try{if(!await window.winterAudio.playVoice(supportAudio,src))return;btn.setAttribute("aria-label","Pausa "+label);btn.textContent="Pausa "+label;btn.setAttribute("aria-pressed","true");}
  catch{say(q("feedback"),"Ljudet gick inte att spela.");}
 }
 q("supportplay").onclick=()=>playSupport(q("supportplay"),clues[st.active].supportClip,"lästexten");

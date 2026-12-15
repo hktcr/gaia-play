@@ -244,3 +244,37 @@ body.clueOverlay .clue-sheet .body{min-width:0;width:100%;max-width:660px;paddin
  #question-meta{font-size:.72rem}
  #reading{margin-top:11px}
 }
+
+/* R12: grafikerpanelens hierarki. Frågan ramar in läsningen; svaret har en egen lugn yta. */
+.wordbar{grid-template-columns:minmax(0,1fr) max-content max-content}
+.to-answer{background:#e8f0e7;border:1px solid #c9dacc;min-height:43px;white-space:nowrap}
+body.clueOverlay .clue-sheet{grid-template-columns:minmax(0,43fr) minmax(0,57fr);gap:clamp(22px,3vw,40px);padding:clamp(16px,2.1vw,30px)}
+body.clueOverlay .clue-sheet .art{max-width:620px;width:100%;justify-self:center}
+body.clueOverlay .clue-sheet .body{max-width:700px}
+.question-block{margin-top:12px}
+.section-bar{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:29px;flex-wrap:wrap}
+.eyebrow{font-size:.76rem;line-height:1.25;color:#3c6558;font-weight:720;letter-spacing:.065em;text-transform:uppercase}
+.question-audio{display:flex;align-items:center;gap:3px;flex-wrap:wrap}
+.listen-button{border:1px solid #c6d6c9;background:#f8fbf6;color:#164f49;font-size:.81rem;min-height:44px;padding:4px 10px;display:inline-flex;gap:6px}
+.listen-button::before,#play.listen-button::before{content:"";width:.9em;height:.9em;background:currentColor;clip-path:polygon(15% 3%,90% 50%,15% 97%)}
+.listen-button[aria-pressed="true"]::before,#play.listen-button[aria-pressed="true"]::before{clip-path:polygon(10% 0,40% 0,40% 100%,10% 100%,10% 0,60% 0,90% 0,90% 100%,60% 100%,60% 0)}
+#question{margin:4px 0 11px;font-size:clamp(18px,1.43vw,22px);max-width:66ch}
+#reading,#reading:has(.listen-mini:not([hidden])){padding:10px clamp(13px,1.5vw,20px) 13px;font-size:clamp(17px,1.28vw,20px);line-height:1.5;margin:10px 0}
+#readingtext{max-width:64ch;margin-top:3px}
+#scene-label{margin-top:13px;border:1px solid #dfe6dd;background:#f4f6ee}
+#answer{margin:12px 0 0;padding:10px clamp(11px,1.3vw,18px) 12px;border:1px solid #d7e1d7;border-radius:10px;background:#fffefa}
+.answer-actions,.after-answer{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.answer-actions #help{color:#335744;border:1px solid #cbd9ce;background:#f3f6ed}
+#feedback:empty{display:none}
+#feedback:not(:empty){margin-top:5px}
+#pattern input{scroll-margin-block:72px 15px}
+#panel{scroll-padding-top:72px}
+@media (max-width:890px) and (orientation:portrait),(max-width:700px){
+ body.clueOverlay .clue-sheet{grid-template-columns:minmax(0,1fr);gap:12px;padding:12px clamp(13px,4vw,25px)}
+ body.clueOverlay .clue-sheet .art{position:relative;top:0}
+ body.clueOverlay #panel .clue-sheet #preview{max-height:min(28dvh,310px);height:auto!important;object-fit:contain}
+ .wordbar {gap:4px;padding-inline:5px}
+ .wordbar .turns button{min-width:31px;width:31px}
+ #closeclue,.to-answer{font-size:.76rem;padding-inline:6px}
+ #question-meta{font-size:.69rem}
+}
