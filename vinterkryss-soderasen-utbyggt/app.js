@@ -722,6 +722,8 @@ window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("
 function renderText(x){
  q("readingtext").textContent=safeText(x.short||x.reading);
  const task=gates.has(x);
+ q("scene-label").hidden=task;
+ q("closeclue").setAttribute("aria-label",task?"Stäng berättelsen och gå tillbaka till korsordet":"Stäng frågan och gå tillbaka till korsordet");
  q("question-box").hidden=task;
  q("question").textContent=task?"":safeText(x.ask||x.q);
  q("onlyq").hidden=task;

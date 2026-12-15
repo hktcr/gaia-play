@@ -58,7 +58,7 @@
 .foodcard span{font-size:clamp(11px,1.9vw,16px);font-weight:700}
 .foodcard[aria-pressed=true]{outline:3px solid #c75c2f;transform:translateY(-6px);background:#fff0c8}
 .foodcard:disabled{opacity:1;background:#eff7dd}
-.p-arrow{font:800 clamp(16px,2.5vw,30px)/1 system-ui;flex-shrink:0}
+.p-arrow{pointer-events:none;align-self:center;justify-self:center;width:max-content;font:800 clamp(16px,2.5vw,30px)/1 system-ui;flex-shrink:0}
 #puzzle .p-ghost{position:fixed;z-index:5;pointer-events:none;transform:translate(-50%,-55%) rotate(-4deg);filter:drop-shadow(0 6px 7px #243a4180);opacity:.94;max-width:none}
 .p-complete{text-align:center;padding:16px 10px;background:#e9f0e2;border-radius:15px}
 .p-prize{display:flex;align-items:center;justify-content:center;gap:8px;margin:0 auto 13px}

@@ -208,6 +208,11 @@
  });
  stage.addEventListener("keydown",e=>{
   const i=e.target.closest("[data-pick]");if(!i)return;
+  if(s.id==="chain"&&s.level===1&&window.matchMedia?.("(max-width:415px)").matches){
+   const grid={ArrowLeft:[-1,0,3,-1],ArrowRight:[1,-1,-1,2],ArrowUp:[-1,-1,1,0],ArrowDown:[3,2,-1,-1]};
+   const j=grid[e.key]?.[+i.dataset.pick];if(j==null)return;
+   e.preventDefault();if(j>=0)stage.querySelector('[data-pick="'+j+'"]')?.focus();return;
+  }
   const delta={ArrowLeft:-1,ArrowRight:1,ArrowUp:-4,ArrowDown:4}[e.key];if(!delta)return;
   e.preventDefault();let j=+i.dataset.pick+delta;
   while(j>=0&&j<8){const b=stage.querySelector('[data-pick="'+j+'"]');if(b&&!b.disabled){b.focus();break}j+=delta}

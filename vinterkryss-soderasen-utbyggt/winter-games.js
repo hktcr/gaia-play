@@ -378,7 +378,7 @@
     const before=best;best=Math.max(best,state.collected.size);onWin?.(key,best);
     const score=trails.isTrail(state.mode)?(state.mode==="maze"?"Du hittade alla tre nötter och hann hem till tallen. ":"Vid samma fart behövde du bromsa tidigare på isen. I spelet är friktionen mindre där än på gruset. "):state.collected.size+" av "+state.p.items.length+" "+games[key].unit.toLocaleLowerCase("sv")+". "+(best>before?"Nytt personbästa! ":"Personbästa "+best+". ");
     note(score+"Skriv ordet "+solved+".");
-    panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till frågan");
+    panel("won","Ordet är "+solved,score+"Skriv in ordet själv när du kommer tillbaka.","Tillbaka till ordet");
    }else panel("lost","Försök igen",state.reason,"Starta om");
   }else frame=requestAnimationFrame(tick);
  }
