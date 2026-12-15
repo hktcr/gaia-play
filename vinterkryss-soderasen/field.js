@@ -1,7 +1,7 @@
 "use strict";
 const FIELD=(()=>{
  const routes={
-  klurigheter:{name:"Tre klurigheter",art:35,steps:[19,35,53],info:"Utan tidspress",desc:"Bygg i snö, para ihop blad och frukter och knyt ihop en näringsväv.",notes:["Du lämnar sorkgången. Under ett kalt träd ligger något som ser ut som en liten vinge.","Du stoppar ner kvisten i ryggsäcken. I skogsbrynet sticker det upp gräs ur snön."]},
+  klurigheter:{name:"Tre klurigheter",art:35,steps:[19,35,53],info:"Utan tidspress",desc:"Bygg i snö, para ihop blad och frukter och knyt ihop en näringsväv.",notes:["Du lämnar sorkgången. Under ett kalt träd ligger något som ser ut som en liten vinge.","Du tar ett foto av kvisten. I skogsbrynet sticker det upp gräs ur snön."]},
   arkad:{name:"Vinterarkaden",art:31,steps:[20,31,52,1],info:"Fyra banor",desc:"Från frögömmorna i skogen till en öppen fåra i Skärån.",notes:["Något kilar förbi på andra sidan stammen. Fyra små avtryck syns i snön.","Nedanför tallen korsas spåren av en annan rad tassavtryck. Den leder ner till isen.","Du följer isranden tills du hör bruset från forsen."]},
   first:{name:"Första spåren",art:2,steps:[2,19,17],info:"Börja här",desc:"Räkna frön och bygg snötornet.",notes:["Ett frö faller i snön. Vad gör snön med värmen i marken?","Tillbaka vid förrådet. Den här gången söker vi en andel i procent."]},
   water:{name:"Följ vattnet",art:34,steps:[34,62,47,61],info:"Fyra korsande ord",desc:"Från snö på stenen till droppar på glaset.",notes:["Snön blev vatten. Vad händer med vattnet på din våta vante?","Vanten torkar långsamt i stugan. Ute i bäcken dyker en fågel gång på gång. Hur håller den sig varm?","Från bäcken går du in i fågelgömslet. Du lutar dig mot den kalla rutan för att se vart fågeln tog vägen."]},
@@ -76,5 +76,24 @@ const FIELD=(()=>{
  primary(63,null,"Ett glas med klart saltvatten och ett fat med små kantiga kristaller där en droppe har torkat.",table+at(180,32,glass)+'<ellipse cx="512" cy="332" rx="173" ry="49" fill="#72939c" stroke="none"/><ellipse cx="508" cy="314" rx="172" ry="55" fill="#f2eadc"/><ellipse cx="508" cy="314" rx="133" ry="35" fill="#cfdcdb" stroke="#9caeaa"/>'+each(13,i=>at(421+i*37%170,304+i*29%25,salt,.6+(i%3)*.26,i*31)),pale);
  const sand='<path stroke="none" fill="#c59057" d="M-91 266L-31 274 23 259 90 267 87 303Q0 332 -88 303Z"/>'+each(60,i=>at(-81+i*51%162,273+(i*29%32),'<ellipse rx="5" ry="4" stroke="none" fill="'+["#ecd099","#72503e","#93603a"][i%3]+'"/>',.7+i%4*.18,i*43));
  primary(64,"Före smältning","Två glas. Till vänster syns sand på botten. Till höger är vattnet klart trots att det innehåller salt.",table+at(183,33,glass+sand)+at(532,33,glass),pale);
+ // Field observations and scale models. Numbering follows the field book (one based).
+ const useDetail=id=>{const p=plates[id];Object.assign(DATA.clues[id-1],{img:p.url,alt:p.alt});delete plates[id]};
+ useDetail(16);
+ plates[54].label="I dag · det tomma hålet";
+ plates[54].alt="I dag syns en öppning i stammen. Ingen fågel syns till.";
+ plates[5].label="Se näbbspetsarna";
+ plates[58].label="Jämför grupperna";
+ DATA.clues[57].img=svg(each(16,i=>at(122+i%4*158,73+Math.floor(i/4)*103,wood)),pale);
+ DATA.clues[57].alt="Sexton likadana vedbitar, ordnade i fyra rader.";
+ const label=(x,y,t)=>'<text x="'+x+'" y="'+y+'" text-anchor="middle" stroke="none" font-family="sans-serif" font-size="27" font-weight="bold" fill="#193e47">'+t+'</text>';
+ const liquid='<path d="M76 70L106 393H614L644 70" fill="#f5fcfc" stroke="#436377" stroke-width="9"/><path d="M92 193H628L609 388H111Z" fill="#9dcedc" stroke="none"/>';
+ fig(44,"Titta vid vattenlinjen","En isbit flyter med en liten del ovanför vattnet. En sten ligger på botten.",liquid+'<path d="M177 177H323V327H177Z" fill="#e8f7f8" stroke="#548098"/><path d="M91 193H629" stroke="#337598" stroke-dasharray="12 9"/><path d="M403 381L388 352L417 304L483 299L538 352L529 381Z" fill="#73685f" stroke="#504c4a"/>'+label(250,142,"Is")+label(460,272,"Sten"),pale);
+ fig(48,"Där foten möter stenen","Förstoring av en tå mot stenen. Pilen visar att energi överförs från den varmare tån till den kallare stenen.",'<path d="M0 297L113 235H565L720 280V460H0Z" fill="#96b3c6" stroke="none"/><path fill="#df9b61" d="M212 0H298L315 130Q515 120 569 235H146Q138 176 217 141Z"/><path d="M356 183V300M333 277L356 300L379 277" stroke="#6f2c18" stroke-width="13"/>'+label(479,74,"Varmare tå")+label(356,368,"Kallare sten"),pale,true);
+ fig(50,"I en grön växtcell","En kloroplast innehåller membran med klorofyll.",'<rect x="43" y="29" width="634" height="392" rx="52" fill="#d8e8ce"/><ellipse cx="339" cy="229" rx="224" ry="111" fill="#86b582"/>'+each(3,i=>each(4,j=>'<rect x="'+(192+111*i)+'" y="'+(187+j*23)+'" width="78" height="17" rx="8" fill="#22593b" stroke="none"/>'))+label(350,86,"Kloroplast")+label(351,389,"Klorofyll i membranen"),pale,true);
+ fig(52,"Lika fart före bromsningen","I spelets modell blir bromssträckan på is ungefär 4,6 gånger sträckan på grus från samma fart.",label(360,68,"Bromssträcka vid samma startfart")+label(128,170,"Grus")+label(128,303,"Is")+'<rect x="210" y="127" width="95" height="60" rx="8" fill="#ad7447"/><rect x="210" y="260" width="439" height="60" rx="8" fill="#7bb9d0"/><path d="M210 107V346"/>'+label(360,403,"Samma skala för båda åken"),pale,true);
+ fig(60,"Följ rävens väg","Starten ligger sju meter från boken. Räven går åtta meter tillbaka och passerar starten.",'<path stroke="#597167" d="M172 112V363M613 112V363" stroke-dasharray="5 11"/><path stroke="#31645b" stroke-width="11" d="M172 160H613L591 138M613 160L591 182"/><path stroke="#97521b" stroke-width="11" d="M613 293H109L131 271M109 293L131 315"/>'+label(172,88,"Start")+label(613,88,"Bok")+label(390,133,"7 m")+label(361,266,"8 m")+label(109,367,"Slut"),pale);
+ reveal[54]="Förra våren såg ni en hackspett. I dag ser ni hålet.";
+ reveal[52]="Samma startfart · längre bromssträcka på is";
+ reveal[53]="Gräs → åkersork → kattuggla";
  return {plates,routes,reveal};
 })();

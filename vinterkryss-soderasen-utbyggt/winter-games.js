@@ -12,7 +12,7 @@
  const games={
   "EKORRE":{mode:"maze",name:"Tillbaka till tallen",title:"Tre gömmor i snön",scene:"Vinterarkad · Tallskogen",intro:"Hitta tre nötter och ta dig hem till tallen med gul vimpel. Akta dig för de två mårdarna! Om ni möts förlorar du ett liv och får börja om vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
   "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på Kör eller mellanslag för att sätta fart. Tryck igen för att bromsa.",action:"Kör",unit:"Stopp"},
-  "NÖTVÄCKA":{mode:"forest",name:"Göm vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Samla minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
+  "NÖTVÄCKA":{mode:"forest",name:"Samla vinterförrådet",scene:"Vinterarkad · Bokskogen",intro:"Samla minst fem frön. Hoppa över grenarna och håll dig lågt när sparvhöken flyger förbi.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Frön",action:"Hoppa"},
   "STRÖMSTARE":{mode:"water",name:"Under isranden",scene:"Vinterarkad · Vinterbäcken",intro:"Fånga minst fem larver, väj för stenarna och gå upp till ytan för att hämta luft.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
@@ -358,6 +358,9 @@
   specimen(p);menu.scrollTop=0;
   cancel();bonus.hidden=p!=="intro"||trails.isTrail(games[key].mode);phase=p;menu.hidden=p==="running";q("arcade-phase").textContent=title;q("arcade-help").textContent=description;
   pause.hidden=p!=="running"&&p!=="paused";pause.textContent=p==="paused"?"Fortsätt":"Paus";
+  let easy=q("gentle-retry");
+  if(!easy){easy=document.createElement("button");easy.id="gentle-retry";easy.type="button";easy.textContent="Försök i halv fart";retry.after(easy);easy.onclick=()=>{calm=true;q("arcade-scene").textContent=games[key].scene+" · Lugnt tempo";fresh()};}
+  easy.hidden=p!=="lost"||calm;
   retry.hidden=p!=="won";go.textContent=button;for(const b of buttons)b.disabled=p!=="running";
   if(p==="running"){canvas.focus({preventScroll:true});frame=requestAnimationFrame(tick);}else{go.focus({preventScroll:true});}
  }

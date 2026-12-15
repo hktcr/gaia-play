@@ -12,6 +12,9 @@ const scenes={
 };
 const sceneStories={"bock": "Du går in mellan de grå bokstammarna. Några snabba slag hörs högt upp. Längre ner mellan träden hör du bäcken. Här finns spår efter både det som lever nu och det som väntar på våren.", "back": "Vid bäcken knastrar isen nära kanten. Något mörkt rör sig på en sten. Innan du hinner titta ordentligt försvinner det ner i vattnet. Du hukar dig och försöker se var det kommer upp.", "forrad": "Du följer små märken till en gammal stam. Där står ett frö på högkant, fastkilat i en spricka. Varför skulle någon lägga mat just här?", "kotte": "Under en gran knäpper det till. En kotte faller och slår mot snön. Mellan grenarna arbetar en fågel med en kotte. Den hittar något du knappt ser.", "sno": "Från stigen ser du en rad märken i snön. De närmaste är skarpa, de längre bort nästan utsuddade. Vem har passerat här, och vad skulle du behöva se innan du vågar svara?", "ved": "Bakom den fallna boken droppar smältvatten. Du hukar dig och ser en hård ticka på veden. Trädet växer inte längre, men här finns både föda och skydd åt annat liv."};
 const sources={
+  bark28:["Skogen · Bark","https://www.skogen.se/glossary/bark/"],
+  term28:["Rikstermbanken · Fasövergångar","https://www.rikstermbanken.se/termposter/1698/kondensation"],
+  filter28:["Royal Society of Chemistry · Filtrering","https://edu.rsc.org/download?ac=544673#page=14"],
   variables:["Science Buddies · Variabler i ett försök","https://www.sciencebuddies.org/science-fair-projects/project-variables/submission-001"],
   weather:["SMHI · Dagsmeja, töväder och blidväder","https://www.smhi.se/kunskapsbanken/meteorologi/sno--och-isfenomen/dagsmeja-tovader-och-blidvader"],
   insects:["Naturhistoriska riksmuseet · Skalbaggar","https://www.nrm.se/fakta-om-naturen/djur/insekter-och-spindeldjur/skalbaggar"],
@@ -20,8 +23,8 @@ const sources={
   waterphase:["SMHI · Vattnets övergångar till olika faser","https://www.smhi.se/kunskapsbanken/meteorologi/luftfuktighet/vattnets-overgangar-till-olika-faser"],
   solution:["OpenStax · Solutions and Colloids","https://openstax.org/books/chemistry-2e/pages/11-introduction"],
   cellBio:["OpenStax · Energy and Metabolism","https://openstax.org/books/biology-2e/pages/6-1-energy-and-metabolism"],
-  dissolved:["U.S. Geological Survey · Dissolved Oxygen and Water","https://www.usgs.gov/special-topics/water-science-school/science/dissolved-oxygen-and-water"],
-  energyBio:["OpenStax · Kinetic Energy and the Work-Energy Theorem","https://openstax.org/books/college-physics-2e/pages/7-2-kinetic-energy-and-the-work-energy-theorem"],
+  dissolved:["U.S. Geological Survey · Dissolved Oxygen and Water","https://www.usgs.gov/water-science-school/science/dissolved-oxygen-and-water"],
+  energyBio:["OpenStax · Energy Flow through Ecosystems","https://openstax.org/books/concepts-biology/pages/20-1-energy-flow-through-ecosystems"],
   rakne:["Räkneexemplen: talen är påhittade och kontrollerade", "#"],
   thermal:["OpenStax · Mechanisms of Heat Transfer","https://openstax.org/books/university-physics-volume-2/pages/1-6-mechanisms-of-heat-transfer"],
   friction:["OpenStax · Friction","https://openstax.org/books/university-physics-volume-1/pages/6-2-friction"],
@@ -85,7 +88,7 @@ function verdict(x,cs,i){
   if(tied.every(([a])=>a[i]===cs[i]))return true;
   return tied.some(([a])=>a[i]===cs[i])?null:false;
 }
-function result(s,ok=null){say(q("gridnote"),s,ok);say(q("feedback"),s,ok)}
+function result(s,ok=null){if(Object.values(alternatives[clues[st.active]?.a]||{}).some(m=>s.endsWith(m)))ok=null;say(q("gridnote"),s,ok);say(q("feedback"),s,ok)}
 const number=x=>x.i+(x.d?" lodrätt":" vågrätt");
 let shared=[], earned=[], returnIndex=-1, expandedText=false;
 let clueOpened=false, lastClueControl=null;
@@ -317,6 +320,7 @@ function pasteWord(e,at,grid){
  const status=q(grid?"gridnote":"feedback"),whole=word.length===ids.length, writes=[];
  if(blocked(x)){result(gateMessage(x));return;}
  if(!word)return;
+ const reply=alternative(x,word);if(reply){clearGridFeedback();result(reply);return;}
  if(whole)at=0;
  for(const c of word){
   if(!whole)while(ids[at]&&locked(cells.get(ids[at])))at++;
@@ -341,9 +345,35 @@ function cellFeedback(v, type=""){
 }
 function clearGridFeedback(){for(const k of feedbackKeys){const v=cells.get(k);if(v)cellFeedback(v);}feedbackKeys.clear();}
 function focusCurrent(){showBoard(true);if(currentTile()<30){zoomCentered(38);revealWord()}const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
+const alternatives={
+ TOLV:{"TRETTIOSEX":"36 är antalet frön fågeln hämtade. Hur många blev kvar?"},
+ RAVIN:{SPRICKDAL:"Ja, det är en sprickdal. Vilket kortare ord ingår i platsens namn?"},
+ FUKT:{VÄTA:"Väta beskriver också ytan. Här behöver vi substantivet som hör ihop med fuktig."},
+ MILDVÄDER:{TÖVÄDER:"Töväder är en bra tanke. Här söker vi ett ord på nio bokstäver som slutar på väder."},
+ FRYSNING:{STELNING:"Stelning är rätt slags övergång. För vatten söker vi här ordet som hör ihop med frysa."},
+ LIVSMILJÖ:{HABITAT:"Ja, habitat passar i sak. Vilket ord börjar med liv och betyder samma sak?"},
+ BETARE:{VÄXTÄTARE:"Ja, det är en växtätare. Sök det kortare ordet som hör ihop med att beta.",KONSUMENT:"Konsument stämmer, men beskriver också rovdjur. Vilket ord hör ihop med att beta?"},
+ KONDENSATION:{KONDENSERING:"Du har rätt om processen! Kondensering är också korrekt. I krysset behövs ordet som slutar på tion."},
+ LÖSNING:{BLANDNING:"Ja, det är en blandning. Vad heter den sort där saltet är jämnt fördelat?"},
+ FEMTON:{ETT:"En meter från start är rätt. Nu söker vi hela sträckan som räven har gått.",EN:"En meter från start är rätt. Hur lång är hela vägen?"},
+ NIO:{TOLV:"Räkna sträckorna mellan pinnarna. Vid den första pinnen har du ännu inte hoppat."},
+ LARVER:{LARV:"Du har hittat rätt stadium. Skriv ordet i plural."},
+ KLÖVAR:{KLÖV:"Det stämmer för en tå. Skriv ordet i plural."}
+};
+function alternative(x,word,typed=false){
+ for(const [alt,message] of Object.entries(alternatives[x.a]||{})){
+  if(alt===word)return message;
+  if(typed && word.length===x.a.length && alt.length>=word.length && [...word].every((v,j)=>v===alt[j] || (v===x.a[j]&&locked(cells.get(coords(x)[j])))) && word!==x.a)
+    return alt.length>word.length?"Tänkte du på "+alt.toLowerCase()+"? "+message:message;
+ }
+ return "";
+}
 function describeWrong(x, chars){
  if(blocked(x))return gateMessage(x);
- clearGridFeedback(); let right=0, wrong=0, missing=0;
+ clearGridFeedback();
+ const guidance=alternative(x,chars.join(""),true);
+ if(guidance)return guidance;
+ let right=0, wrong=0, missing=0;
  coords(x).forEach((k,i)=>{const v=cells.get(k), ch=chars[i];if(!ch){missing++;return;}const ok=verdict(x,chars,i);if(ok===null)return;if(ok)right++;else wrong++;if(!locked(v)){cellFeedback(v,ok?"position":"wrong");feedbackKeys.add(k);}});
  return [right+" på rätt plats",wrong+" fel",missing+" tomma rutor"].join(" · ")+(x.also?" Två ord är möjliga. Vid lika träff lämnas osäkra bokstäver omarkerade.":"");
 }
@@ -491,7 +521,7 @@ function open(i,scroll=false){
   q("noaudio").hidden=q("noaudio-dialog").hidden=!!track;
  const media=q("sceneimg").parentElement;
  if(media.dataset.index!==String(i)){q("sceneimg").src=photo(i);media.dataset.index=String(i);media.dataset.scene=x.scene;media.classList.remove("playing")}
- q("preview").src=photo(i);q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
+ q("preview").src=photo(i);q("preview").style.objectPosition=i===30?"75% 22%":"50% 50%";q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
  q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT")+" · "+scenes[x.scene][0];
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
  q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent="";q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&![16,54,55,56,57].includes(i));q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
@@ -679,7 +709,7 @@ function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 function showDetail(i){
  const p=plates[i+1];
- q("extra").hidden=!p;if(!p)return;
+ q("extra").hidden=!p||!!p.after&&!solved(clues[i]);if(!p)return;
  q("detail").src=p.url;q("detail-label").textContent=p.label+" ↗";
  q("extra").setAttribute("aria-label","Förstora · "+p.label);
  q("extra").onclick=()=>{q("sceneimg").src=p.url;q("sceneimg").alt=p.alt;q("caption").textContent=p.alt;mediaDialog.showModal();enlarge(false)};

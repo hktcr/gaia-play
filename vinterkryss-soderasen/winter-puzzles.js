@@ -21,7 +21,7 @@
  const treeName=id=>species[id][5];
  const orders=[["grass","hare","fox"],["birch","caterpillar","tit","hawk"]];
  const labels={grass:"Gräs",hare:"Hare",fox:"Räv",birch:"Björklöv",caterpillar:"Fjärilslarv",tit:"Talgoxe",hawk:"Sparvhök"};
- const posts=["Granen","Stenen","Sorkgången"],sizes=["","liten","mellanstor","stor"];
+ const posts=["Granen","Stenen","Sorkgången"],sizes=["","skiva 1","skiva 2","skiva 3","skiva 4"];
  const range=n=>Array.from({length:n},(_,i)=>i);
  function shuffle(arr){
   const copy=arr.slice();for(let j=copy.length-1;j;j--){const i=Math.floor(Math.random()*(j+1));[copy[i],copy[j]]=[copy[j],copy[i]]}
@@ -29,7 +29,7 @@
  }
  function init(k){
   const def=book[k],common={id:def.id,pick:-1,done:false,moves:0,log:[]};
-  if(def.id==="tower")return {...common,stacks:[[3,2,1],[],[]]};
+  if(def.id==="tower")return {...common,discs:3,stacks:[[3,2,1],[],[]]};
   if(def.id==="pairs"){
    const a=shuffle(range(count)),b=shuffle(range(count));
    if(a.every((v,i)=>v===b[i]))b.push(b.shift());
@@ -50,7 +50,7 @@
  }
  function refresh(focus=-1){
   stopDrag();
-  const def=book[key];stage.className="p-"+def.id;
+  const def=book[key];stage.className="p-"+def.id;stage.dataset.discs=s.discs||"";
   tools.replaceChildren();stage.replaceChildren();
   $("p-sub").textContent=def.place;
   $("p-title").textContent=def.name;
@@ -58,7 +58,7 @@
   $("p-story").hidden=s.id!=="tower"||s.done;
   if(!$("p-story").hidden&&$("p-reading").textContent!==$("readingtext").textContent)$("p-reading").textContent=$("readingtext").textContent;
   if(s.done&&!$("narration").paused)$("p-audio").click();
-  $("p-instruction").textContent=def.text;
+  $("p-instruction").textContent=s.discs===4?def.text.replace("tre snöskivorna","fyra snöskivorna"):def.text;
   if(s.done){
    $("p-instruction").textContent=def.done;
    $("p-meter").textContent="Klart ✓";
@@ -66,19 +66,20 @@
    const visual=s.id==="tower"?woods:s.id==="pairs"?species.map((a,i)=>'<div class="p-answerpair"><span>'+draw(a[0])+draw(a[1])+'</span>'+a[5]+'</div>').join(""):"";
    stage.innerHTML='<div class="p-prize '+s.id+'">'+visual+'</div><p>Ditt ord</p><strong>'+key.toLocaleLowerCase("sv")+'</strong>';
    if(isWeb())stage.querySelector(".p-prize").append(diagram(true));
-   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är sju.":s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med tio pilar. Alla stämmer med fältboken. Djuren kan äta annat också.");
+   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är "+(s.discs===4?"15.":"7."):s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med tio pilar. Alla stämmer med fältboken. Djuren kan äta annat också.");
    const back=action("Tillbaka till ordet",()=>modal.close(),true);action("Spela igen",reset);
+   if(s.id==="tower")action("Prova fyra skivor",()=>{s=init(key);s.discs=4;s.stacks[0].unshift(4);games.set(key,s);refresh(0);say("Extra utmaning. Ditt ord är redan sparat. "+tip);});
    back.focus({preventScroll:true});modal.scrollTop=0;return;
   }
   if(s.id==="tower")tower();else if(s.id==="pairs")memory();else chain();
   if(focus>=0)stage.querySelector('[data-pick="'+focus+'"]')?.focus({preventScroll:true});
  }
  function reset(){
-  s=init(key);games.set(key,s);refresh(0);say(s.id==="tower"?tip:s.id==="pairs"?matchHint:chainHint);
+  const bonus=s.discs===4&&!s.done;s=init(key);if(bonus){s.discs=4;s.stacks[0].unshift(4);}games.set(key,s);refresh(0);say(s.id==="tower"?tip:s.id==="pairs"?matchHint:chainHint);
  }
  function complete(){
   if(s.done||!modal.open)return;
-  s.done=true;reward?.(key);refresh();
+  s.done=true;if(s.discs!==4)reward?.(key);refresh();
  }
  function instructionMove(a,b){
   const d=a.at(-1),e=b.at(-1);return d!==undefined&&(e===undefined||e>d);
@@ -93,7 +94,7 @@
   const todo=[[stacks,null]],seen=new Set();
   for(const [a,first] of todo){
    const code=JSON.stringify(a);if(seen.has(code))continue;seen.add(code);
-   if(a[2].length===3)return first;
+   if(a[2].length===stacks.flat().length)return first;
    for(let i=0;i<3;i++)for(let j=0;j<3;j++)if(movable(a,i,j))todo.push([move(a,i,j),first||[i,j]]);
   }
  }
@@ -117,7 +118,7 @@
    s.pick=s.stacks[i].length?i:-1;refresh(i);say(s.pick<0?"Det finns ingen skiva här.":"Skivan är för stor. Välj en annan plats.",true);return;
   }
   s.log.push(s.stacks);s.stacks=move(s.stacks,i,j);s.moves++;s.pick=-1;
-  if(s.stacks[2].length===3){complete();return}
+  if(s.stacks[2].length===s.discs){complete();return}
   refresh(j);say("Skivan ligger nu vid "+posts[j].toLowerCase()+".");
  }
  function memory(){
@@ -166,7 +167,7 @@
  const webNames=["Rödräv","Kattuggla","Talgoxe","Fälthare","Åkersork","Fjärilslarv","Gräs","Äppelträd","Björk"];
  const observations=[
   {text:"I februari såg vi haren gnaga på äppelträdets kvistar. Under snön åt sorken bark från stammen.",links:["7:3","7:4"]},
-  {text:"När snön smälte såg vi samma två djur beta gräs.",links:["6:3","6:4"]},
+  {text:"När snön smälte såg vi både fältharar och åkersorkar äta gräs.",links:["6:3","6:4"]},
   {text:"I rävens spillning hittade vi päls från båda. I ugglans spyboll låg ben från den mindre av dem.",links:["3:0","4:0","4:1"]},
   {text:"I maj åt frostfjärilens larver blad på båda trädslagen.",links:["7:5","8:5"]},
   {text:"Den gulbröstade fågeln plockade och svalde en av larverna.",links:["5:2"]}

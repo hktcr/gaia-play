@@ -247,3 +247,9 @@
 #p-stage .tr-card.up span{position:static;max-width:100%;font-size:clamp(10px,2.4vw,14px);line-height:1.15;padding:2px 1px;overflow-wrap:anywhere}
 #p-stage .tr-card.found span{width:100%;box-sizing:border-box}
 @media(max-width:405px){#p-stage .tr-card.up span{font-size:clamp(9px,2.62vw,10.5px);letter-spacing:-.25px}}
+
+#p-stage[data-discs="4"] .cake{height:clamp(19px,3.7vh,34px)}
+#p-stage[data-discs="4"] .cake.n4{width:95%}
+#p-stage[data-discs="4"] .cake.n3{width:77%}
+#p-stage[data-discs="4"] .cake.n2{width:59%}
+#p-stage[data-discs="4"] .cake.n1{width:41%}
