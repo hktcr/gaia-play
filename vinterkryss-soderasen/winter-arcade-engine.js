@@ -34,7 +34,7 @@
    s.jumpHeld=jump;s.vy+=990*dt;
    s.y+=s.vy*dt;
    if(s.y>=p.ground-18){s.y=p.ground-18;s.vy=0;s.grounded=true;}
-   for(const [ox,w,h] of p.obstacles)if(x+13>ox+4&&x-11<ox+w-5&&s.y+12>p.ground-h+4&&s.y<p.ground)hit(s,"En gren tog emot. Hoppa lite tidigare nästa gång.");
+   for(const [ox,w,h] of p.obstacles)if(x+13>ox+4&&x-11<ox+w-5&&s.y+12>p.ground-h+4&&s.y<p.ground)hit(s,s.vy>0?"Du landade på en gren. Vänta lite längre med hoppet.":"En gren tog emot. Hoppa lite tidigare nästa gång.");
    for(const h of p.hawks){const [hx,hy]=hawk(h,s.t);if(near(x,s.y,hx,hy,28))hit(s,"Sparvhöken strök förbi. Håll dig lågt när den är nära.");}
   }else{
    const surface=waterY(p),bed=440;
