@@ -1,7 +1,7 @@
 "use strict";
 const FIELD=(()=>{
  const routes={
-  klurigheter:{name:"Tre klurigheter",art:35,steps:[19,35,53],info:"Utan tidspress",desc:"Bygg i snö, para ihop blad och frukter och lägg bilder i ordning.",notes:["Du lämnar sorkgången. Under ett kalt träd ligger något som ser ut som en liten vinge.","Du stoppar ner kvisten i ryggsäcken. I skogsbrynet sticker det upp gräs ur snön."]},
+  klurigheter:{name:"Tre klurigheter",art:35,steps:[19,35,53],info:"Utan tidspress",desc:"Bygg i snö, para ihop blad och frukter och knyt ihop en näringsväv.",notes:["Du lämnar sorkgången. Under ett kalt träd ligger något som ser ut som en liten vinge.","Du stoppar ner kvisten i ryggsäcken. I skogsbrynet sticker det upp gräs ur snön."]},
   arkad:{name:"Vinterarkaden",art:31,steps:[20,31,52,1],info:"Fyra banor",desc:"Från frögömmorna i skogen till en öppen fåra i Skärån.",notes:["Något kilar förbi på andra sidan stammen. Fyra små avtryck syns i snön.","Nedanför tallen korsas spåren av en annan rad tassavtryck. Den leder ner till isen.","Du följer isranden tills du hör bruset från forsen."]},
   first:{name:"Första spåren",art:2,steps:[2,19,17],info:"Börja här",desc:"Räkna frön och bygg snötornet.",notes:["Ett frö faller i snön. Vad gör snön med värmen i marken?","Tillbaka vid förrådet. Den här gången söker vi en andel i procent."]},
   water:{name:"Följ vattnet",art:34,steps:[34,62,47,61],info:"Fyra korsande ord",desc:"Från snö på stenen till droppar på glaset.",notes:["Snön blev vatten. Vad händer med vattnet på din våta vante?","Vanten torkar långsamt i stugan. Ute i bäcken dyker en fågel gång på gång. Hur håller den sig varm?","Från bäcken går du in i fågelgömslet. Du lutar dig mot den kalla rutan för att se vart fågeln tog vägen."]},

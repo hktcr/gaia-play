@@ -237,10 +237,8 @@ body:has(#arcade[open]) .winter-edges,body:has(#arcade[open]) #clue-scrim{displa
 @media (max-width:480px){#arcade .arcade-controls button{min-width:0;gap:2px;padding-inline:5px}#arcade .arcade-controls .arrow{font-size:20px}}
 @media (max-height:550px){#arcade #arcade-help{max-width:none}#arcade .arcade-controls .arrow{font-size:21px}}
 
-#games-list,#game-links{display:flex;flex-wrap:wrap;gap:6px;margin:9px 0 0}
-#games-list{margin-bottom:18px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
+#games-list{margin:9px 0 18px;display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr))}
 #games-list button{text-align:left;line-height:1.28;padding:11px;background:#e8eee4;color:#163d34}
-#winter-game #game-links button{font-size:.92em;min-height:40px;padding:4px 11px;background:#f9fbf4;color:#194438}
 #winter-game #game-start{background:#154c40;color:#fff}
 #answer button[disabled]{opacity:.56;cursor:default}
 #arcade[data-mode="ice"] [data-arcade="up"]{width:min(360px,92%);max-width:360px;min-height:50px;background:#f5ce79}
@@ -248,3 +246,5 @@ body:has(#arcade[open]) .winter-edges,body:has(#arcade[open]) #clue-scrim{displa
 #arcade[data-mode="maze"] .arcade-controls button{min-width:52px}
 #arcade[data-mode="ice"] .arcade-hud{font-variant-numeric:tabular-nums;gap:7px}
 @media(max-width:440px){#arcade[data-mode="ice"] .arcade-hud{font-size:12px;padding-inline:8px}}
+
+#reading.story #readingtext{max-width:62ch;line-height:1.55;text-wrap:pretty}
