@@ -204,3 +204,43 @@ body.snow-off .winter-edges i{display:none}
 .game-tile[data-kind="#"]{background:#496658}.game-tile[data-kind="~"],.game-tile[data-kind=">"]{background:#b9dbe2;color:#234854}.game-tile[data-kind="G"]{background:#9abd9d}.game-tile.player{background:#fde4a8;color:#543503}.game-tile.hawk{background:#f8bfad;color:#621f10}
 #game-pad{display:flex;justify-content:center;flex-wrap:wrap;gap:4px}#game-pad button{min-width:36px;justify-content:center;padding:4px 8px}#game-note{font-size:.87rem}
 #art-note{font-size:.77rem;color:var(--muted);margin:3px 0 6px}
+
+/* R11: ordbytet behåller krysset synligt som en diskret kant, inte som en andra arbetsyta. */
+body.clueOverlay main:has(#panel:not([hidden])) {display:grid;grid-template-columns:minmax(0,1fr);width:min(100%,1380px);max-width:1380px;padding-inline:clamp(16px,3vw,44px)}
+body.clueOverlay main:has(#panel:not([hidden])) > .map {display:flex;width:min(100%,1040px);margin-inline:auto}
+#clue-scrim{position:fixed;inset:0;z-index:9;background:#12312858;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);touch-action:none}
+body.clueOverlay main:has(#panel:not([hidden])) #panel {
+ --edge-gap:clamp(8px,2.4vmin,30px);
+ position:fixed;z-index:10;
+ inset:max(var(--edge-gap),env(safe-area-inset-top)) max(var(--edge-gap),env(safe-area-inset-right)) max(var(--edge-gap),env(safe-area-inset-bottom)) max(var(--edge-gap),env(safe-area-inset-left));
+ height:auto;margin-inline:auto;max-width:1580px;padding:0;
+ background:#fbfaf4;border:1px solid #d6dfd4;border-radius:clamp(13px,2vw,24px);
+ box-shadow:0 12px 50px #102e2973;overflow:auto;overscroll-behavior:contain;color:#193936;
+}
+.wordbar{position:sticky;z-index:4;top:0;display:grid;grid-template-columns:minmax(0,1fr) max-content;gap:12px;align-items:center;padding:5px clamp(13px,2.8vw,40px);background:#fbfaf4f5;border-bottom:1px solid #d9e2d7}
+.wordbar .turns{height:auto;min-width:0;position:static;background:none;display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:5px;width:min(100%,430px)}
+#closeclue{margin:0;display:flex;gap:7px;min-height:43px;white-space:nowrap;position:static;padding:5px 12px}
+#closeclue > span:first-child{font-size:23px;font-weight:400;line-height:1}
+body.clueOverlay .clue-sheet{grid-template-columns:minmax(0,1.06fr) minmax(0,1fr);gap:clamp(22px,3.8vw,66px);padding:clamp(14px,3vw,44px);align-items:start}
+body.clueOverlay .clue-sheet .art{position:sticky;top:75px}
+body.clueOverlay #panel .clue-sheet #preview{width:100%;height:auto;aspect-ratio:auto;max-height:calc(100dvh - 155px);background:#eef1e8;object-fit:contain}
+body.clueOverlay .clue-sheet .body{min-width:0;width:100%;max-width:660px;padding:3px 0 25px}
+#question-title{font-size:clamp(28px,3vw,49px);line-height:1.04;text-wrap:balance;color:#203e34}
+#reading{font-size:clamp(17px,1.35vw,22px);line-height:1.57;padding:15px clamp(12px,1.6vw,23px);border-radius:8px;margin-top:16px}
+#reading:has(.listen-mini:not([hidden])){padding-right:clamp(52px,5vw,71px)}
+#readingtext{white-space:pre-line;overflow-wrap:break-word}
+#question{font-size:clamp(18px,1.55vw,24px);line-height:1.45;margin:17px 0 11px;text-wrap:pretty;color:#18392e}
+#scene-label{font-size:clamp(14px,1.02vw,17px)}
+#scene-label .listen-mini,#reading .listen-mini{min-height:44px;min-width:44px}
+#play::before{content:none}
+.wordbar button:focus-visible,#question-title:focus-visible{outline:2px solid #8e531f;outline-offset:2px}
+@media (max-width:760px){
+ body.clueOverlay .clue-sheet{grid-template-columns:minmax(0,1fr);gap:16px;padding:12px clamp(13px,4vw,25px)}
+ body.clueOverlay .clue-sheet .art{position:relative;top:0}
+ body.clueOverlay #panel .clue-sheet #preview{width:100%;height:auto!important;max-height:min(48dvh,390px);aspect-ratio:auto}
+ .wordbar {gap:4px;padding-inline:7px}
+ .wordbar .turns button{min-width:36px;width:36px}
+ #closeclue{padding-inline:7px;font-size:.81rem}
+ #question-meta{font-size:.72rem}
+ #reading{margin-top:11px}
+}

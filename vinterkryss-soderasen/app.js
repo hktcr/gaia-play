@@ -274,10 +274,9 @@ function open(i,scroll=false){
  if(q("overview").open)q("overview").close();
  if(scroll)showBoard(false);
   const changed=!clueOpened||st.active!==i||!q("question-title").textContent;
-  clueOpened=true;q("panel").hidden=false;document.body.classList.remove("awaiting-clue");q("jump").disabled=false;q("checkwordgrid").disabled=false;
+  clueOpened=true;q("panel").hidden=false;syncClueOverlay();document.body.classList.remove("awaiting-clue");q("jump").disabled=false;q("checkwordgrid").disabled=false;
   if(changed){window.winterAudio.cancel();stopSupport();clearGridFeedback();say(q("gridnote"),"");}
   st.active=i;
-  if(scroll&&!matchMedia("(max-width:840px)").matches)q("question-title").focus({preventScroll:true});
   const reduced=matchMedia("(prefers-reduced-motion: reduce)").matches;
   if(changed&&!reduced)q("panel").animate([{opacity:.58,transform:"translateY(5px)"},{opacity:1,transform:"translateY(0)"}],{duration:190,easing:"ease-out"});
   q("extra").hidden=![6,11].includes(i);
@@ -306,7 +305,8 @@ function open(i,scroll=false){
  q("why").textContent=x.why;hintView(x);
  window.winterGames.show(x.a,Boolean(st.games[x.a]||solved(x)),word=>{st.games[word]=true;save();});
  say(q("feedback"),"");refresh();
- if(!cells.has(document.activeElement.dataset.key))revealWord();
+ if(scroll)q("question-title").focus({preventScroll:true});
+ if(document.body.classList.contains("boardMode")&&!cells.has(document.activeElement.dataset.key))revealWord();
 }
 q("answer").addEventListener("submit",e=>{
  e.preventDefault();const x=clues[st.active], chars=coords(x).map(k=>st.values[k]??"");
@@ -324,12 +324,20 @@ for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{const v=clues.ma
 function closeClue(focus=false){
   window.winterGames.hide();clueOpened=false;document.body.classList.add("awaiting-clue");q("panel").hidden=true;document.body.classList.add("boardMode");
   q("jump").disabled=true;q("checkwordgrid").disabled=true;q("choose-word").value="";window.winterAudio.cancel();narration.pause();stopSupport();q("preview").removeAttribute("src");q("sceneimg").removeAttribute("src");q("sceneimg").parentElement.dataset.index="";
-  refresh();redrawSize();if(focus&&lastClueControl)lastClueControl.focus({preventScroll:true});
+  syncClueOverlay();refresh();redrawSize();if(focus&&(lastClueControl?.isConnected??false))lastClueControl.focus({preventScroll:true});else if(focus)q("nextopen").focus({preventScroll:true});
 }
 q("closeclue").onclick=()=>closeClue(true);
+q("clue-scrim").onclick=()=>closeClue(true);
+function syncClueOverlay(){
+ const shown=clueOpened&&!document.body.classList.contains("boardMode");
+ q("clue-scrim").hidden=!shown;
+ document.querySelector("body > header").inert=shown;
+ document.querySelector("main > .map").inert=shown;
+ document.body.classList.toggle("clueOverlay",shown);
+}
 function showBoard(on){
  document.body.classList.toggle("boardMode",on);
- redrawSize();if(on)revealWord();
+ syncClueOverlay();redrawSize();if(on)revealWord();
 }
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
@@ -356,7 +364,16 @@ const mediaDialog=q("media-dialog");
 function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(!clueOpened){open(i,true);if(matchMedia("(max-width:700px)").matches)q("question-title").focus({preventScroll:true});}else if(i!==st.active)open(i,false);if(!mediaDialog.open)mediaDialog.showModal();}
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 q("extra").onclick=()=>{const j=st.active===6?4:2;q("sceneimg").src=photo(j);q("sceneimg").alt=descriptions[j];mediaDialog.showModal()};
-document.addEventListener("keydown",ev=>{if(ev.key==="Escape"&&clueOpened&&!ev.defaultPrevented&&!mediaDialog.open&&!q("overview").open){ev.preventDefault();closeClue(true);}});
+document.addEventListener("keydown",ev=>{
+ if(!clueOpened||ev.defaultPrevented||mediaDialog.open||q("overview").open)return;
+ if(ev.key==="Escape"){ev.preventDefault();closeClue(true);return;}
+ if(ev.key!=="Tab"||!document.body.classList.contains("clueOverlay"))return;
+ const panel=q("panel"), tabs=[...panel.querySelectorAll("button,input,select,summary,a[href],[tabindex]")].filter(el=>el.tabIndex>=0&&!el.disabled&&el.getClientRects().length);
+ if(!tabs.length)return;
+ if(!panel.contains(document.activeElement)||(ev.shiftKey&&document.activeElement===tabs[0])||(!ev.shiftKey&&document.activeElement===tabs.at(-1))){
+  ev.preventDefault();(ev.shiftKey?tabs.at(-1):tabs[0]).focus();
+ }
+});
 let closingTrack;mediaDialog.addEventListener("beforetoggle",e=>{if(e.newState==="closed")closingTrack=narration.getAttribute("src")});
 q("media-close").addEventListener("click",()=>mediaDialog.close());
 mediaDialog.addEventListener("close",()=>{
