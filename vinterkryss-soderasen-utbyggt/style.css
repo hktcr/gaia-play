@@ -137,3 +137,39 @@ body.awaiting-clue .map{width:min(100%,1040px);margin-inline:auto}
 
 #organism-lead { color:var(--muted); margin:6px 0; font-size:.94rem; line-height:1.45 }
 @media (max-width:700px){#panel #preview{height:clamp(112px,28vh,215px)} #panel .actions button { min-height:40px }}
+/* Ordvy: samma rutor i två vyer. */
+#hinttotal{font-size:.77rem;white-space:nowrap;color:var(--muted)}
+main:has(#panel:not([hidden])){display:block;max-width:1120px;padding-inline:clamp(8px,2.5vw,36px)}
+main:has(#panel:not([hidden])) #panel{height:100%;padding:0 6px 24px}
+body:not(.boardMode) main:has(#panel:not([hidden])) .map{display:none}
+body.boardMode main:has(#panel:not([hidden])) #panel{display:none}
+body.boardMode main:has(#panel:not([hidden])) .map{height:100%;display:flex}
+#closeclue{position:relative;z-index:3;top:auto;right:auto;margin:8px 0 0;border:1px solid var(--edge);background:#fffefa}
+.clue-sheet{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.08fr);align-items:start;gap:clamp(18px,3vw,42px)}
+.clue-sheet .art{position:sticky;top:54px}
+.clue-sheet .art #preview{width:100%;height:auto;max-height:calc(100dvh - 160px);aspect-ratio:4/3;object-fit:contain;background:#e8e8de}
+.clue-sheet .art #media-open{width:100%;padding:0}
+.clue-sheet .body{padding:10px 0 16px}
+#reading{position:relative;background:#edf2eb;border-left:3px solid #79917f;border-radius:4px;padding:13px 15px;margin-top:12px}
+#reading:has(.listen-mini:not([hidden])){padding-right:60px}
+.listen-mini{position:absolute;right:4px;top:4px;min-width:42px}
+#question{font-weight:620;margin:12px 0 8px}
+#pattern{display:flex;flex-wrap:wrap;gap:5px;margin:6px 0 12px}
+#pattern input{width:clamp(26px,5vw,46px);aspect-ratio:1;text-align:center;background:#fffefa;border:1px solid #869c95;border-bottom-width:2px;font:650 clamp(16px,3vw,22px)/1 system-ui;padding:0}
+#pattern input.fixed{background:#c9e6d5;border-color:#487e70}
+#pattern input.err{background:#ffd1c4;border-color:#a43822}
+#pattern input.partial{background:#ffe5a2;border-color:#876316}
+#hintstack{margin:8px 0 12px;padding:0;list-style:none;display:grid;gap:8px}
+#hintstack li{background:#f5eddb;border-left:3px solid #b18146;border-radius:4px;padding:9px 13px}
+#hintstack li strong{font-size:.82rem}
+#hintstack li p{margin:3px 0 0}
+#question-title:focus{outline:none}
+@media(min-width:701px){.turns{height:46px}.clue-sheet+.body{width:100%}}
+@media(max-width:700px){.clue-sheet{grid-template-columns:minmax(0,1fr);gap:2px}.clue-sheet .art{position:relative;top:0}.clue-sheet .art #preview{height:min(25dvh,190px)!important;width:100%;aspect-ratio:auto}.clue-sheet .body{padding-top:6px}.count{column-gap:5px;flex-wrap:wrap;line-height:1.1;margin-right:0}#hinttotal{font-size:.7rem}.count progress{display:none}}
+#field-greeting{font-size:.87rem;color:var(--muted);padding:4px 2px 6px}
+#field-name{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:.88rem}
+#field-name input{border:1px solid var(--edge);background:#fffefa;padding:7px;width:min(180px,64%);font-size:16px}
+#field-name small{flex-basis:100%;color:var(--muted)}
+#name-toggle{border:1px solid var(--edge)}
+#scene-label{position:relative;background:#f3ecdc;border-radius:6px;padding:10px 12px;color:#45574f;font-size:.88rem;line-height:1.55;margin-top:12px}
+#scene-label:has(button:not([hidden])){padding-right:58px}
