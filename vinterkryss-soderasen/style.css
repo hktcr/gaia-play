@@ -278,3 +278,32 @@ body.clueOverlay .clue-sheet .body{max-width:700px}
  #closeclue,.to-answer{font-size:.76rem;padding-inline:6px}
  #question-meta{font-size:.69rem}
 }
+
+/* R13: Skogsgläntans bildspråk, en hel arbetsyta för krysset. */
+body>header,body>main,
+body.clueOverlay main:has(#panel:not([hidden])) {
+ width:100%;max-width:none;gap:0;grid-template-columns:minmax(0,1fr);
+ padding-inline:max(clamp(8px,2vw,24px),env(safe-area-inset-left)) max(clamp(8px,2vw,24px),env(safe-area-inset-right));
+}
+body>header{gap:clamp(5px,1vw,14px);background:#f8f4e9}
+body>main{padding-bottom:max(7px,env(safe-area-inset-bottom))}
+body.awaiting-clue .map,body.clueOverlay main:has(#panel:not([hidden]))>.map {
+ width:100%;height:100%;margin:0;
+}
+.winter-brand{display:flex;align-items:center;gap:clamp(5px,1.3vw,16px);min-width:0;margin-right:auto}
+.masthead-fox{width:clamp(29px,4.2vw,54px);height:clamp(30px,4.4vw,55px);flex-shrink:0;display:block}
+.boardScroll{display:flex;flex-direction:column}
+#board{flex-shrink:0;margin:auto}
+@media(max-width:700px){body>header{gap:5px}}
+@media(max-width:370px){.winter-brand{width:100%;justify-content:space-between}.winter-brand h1{width:auto}}
+
+@media(max-width:370px){#pan-toggle{display:inline-flex}}
+
+#board{background:transparent}
+.board-prompt{display:flex;align-items:center;justify-content:space-between;gap:6px 16px;flex-wrap:wrap;margin:2px 0 6px}
+.board-prompt #field-greeting{margin:0;padding:0}
+.board-prompt .choose-label{margin:0}
+.board-prompt .choose-label{min-width:0;max-width:100%}
+.board-prompt .choose-label select{flex:1}
+/* Glesa flingor, en kristall bland de mindre snöprickarna. */
+.winter-edges i:first-of-type{width:7px;height:7px;top:-8px;left:2.9%;border-radius:0;background:linear-gradient(90deg,transparent 42%,#c9e2d9 42% 58%,transparent 58%),linear-gradient(34deg,transparent 44%,#c9e2d9 44% 56%,transparent 56%),linear-gradient(146deg,transparent 44%,#c9e2d9 44% 56%,transparent 56%)}
