@@ -405,7 +405,7 @@ function open(i,scroll=false){
  q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent=x.q;q("choose-word").value=String(i);q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&i!==56);q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
 
   showStory(x.scene);q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
- wordView(x);q("caption").textContent=x.q;
+ wordView(x);q("caption").textContent=x.ask||x.q;
  q("length").textContent=x.a.length+" bokstäver"+(x.kind==="Matte"?" · skriv talet med bokstäver":"");
  q("readingtext").textContent=x.reading??"";q("reading").hidden=!x.reading;
  q("why").textContent=x.why;
@@ -633,12 +633,17 @@ q("random").onclick=()=>{
 };
 window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("Lyssna","");});
 function renderText(x){
- q("readingtext").textContent=expandedText?x.reading:(x.short||x.reading);
- q("question").textContent=expandedText?x.q:(x.ask||x.q);
- q("constraint").hidden=!x.constraint||(!expandedText&&x.a!=="MILDVÄDER");
+ q("readingtext").textContent=x.short||x.reading;
+ q("question").textContent=x.ask||x.q;
+ q("constraint").hidden=!x.constraint||x.a!=="MILDVÄDER";
  q("constraint").textContent=x.constraint||"";
  q("original").hidden=!x.short&&!x.ask;
- q("original").setAttribute("aria-expanded",String(expandedText));q("original").textContent=expandedText?"Visa kort version":"Visa texten som läses upp";
+ q("original").setAttribute("aria-expanded",String(expandedText));
+ q("original").textContent=expandedText?"Dölj ljudtext":"Ljudtext";
+ q("original").title="Läs originalet som hörs i inspelningen";
+ q("transcript").hidden=!expandedText;
+ q("spoken-story").textContent=x.reading;
+ q("spoken-question").textContent=x.q;
 }
 q("original").onclick=()=>{expandedText=!expandedText;renderText(clues[st.active])};
 q("onlyq").onclick=()=>{
@@ -757,3 +762,10 @@ document.addEventListener("fullscreenchange",syncFullscreen);
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!e.defaultPrevented&&document.body.classList.contains("expandview")&&!mediaDialog.open&&!q("arcade").open&&!q("overview").open){document.body.classList.remove("expandview");syncFullscreen();fullscreen.focus();}});
 syncFullscreen();
 st.fit=true;syncBoardControls();closeClue();
+
+// Optional direct links open the briefing. There is no timer until the player starts.
+{
+ const gameParam=new URLSearchParams(location.search).get("spel");
+ const i=clues.findIndex(x=>gameParam===x.i+(x.d?"l":"v")&&window.winterGames.has(x.a));
+ if(i>=0){lastClueControl=q("choose-word");open(i,true);q("game-start").click();}
+}

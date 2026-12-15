@@ -208,3 +208,19 @@ dialog{padding:24px;width:min(760px,94vw);max-height:92dvh;max-width:96vw}dialog
 @media(max-height:530px) and (min-width:721px){.small-map:after{content:"Tryck på kartan för att förstora";display:block;position:absolute;align-self:center;bottom:2px;color:white;background:#143939d9;border-radius:20px;padding:5px 13px;font-size:12px;pointer-events:none}}
 @media(max-height:530px) and (max-width:720px){.small-map:after{display:block;bottom:0;padding:4px 10px;font-size:12px}#preview{max-height:49dvh}}
 @media(prefers-reduced-motion:reduce){.tile.shine,#pattern .earned{border:2px solid #995726}}
+
+/* The recorded wording stays available separately from the shorter task. */
+#transcript{margin:0 0 1rem;padding:12px 15px;border-left:3px solid #728e7f;background:#eaf0e8;color:#26463b;line-height:1.55;border-radius:0 8px 8px 0}
+#transcript p{margin:.4em 0;font-size:1rem}
+#reading #original{margin-left:3px;font-size:.86rem}
+#specimen{margin:0 auto 13px;width:min(100%,390px)}
+#birds{display:block;width:min(100%,340px);height:auto;margin:0 auto}
+#plumage{margin:.2em auto 0;color:#36544a;line-height:1.35;font-size:.92rem;max-width:39ch;text-wrap:balance}
+#arcade .arcade-intro{background:#f8f6ecfa;box-shadow:0 8px 38px #123b3b38;text-wrap:pretty;overscroll-behavior:contain}
+#arcade .arcade-intro p{max-width:48ch;margin-inline:auto}
+#arcade-phase{letter-spacing:-.02em}
+#arcade-intro[hidden],#specimen[hidden],#transcript[hidden]{display:none!important}
+#arcade .arcade-intro button{min-height:44px}
+@media(min-height:551px){#arcade-intro:not([hidden]){display:flex;align-items:center;justify-content:center;flex-wrap:wrap;column-gap:5px}#arcade-phase,#specimen,#arcade-help{flex-basis:100%}}
+@media(max-height:550px){#arcade .arcade-intro{max-width:96%;padding:8px 15px;font-size:.9rem;max-height:calc(100% - 6px)}#arcade-phase{font-size:19px}#specimen{float:left;max-width:35%;margin:1px 14px 4px 0}#plumage{font-size:.77rem}#arcade button{font-size:.87rem}#arcade-help{margin:4px auto}}
+@media(max-width:470px){#arcade .arcade-intro{padding:14px 12px;font-size:.93rem}#specimen{margin-bottom:10px}#plumage{font-size:.85rem}}
