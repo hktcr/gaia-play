@@ -99,6 +99,14 @@ try {
    st.filter=!st.route&&Object.hasOwn(scenes,old.filter)?old.filter:"";
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
+   // R27: LIND became LUND. Only the second, non-crossing cell changed.
+   if(old.memoryReward!=="LUND"){
+     const pos=(!newest?oldCoords(34):coords(clues[34]));
+     if(st.games.LIND===true)st.games.LUND=true;
+     if(pos.map(k=>st.values[k]).join("")==="LIND"&&(st.solved.includes(34)||st.games.LUND))st.values[pos[1]]="U";
+     else if(st.values[pos[1]]==="I")delete st.values[pos[1]];
+     delete st.drafts[34];
+   }
    if(imported){
      for(const k of DATA.removed_r10_cells??[])delete st.values[k];
      for(const i of [28,40]){delete st.drafts[i];delete st.hints[i];}
@@ -148,6 +156,7 @@ try {
    for(const [k,v] of force)st.values[k]=v;
  }
 }catch{}
+st.memoryReward="LUND";
 let winterPilotSnapshot=null;
 const save=()=>{if(winterPilotSnapshot)return;try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
 const spelling=x=>coords(x).map(k=>st.values[k]??"").join("");
@@ -183,7 +192,7 @@ const gameLead={
  EKORRE:"Hitta de tre gömmorna och ta dig förbi mårdarna på vägen hem.",
  NÖTVÄCKA:"Samla frön till vintern och håll utkik efter sparvhöken.",
  FRIKTION:"Två gula vimplar markerar var räven ska stanna.",
- LIND:"Korten har ramlat ur fältboken. Para ihop bladen med rätt frukter.",
+ LUND:"Korten har ramlat ur fältboken. Para ihop bladen med rätt frukter.",
  NÄRINGSKEDJA:"Två sidor i fältboken har hamnat i oordning. I äppelhagen väntar fler spår."
 };
 const gameByName=new Map([...gates.keys()].map(x=>[x.a,x]));
@@ -194,7 +203,6 @@ function safeText(value){
  if(!known(gameByName.get("STRÖMSTARE")))s=mask(s,/strömstarar|strömstaren|strömstare/gi,w=>w.endsWith("ar")?"fåglar":w.endsWith("en")?"fågeln":"fågel");
  if(!known(gameByName.get("EKORRE")))s=mask(s,/ekorrar|ekorre/gi,w=>w==="ekorre"?"liten gnagare":"små gnagare");
  if(!known(gameByName.get("FRIKTION")))s=mask(s,/friktionen|friktion/gi,w=>w.endsWith("en")?"kraften":"kraft");
- if(!known(gameByName.get("LIND")))s=mask(s,/\blind(en)?\b/gi,()=>"trädet");
  if(!known(gameByName.get("ISOLERING")))s=mask(s,/isolering(en)?/gi,()=>"skydd");
  if(!known(gameByName.get("NÄRINGSKEDJA")))s=mask(s,/näringskedja(n)?/gi,()=>"följd");
  return s;

@@ -4,11 +4,11 @@
  const {draw,woods,twig,fruit}=WinterCards;
  const book={
   ISOLERING:{id:"tower",name:"Snötornet",place:"Vid sorkgången",text:"Täck sorkgången med de tre snöskivorna. Flytta bara den översta skivan. Du får använda stenen, men aldrig lägga en större skiva på en mindre.",done:"Nu har sorken ett snötäcke. Luften mellan snökornen bromsar värmeförlusten från marken. Det kallas isolering."},
-  LIND:{id:"pairs",name:"Trädens memory",place:"I gläntan",text:"Para ihop ett blad med en frukt från samma träd. Välj ett grönt och ett brunt kort. Ett träd får sitt namn först när alla åtta par är klara.",done:"I din hand har du frukter vid ett ljust stödblad. På sommarbilden syns ett hjärtformat blad med sned bas. Båda kommer från en lind."},
+  LUND:{id:"pairs",name:"Trädens memory",place:"I gläntan",text:"Para ihop ett blad med en frukt från samma träd. Välj ett grönt och ett brunt kort. Hitta alla åtta par för att få korsordsordet.",done:"Alla åtta par är på plats! Tänk dig att du går in bland träden. En liten skog med lövträd kallas ofta en lund."},
   NÄRINGSKEDJA:{id:"chain",name:"Vem åt vad?",place:"I skogsbrynet",text:"Ordna bilderna i fältboken. Pilen ska gå från det som blir uppätet till den som äter. Börja med växten.",done:"Gräs → åkersork → kattuggla är en näringskedja. I väven går flera sådana kedjor ihop. Följ pilarna från gräset så ser du flera vägar som energin kan ta."}
  };
  const species=[
-  ["heart","wing","Hjärtformat blad med sned bas","Små runda nötter vid ett ljust stödblad","Hjärtformat blad med sned bas. Frukterna sitter i en grupp vid ett ljust, vinglikt stödblad.","Skogslind"],
+  ["heart","wing","Hjärtformat blad","Små nötter vid ett blad som liknar en vinge","Bladet liknar ett hjärta. Vid skaftet når ofta ena sidan längre ner än den andra. De små frukterna hänger i en grupp vid ett ljust blad som liknar en vinge.","Skogslind"],
   ["oak","acorns","Kort skaft och runda bladflikar","Ekollon med skålar på ett långt skaft","Bladet har rundade flikar och ett mycket kort skaft. Ollonen sitter tillsammans på ett långt skaft.","Skogsek"],
   ["beech","cup","Ovalt blad med vågig kant","Bokollon i ett taggigt hölje","Bladkanten är vågig. I det taggiga höljet ligger normalt två trekantiga bokollon.","Bok"],
   ["maple","keys","Ett blad med fem spetsiga huvudflikar","Två vingade delfrukter","Spetsiga flikar på ett sammanhängande blad. De två vingarna på frukten står brett isär.","Skogslönn"],
@@ -18,7 +18,7 @@
   ["chestnut","capsule","Sju småblad som utgår från samma punkt","En grön, taggig kapsel med ett brunt frö","Fem till sju småblad sitter som fingrar på en hand. Det blanka bruna fröet ligger i en taggig kapsel.","Hästkastanj"]
  ];
  const count=species.length;
- const treeName=(id,side)=>id?species[id][5]:side?"Stödblad":"Sned bas";
+ const treeName=id=>species[id][5];
  const orders=[["grass","hare","fox"],["birch","caterpillar","tit","hawk"]];
  const labels={grass:"Gräs",hare:"Hare",fox:"Räv",birch:"Björklöv",caterpillar:"Fjärilslarv",tit:"Talgoxe",hawk:"Sparvhök"};
  const posts=["Granen","Stenen","Sorkgången"],sizes=["","liten","mellanstor","stor"];
@@ -123,9 +123,9 @@
  function memory(){
   $("p-meter").textContent=s.found.length+"/"+count+" par · "+s.moves+" försök";
   if(s.guide){
-   $("p-instruction").textContent="Fältnyckel · Jämför bladen och frukterna. Trädet från gläntan får sitt namn när du har hittat alla par.";
+   $("p-instruction").textContent="Fältnyckel · Jämför bladen och frukterna.";
    const box=document.createElement("section");box.className="p-guide";box.setAttribute("aria-label","Fältnyckel");
-   box.innerHTML=species.map((t,i)=>'<div><figure><span>'+draw(t[0])+draw(t[1])+'</span><figcaption>'+(i?t[5]:"Trädet i gläntan")+'</figcaption></figure><p>'+t[4]+'</p></div>').join("");
+   box.innerHTML=species.map((t,i)=>'<div><figure><span>'+draw(t[0])+draw(t[1])+'</span><figcaption>'+t[5]+'</figcaption></figure><p>'+t[4]+'</p></div>').join("");
    stage.append(box);
    action("Tillbaka till korten",()=>{s.guide=false;refresh(s.up.at(-1)??s.cards.findIndex(id=>!s.found.includes(id)));say(matchHint);modal.scrollTop=0;},true);
    const exit=document.createElement("button");exit.type="button";exit.textContent="Till korten";exit.className="guide-back";exit.onclick=()=>tools.firstElementChild.click();stage.prepend(exit);
@@ -137,8 +137,8 @@
    const b=document.createElement("button");b.type="button";b.className="tr-card "+(side?"fruit":"leaf")+(face?" up":"")+(matched?" found":"");
    const back=(side?"Frukt ":"Blad ")+(i%count+1);
    b.dataset.pick=i;b.disabled=matched;b.setAttribute("aria-pressed",String(face));
-   b.setAttribute("aria-label",back+(face?", "+treeName(n,side)+", "+pair[side+2]:"")+(matched?", par hittat":""));
-   b.innerHTML=(face?draw(pair[side]):side?fruit:twig)+'<span>'+(face?treeName(n,side):back)+'</span>';
+   b.setAttribute("aria-label",back+(face?", "+treeName(n)+", "+pair[side+2]:"")+(matched?", par hittat":""));
+   b.innerHTML=(face?draw(pair[side]):side?fruit:twig)+'<span>'+(face?treeName(n):back)+'</span>';
    stage.append(b);
   }
   if(s.up.length===2)action("Vänd tillbaka",()=>{const j=s.up[0];s.up=[];refresh(j);say(matchHint)});
