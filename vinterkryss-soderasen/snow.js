@@ -102,7 +102,7 @@ const Snow=(()=>{
      oval(a,b,4+n%12,3+n%5,n%3?"#5f7981":"#4f6974")
     }
    }
-   for(let j of links)line(j,227,j,bottom,46*big,"#253d45");
+   for(let j of links)line(j,topRow(),j,bottom,46*big,"#253d45");
    for(let r of rows)line(34,tunnel(r),766,tunnel(r),49*big,"#253d45");
    for(let [a,b] of roots){b=tunnel(b);line(a-32,b-20,a+32,b-20,13,"#b68155");line(a-29,b-20,a-38,b+15,9,"#b68155");line(a+29,b-20,a+38,b+15,9,"#b68155")}
    oval(home,bottom,34,21,"#bd9062");oval(home,bottom,27,15,"#694535");label("BO",34,bottom+7,20);
