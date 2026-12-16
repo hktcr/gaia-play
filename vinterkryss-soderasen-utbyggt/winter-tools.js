@@ -2,7 +2,7 @@
 (()=>{
  const q=id=>document.getElementById(id);
  const btn=q("music-toggle"),snow=q("snow-toggle");
- const src="../vinterkryss-soderasen/audio/winter-r10/vinterfolk-tre-teman.mp3", loopStart=3.40;
+ const src="../vinterkryss-soderasen/audio/winter-r10/vinterfolk-tre-teman.mp3?v=13b", loopStart=3.40;
  const elapsed=()=>position+context.currentTime-began;
  const musicTime=()=>{const t=elapsed();return t<buffer.duration?t:loopStart+(t-loopStart)%(buffer.duration-loopStart)};
  let context,gain,reading=null,running=null,buffer=null,musicWanted=false,position=0,began=0,generation=0,staged=null,requestedAt=0;
