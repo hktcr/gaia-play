@@ -10,7 +10,7 @@
  const make=m=>trails.isTrail(m)?trails.make(m,m==="maze"?stage:0):engine.make(m,stage);
  let H=480;
  const puzzles=globalThis.WinterPuzzles;
- const games={...Snow.games,
+ const games={...Snow.games,TJÄLE:{name:"Mullvadens rike"},
   "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Tryck på en stig för att springa dit. Du kan också använda pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
   "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på spelplanen för att starta och en gång till för att bromsa. Du kan också använda knappen eller mellanslag.",action:"Kör",unit:"Stopp"},
   "NÖTKÄRNA":{mode:"forest",name:"Nötväckans vinterförråd",scene:"Vinterarkad · Bokskogen",intro:"Samla nötter och ta dig till målet.",how:"Tryck på spelplanen för att hoppa. Du kan också använda uppåtpilen eller mellanslag. Styr i sidled med pilarna.",unit:"Nötter",action:"Hoppa"},
@@ -504,9 +504,9 @@
   b.addEventListener("click",e=>{if(e.detail!==0||phase!=="running")return;press(b.dataset.arcade);if(trails.isTrail(state.mode))return;const id="button-"+b.dataset.arcade;fingers.set(id,b.dataset.arcade);setTimeout(()=>fingers.delete(id),125);});
  }
  launch.onclick=()=>{
-  if(Snow.games[key]){
+  if(Snow.games[key]||key==="TJÄLE"){
    const current=key;
-   Snow.open(key,confirmed?0:stage,n=>{stage=n;saveStage(n);launch.textContent="Fortsätt spela";},()=>{
+   (key==="TJÄLE"?MoleGame:Snow).open(key,confirmed?0:stage,n=>{stage=n;saveStage(n);launch.textContent="Fortsätt spela";},()=>{
     if(key!==current)return;
     confirmed=true;onWin(current);note("Skriv ordet "+current.toLowerCase()+".");launch.textContent="Spela igen";
    },()=>backToWord(launch));return;
@@ -569,7 +569,7 @@
 
  window.winterGames={
   show(k,already,fn,record=0,checkpoint=0,remember=null){
-   stage=Snow.games[k]&&!already?checkpoint:["NÖTFÖRRÅD","NÖTKÄRNA","STRÖMMANDE"].includes(k)&&!already&&[1,2].includes(checkpoint)?checkpoint:0;saveStage=remember;
+   stage=(Snow.games[k]||k==="TJÄLE")&&!already?checkpoint:["NÖTFÖRRÅD","NÖTKÄRNA","STRÖMMANDE"].includes(k)&&!already&&[1,2].includes(checkpoint)?checkpoint:0;saveStage=remember;
    this.hide();const task=puzzles.has(k);key=this.has(k)?k:null;onWin=fn;best=record;confirmed=already;dock.hidden=!key;if(!key)return;
    dock.classList.toggle("thought",task);
    q("game-label").textContent=task?"Klurighet":"Vinterarkad";
@@ -579,7 +579,7 @@
    launch.textContent=confirmed?"Spela igen":stage?"Fortsätt med bana "+(stage+1):task?"Öppna klurigheten":"Spela "+games[key].name;
   },
   hide(){
-   Snow.close();if(dialog.open){cancel();phase="closed";dialog.close()}
+   MoleGame.close();Snow.close();if(dialog.open){cancel();phase="closed";dialog.close()}
    puzzles.hide();key=null;onWin=null;dock.hidden=true;note("");
   },
   name:k=>puzzles.name(k)||games[k]?.name,has:k=>puzzles.has(k)||Object.hasOwn(games,k)

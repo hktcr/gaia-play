@@ -273,6 +273,7 @@ try {
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
+   if([1,2,3,4].includes(old.birdStages?.[67]))st.birdStages[67]=old.birdStages[67];
    for(const i of [65,66])if([1,2,3].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
    if(old.birdRevision===33){
      for(const i of [0,19])if([1,2].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
@@ -389,6 +390,7 @@ const threeStages=x=>["NÖTFÖRRÅD","STRÖMMANDE","NÖTKÄRNA"].includes(x.a);
 const blocked=x=>threeStages(x)||x.snow?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
 const gateMessage=x=>x.snow?gameLead[x.a]:threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={
+ TJÄLE:"Samla daggmaskarna och hitta tillbaka till boet på alla fem banor.",
  BYTESDJUR:"Samla frön och återvänd till boet på alla fyra banorna.",
  HÖRSEL:"Lyssna, sikta och fånga tre sorkar.",
  ISOLERING:"Vinden har blottat en sorkgång. Lägg tillbaka snötäcket över den.",
