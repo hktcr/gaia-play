@@ -49,9 +49,6 @@ const Faltbok=(()=>{
   ["Andra djur som fångas","Rovdjur","En räv som fångar en sork är ett exempel. Vilken föda handlar din uppgift om?"]];
  guide("BETARE","Varifrån får rådjuret sin näring här?",...roles);
  guide("NEDBRYTARE","Vad får svamparna och bakterierna näring från här?",...roles);
- guide("OSÄKERHET","Vad kan du skriva i protokollet efter ett enda avtryck?",
-  ["Arten är säker","Säker bestämning","Då måste du kunna utesluta de andra arterna. Har du till exempel ett mått att jämföra med?"],
-  ["Flera arter passar","Osäkerhet","Du ser spåret tydligt men vet ännu inte vilken art som lämnade det. Fler avtryck kan hjälpa."]);
  guide("RAVIN","Vilket landskap stämmer med den saknade delen av namnet?",
   ["En smal dal med branta sidor","Ravin","Pröva ordet mellan Skäralids och en. Skärån följer en sprickdal. Här letar du efter ordet i platsnamnet."],
   ["En höjd med lång rygg","Ås","Söderåsen är en höjd. Leta efter ordet för den djupa dalen som skär genom landskapet."]);
