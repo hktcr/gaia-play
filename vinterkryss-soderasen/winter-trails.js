@@ -15,7 +15,9 @@
  const stops=[
   {label:"Grus",decel:370,goal:634,half:64,v:194},
   {label:"Blankis",decel:80,goal:634,half:64,v:194},
-  {label:"Blankis · högre fart",decel:80,goal:693,half:62,v:243}
+  {label:"Blankis · högre fart",decel:80,goal:693,half:62,v:243},
+  {label:"Packad snö · löpning",decel:176,goal:616,half:57,v:266},
+  {label:"Is · full fart",decel:86,goal:702,half:53,v:269}
  ];
  // The two animals travel along real paths. No spawning on top of a player, nest or cache.
  const patrols=[
@@ -37,6 +39,10 @@
     [[7,6],[6,6],[6,5],[6,4],[6,3],[6,2],[7,2],[8,2],[8,3],[8,4]]
    ],help:"Hitta fyra nötter och undvik tre mårdar. Två stigar slutar vid en gömma. Planera också hur du ska ta dig tillbaka."}
  ];
+ levels.push({name:"Vägen genom ravinen",time:40,items:[[0,0],[3,6],[5,1],[7,4],[8,6]],
+  map:["...#....H",".#.#..##.",".#...#...","...#..#.#","#.#.#....","..#...##.","S...#...."],
+  routes:[[[0,2],[0,3],[1,3],[1,4],[1,5],[1,6],[2,6]],[[2,2],[3,2],[4,2],[4,1],[4,0],[5,0],[6,0]],[[5,3],[5,4],[6,4],[7,4],[8,4],[8,5]]],
+  help:"Fem gömmor, tre mårdar. Studera hur de vänder innan du lämnar stigen."});
  function patrol(id,t,level=1){
   const route=levels[level].routes[id],end=route.length-1;
   const clock=(t*(level===0?1.05:[1.28,1.48,1.6][id])+[4.7,7.25,3][id])%(end*2);
@@ -49,7 +55,7 @@
  function make(mode,level=0){
   const m=mode==="maze",course=levels[level];
   return {mode,t:0,finished:false,won:false,collected:new Set(),life:3,reason:"",cue:"",
-   p:{target:m?course.items.length:3,items:m?course.items:[[0],[1],[2]]},
+   p:{target:m?course.items.length:stops.length,items:m?course.items:[[0],[1],[2]]},
    elapsed:0,shield:0,home:[0,6],martens:m?course.routes.map((_,i)=>patrol(i,0,level)):[],x:m?0:145,y:m?6:0,dx:0,dy:0,tx:0,ty:6,face:1,walk:0,trail:[],time:m?course.time:48,started:false,
    level,run:"ready",v:0,held:false,delay:0,previous:null,brake:null};
  }
@@ -58,7 +64,7 @@
   if(s.mode==="maze"){s.queue=dir;return;}
   if(dir!=="up")return;
   if(s.run==="ready"){
-   s.run="dash";s.v=stops[s.level].v;s.cue="Bromsa så att pilen stannar mellan flaggorna.";
+   s.run="dash";s.v=stops[s.level].v;s.cue="Bromsa så att alla tassar stannar mellan flaggorna.";
   }else if(s.run==="dash"){
    s.run="brake";s.brake=s.x;
   }
@@ -109,7 +115,7 @@
   if(s.run==="ready")return;
   if(s.run==="result"){
    s.delay-=dt;if(s.delay>0)return;
-   if(s.success&&s.level===2){s.finished=s.won=true;return;}
+   if(s.success&&s.level===stops.length-1){s.finished=s.won=true;return;}
    if(s.success){s.level++;s.previous=null;}
    s.x=145;s.v=0;s.brake=null;s.run="ready";s.cue=s.success?"Nästa sträcka på "+stops[s.level].label.toLowerCase()+". Starta när du är redo.":s.cue;
    return;
@@ -118,10 +124,10 @@
   const b=s.run==="brake"?g.decel:0,h=b?Math.min(dt,s.v/b):dt;
   s.x+=s.v*h-.5*b*h*h;s.v=Math.max(0,s.v-b*h);
   if(s.v>.0001&&s.x<=824)return;
-  s.v=0;s.success=Math.abs(s.x-g.goal)<=g.half;
+  s.v=0;s.success=Math.abs(s.x-g.goal)+26<g.half;
   if(s.success){
-   s.collected.add(s.level);s.cue="Mitt i spåret! "+s.collected.size+" av tre stopp.";
-   if(s.level===2){s.run="result";s.delay=2.4;return;}
+   s.collected.add(s.level);s.cue="Mitt i spåret! "+s.collected.size+" av fem stopp.";
+   if(s.level===stops.length-1){s.run="result";s.delay=2.4;return;}
   }else{
    s.life--;s.previous=s.brake;
    s.cue=s.brake===null?"Du sprang förbi. Tryck en gång till för att bromsa.":s.x<g.goal?"För kort. Bromsa lite senare.":"För långt. Bromsa lite tidigare.";

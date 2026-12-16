@@ -6,6 +6,26 @@
  const elapsed=()=>position+context.currentTime-began;
  const musicTime=()=>{const t=elapsed();return t<buffer.duration?t:loopStart+(t-loopStart)%(buffer.duration-loopStart)};
  let context,gain,reading=null,running=null,buffer=null,musicWanted=false,position=0,began=0,generation=0,staged=null,requestedAt=0;
+ let theme=0,mix=0;
+ const selected=()=>Math.min(3,Math.floor(Number(q("progress").value)/20));
+ async function loadTheme(n){
+  const get=async url=>{const response=await fetch(url);if(!response.ok)throw Error();return response.arrayBuffer()};
+  return context.decodeAudioData(n===0?await get(src):await new Blob(await Promise.all(["aa","ab"].map(s=>get("assets/r45/part"+(n-1)+s)))).arrayBuffer());
+ }
+ async function crossfade(){
+  const n=selected(),token=++mix;
+  if(!musicWanted||!running||n===theme)return;
+  try{
+   const b=await loadTheme(n);
+   if(token!==mix||!musicWanted||!running)return;
+   const out=running[0],now=context.currentTime;
+   out.level.gain.cancelScheduledValues(now);out.level.gain.setValueAtTime(out.level.gain.value,now);
+   out.level.gain.linearRampToValueAtTime(0,now+5);out.stop(now+5.05);
+   out.onended=()=>{out.disconnect();out.level.disconnect()};
+   buffer=b;theme=n;running=null;position=0;resumeMusic(true);
+  }catch{btn.title="Den tidigare melodin fortsätter tills nästa musikstycke är laddat."}
+ }
+ new MutationObserver(crossfade).observe(q('progress'),{attributes:true,attributeFilter:['value']});
  const installed=new WeakSet();
  function gainTo(value,millis){
   if(!gain)return;const t=context.currentTime,p=gain.gain;
@@ -17,16 +37,17 @@
   btn.querySelector("span").textContent=musicWanted?"Musik på":"Musik av";
  }
  function stopMusic(){
-  if(!running)return;position=elapsed();for(const node of running){try{node.stop()}catch{}node.disconnect()}running=null;
+  if(!running)return;position=elapsed();for(const node of running){try{node.stop()}catch{}node.disconnect();node.level.disconnect()}running=null;
  }
- function resumeMusic(){
+ function resumeMusic(blend=false){
   if(!musicWanted||!buffer||running)return;const loop=context.createBufferSource();
-  loop.buffer=buffer;loop.loop=true;loop.loopStart=loopStart;loop.connect(gain);
+  loop.buffer=buffer;loop.loop=true;loop.loopStart=theme?0:loopStart;loop.level=context.createGain();loop.connect(loop.level);loop.level.connect(gain);
+  if(blend){loop.level.gain.setValueAtTime(0,context.currentTime);loop.level.gain.linearRampToValueAtTime(1,context.currentTime+5)}
   const offset=position<loopStart?position:loopStart+(position-loopStart)%(buffer.duration-loopStart);
   began=context.currentTime;loop.start(began,offset);running=[loop];
  }
  function settle(){
-  if(!reading&&musicWanted){resumeMusic();gainTo(.19,450);}
+  if(!reading&&musicWanted){resumeMusic();gainTo(.19,670);}
  }
  btn.disabled=!(window.AudioContext||window.webkitAudioContext);
  btn.onclick=async()=>{
@@ -35,9 +56,9 @@
   try{
    if(!context){const Audio=window.AudioContext||window.webkitAudioContext;try{context=new Audio({sampleRate:24000});}catch{context=new Audio();}gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);}
    await context.resume();
-   staged??=fetch(src).then(r=>{if(!r.ok)throw Error();return r.arrayBuffer()}).then(b=>context.decodeAudioData(b));
+   if(!buffer){theme=selected();staged??=loadTheme(theme)}
    buffer??=await staged;
-   if(musicWanted){resumeMusic();if(!reading)gainTo(.19,450);}
+   if(musicWanted){resumeMusic();crossfade();if(!reading)gainTo(.19,670);}
   }catch{staged=null;musicWanted=false;sayMusic();btn.title="Det gick inte att starta musiken.";}
  };
  function install(el){
@@ -52,8 +73,8 @@
   const previous=reading?.el;reading={el,started:false};
   if(previous&&previous!==el&&!previous.paused)previous.pause();
   const duck=Boolean(running&&musicWanted);
-  requestedAt=performance.now();gainTo(0,duck?105:0);
-  if(duck)await new Promise(r=>setTimeout(r,110));
+  requestedAt=performance.now();gainTo(0,duck?325:0);
+  if(duck)await new Promise(r=>setTimeout(r,305));
   if(token!==generation||el.getAttribute("src")!==path)return false;
   try{
    reading.started=true;await el.play();return token===generation;
@@ -69,7 +90,7 @@
   if(!animations.length)return;
   let target=1;
   if(running&&buffer&&musicWanted&&!reading){
-   target=snowAt(musicTime());
+   target=theme?[1,.84,1.04,.92][theme]:snowAt(musicTime());
   }
   snowRate+=(target-snowRate)*.24;
   animations.forEach(x=>{if(x.updatePlaybackRate)x.updatePlaybackRate(snowRate);else x.playbackRate=snowRate;});

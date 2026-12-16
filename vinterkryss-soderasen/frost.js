@@ -374,7 +374,7 @@ function openGame(key,level,save,win,returnTo){
   function draw(){
    const dx=496/goal;
    paint('<p>Nå '+goal+' på högst '+wind.length+' hopp. Landa bara på vitt. Välj längd. Vinden flyttar dig sedan ett steg åt pilens håll. Noll betyder vindstilla. Ett steg framåt i motvind kan lämna dig på samma plats.</p>'+
-    svg('<rect width="540" height="155" fill="#5392ad"/>'+repeat(goal+1,j=>{let a=22+dx*j;return (safe.includes(j)?path("M"+(a-dx*.43)+" 84h"+dx*.86+"l-6 28h-"+dx*.57+"Z","#ecffff"):"")+'<text x="'+a+'" y="139" fill="white" text-anchor="middle" font-size="21">'+j+'</text>'})+'<g transform="translate('+(22+dx*pos)+' 63) scale(.18)">'+art[1]+'</g>')+
+    svg('<defs><linearGradient id="frostshine" x2="0" y2="1"><stop stop-color="#18647c"/><stop offset="1" stop-color="#11324c"/></linearGradient></defs><rect width="540" height="155" rx="13" fill="url(#frostshine)"/><path d="M0 62L70 21 109 51 216 12 350 82 465 42 540 68V107H0Z" fill="#8dcfe0" opacity=".23"/>'+repeat(goal+1,j=>{let a=22+dx*j;return (safe.includes(j)?path("M"+(a-dx*.43)+" 84h"+dx*.86+"l-6 21h-"+dx*.57+"Z","#edffff"):"")+'<text x="'+a+'" y="139" fill="white" text-anchor="middle" font-size="21">'+j+'</text>'})+'<g transform="translate('+(22+dx*pos)+' 63) scale(.22)">'+art[1]+'</g>')+
     '<strong>Du står på '+pos+' · Vind per hopp</strong><div class="forecast">'+wind.map((w,j)=>'<span class="'+(j===t?"now":j<t?"past":"")+'">'+label(w)+'</span>').join("")+'</div>',[1,2,3].map(n=>["Hoppa "+n,()=>jump(n)]));
   }draw()
  }

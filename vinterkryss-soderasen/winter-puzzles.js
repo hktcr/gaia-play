@@ -5,7 +5,7 @@
  const book={
   ISOLERING:{id:"tower",name:"Snötornet",place:"Vid sorkgången",text:"Täck sorkgången med de tre snöskivorna. Flytta bara den översta skivan. Du får använda stenen, men aldrig lägga en större skiva på en mindre.",done:"Nu har sorken ett snötäcke. Luften mellan snökornen bromsar värmeförlusten så att sorken lättare håller värmen. Det kallas isolering."},
   LUND:{id:"pairs",name:"Trädens memory",place:"I gläntan",text:"Para ihop ett blad med en frukt från samma träd. Välj ett grönt och ett brunt kort. Hitta alla åtta par för att få korsordsordet.",done:"Alla åtta par är på plats! Nu söker vi namnet på den lilla skogen. Den kallas en lund. Skogslinden är ett av träden i den."},
-  NÄRINGSKEDJA:{id:"chain",name:"Vem åt vad?",place:"I skogsbrynet",text:"Ordna bilderna i fältboken. Pilen ska gå från det som blir uppätet till den som äter. Börja med växten.",done:"Gräs → åkersork → kattuggla är en näringskedja. I väven går flera sådana kedjor ihop. Följ pilarna från gräset så ser du flera vägar som energin kan ta."}
+  NÄRINGSKEDJA:{id:"chain",name:"Vem åt vad?",place:"I skogsbrynet",text:"Ordna bilderna i berättelsen. Pilen ska gå från det som blir uppätet till den som äter. Börja med växten.",done:"Gräs → åkersork → kattuggla är en näringskedja. I väven går flera sådana kedjor ihop. Följ pilarna från gräset så ser du flera vägar som energin kan ta."}
  };
  const species=[
   ["heart","wing","Hjärtformat blad","Små nötter vid ett blad som liknar en vinge","Bladet liknar ett hjärta. Vid skaftet når ofta ena sidan längre ner än den andra. De små frukterna hänger i en grupp vid ett ljust blad som liknar en vinge.","Skogslind"],
@@ -29,7 +29,7 @@
  }
  function init(k){
   const def=book[k],common={id:def.id,pick:-1,done:false,moves:0,log:[]};
-  if(def.id==="tower")return {...common,discs:3,stacks:[[3,2,1],[],[]]};
+  if(def.id==="tower")return {...common,discs:4,stacks:[[4,3,2,1],[],[]]};
   if(def.id==="pairs"){
    const a=shuffle(range(count)),b=shuffle(range(count));
    if(a.every((v,i)=>v===b[i]))b.push(b.shift());
@@ -66,20 +66,20 @@
    const visual=s.id==="tower"?woods:s.id==="pairs"?species.map((a,i)=>'<div class="p-answerpair"><span>'+draw(a[0])+draw(a[1])+'</span>'+a[5]+'</div>').join(""):"";
    stage.innerHTML='<div class="p-prize '+s.id+'">'+visual+'</div><p>Ditt ord</p><strong>'+key.toLocaleLowerCase("sv")+'</strong>';
    if(isWeb())stage.querySelector(".p-prize").append(diagram(true));
-   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är "+(s.discs===4?"15.":"7."):s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med tio pilar. Alla stämmer med fältboken. Djuren kan äta annat också.");
+   say(s.id==="tower"?"Du klarade det på "+s.moves+" drag. Minsta möjliga är "+(s.discs===4?"15.":"7."):s.id==="pairs"?"Åtta par på "+s.moves+" försök.":"Två kedjor och en väv med tio pilar. Alla stämmer med berättelsen. Djuren kan äta annat också.");
    const back=action("Tillbaka till ordet",()=>modal.close(),true);action("Spela igen",reset);
-   if(s.id==="tower")action("Prova fyra skivor",()=>{s=init(key);s.discs=4;s.stacks[0].unshift(4);games.set(key,s);refresh(0);say("Extra utmaning. Ditt ord är redan sparat. "+tip);});
+
    back.focus({preventScroll:true});modal.scrollTop=0;return;
   }
   if(s.id==="tower")tower();else if(s.id==="pairs")memory();else chain();
   if(focus>=0)stage.querySelector('[data-pick="'+focus+'"]')?.focus({preventScroll:true});
  }
  function reset(){
-  const bonus=s.discs===4&&!s.done;s=init(key);if(bonus){s.discs=4;s.stacks[0].unshift(4);}games.set(key,s);refresh(0);say(s.id==="tower"?tip:s.id==="pairs"?matchHint:chainHint);
+  s=init(key);games.set(key,s);refresh(0);say(s.id==="tower"?tip:s.id==="pairs"?matchHint:chainHint);
  }
  function complete(){
   if(s.done||!modal.open)return;
-  s.done=true;if(s.discs!==4)reward?.(key);refresh();
+  s.done=true;reward?.(key);refresh();
  }
  function instructionMove(a,b){
   const d=a.at(-1),e=b.at(-1);return d!==undefined&&(e===undefined||e>d);
@@ -201,7 +201,7 @@
   $("p-sub").textContent="Sida 3 av 3 · Äppelhagen";
   $("p-title").textContent="Knyt ihop näringsväven";
   $("p-meter").textContent=s.edges.length+" av "+required.length+" pilar";
-  $("p-instruction").textContent="Följ fältboken. Tryck först på maten och sedan på den som åt, eller dra en pil mellan dem.";
+  $("p-instruction").textContent="Följ berättelsen. Tryck först på maten och sedan på den som åt, eller dra en pil mellan dem.";
   const notes=document.createElement("section");notes.className="web-notes";
   notes.innerHTML="<h3>Äppelhagen från februari till maj</h3><ol>"+observations.map((o,i)=>'<li'+(i===s.mark?' class="web-mark"':'')+'>'+o.text+'</li>').join("")+"</ol>";
   stage.append(notes,diagram());
@@ -209,7 +209,7 @@
    s.pick=-1;s.mark=-1;
    if(completeWeb(s.edges)){complete();return}
    const extra=s.edges.find(e=>!required.includes(e));
-   if(extra){refresh();say(edgeText(extra)+". Den pilen saknar stöd i fältboken. Tryck på samma två bilder igen för att ta bort den.",true);return}
+   if(extra){refresh();say(edgeText(extra)+". Den pilen saknar stöd i berättelsen. Tryck på samma två bilder igen för att ta bort den.",true);return}
    s.mark=observations.findIndex(o=>o.links.some(k=>!s.edges.includes(k)));
    refresh();say("Det saknas minst en pil. Läs anteckning "+(s.mark+1)+" igen.",true);
   },true);

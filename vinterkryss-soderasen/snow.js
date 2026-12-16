@@ -54,7 +54,7 @@ const Snow=(()=>{
  const el=id=>dialog.querySelector("#sn"+id),cv=dialog.querySelector("canvas"),c=cv.getContext("2d"),abs=Math.abs,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),keys=new Set();
  c.scale(2,2);
  let hunt,level,phase,word,win,save,back,frame,last,t,x,y,dir,food,lives,threats,roots,prey,jump,range,timer,pings,spray,trace,noise,ac,sound=true,moving;
- let route=[],landing=null,walkTo=null,footsteps=0;
+ let caught=0;let route=[],landing=null,walkTo=null,footsteps=0;
  const nearest=(values,v)=>values.reduce((a,b)=>abs(a-v)<=abs(b-v)?a:b);
  const rows=[227,302,377],links=[52,222,400,578,748],home=52;
  const box=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -104,7 +104,7 @@ const Snow=(()=>{
    }
    for(let j of links)line(j,topRow(),j,bottom,46*big,"#253d45");
    for(let r of rows)line(34,tunnel(r),766,tunnel(r),49*big,"#253d45");
-   for(let [a,b] of roots){b=tunnel(b);line(a-32,b-20,a+32,b-20,13,"#b68155");line(a-29,b-20,a-38,b+15,9,"#b68155");line(a+29,b-20,a+38,b+15,9,"#b68155")}
+   for(let [a,b] of roots){b=tunnel(b);c.save();c.translate(a,b);path("M-53 19Q-38 8 -34 -17Q-30 -30 -6 -32L-16 -60L7 -65L11 -38Q48 -35 43 2L57 24Q36 20 28 -4Q12 -36 -22 -14L-41 20Z","#a87649");path("M-38 7Q-21 -41 20 -25L5 -34L-5 -52Q-2 -32 -15 -30Q-33 -25 -38 7","#eaca94");c.restore()}
    oval(home,bottom,34,21,"#bd9062");oval(home,bottom,27,15,"#694535");label("BO",34,bottom+7,20);
    for(let [a,b] of food){b=tunnel(b);oval(a,b,13*big,9*big,"#f4af34");oval(a-3,b-3,8,4,"#ffe998");line(a+8,b-4,a+13,b-10,3,"#e3bf75")}
    if(grace>0){c.strokeStyle="#a2f6dc";c.lineWidth=4;c.beginPath();c.arc(x,tunnel(y),30*big,0,7);c.stroke()}
@@ -113,7 +113,7 @@ const Snow=(()=>{
     let u=clamp(1-z.wait/.54,0,1),a=z.start+(z.target-z.start)*u,b=lift+(z.owl?85:159);
     if(z.locked){
      const f=clamp(1-z.wait/z.warn,0,1);
-     box(z.target-34,165+lift,68,depth-165-lift,"#ff573d54");
+     box(z.target-34,165+lift,68,depth-165-lift,level<2?"#ff573d44":"#ff573d13");
      for(const side of [-34,34])line(z.target+side,166+lift,z.target+side,depth-2,3,"#ff9477");
      box(z.target-34,166+lift,68,9,"#76241c");box(z.target-34,166+lift,68*f,9,"#fff1ad");
      label("!",z.target-6,201+lift,30,"#8a1915");
@@ -122,12 +122,19 @@ const Snow=(()=>{
     if(z.owl){oval(a,159+lift,47,5,"#23354960");owl(a,h)}else fox(a,h,z.target>=z.start?1:-1,.63,u*1.1)
    }
   }else{
-   let end=aim(),u=jump?clamp(jump.age/.72,0,1):0;
+   let end=aim(),u=jump?clamp(jump.age/jump.duration,0,1):0;
    if(jump)end=jump.to;
    if(!jump){for(let j=1;j<=12;j++){let v=j/12;oval(x+(end-x)*v,275-450*v*(1-v),3,3,"#fff8cd")}}
    oval(end,282,30,7,"#da632d");oval(end,281,21,4,"#fff");
-   fox(x+(end-x)*u,275-450*u*(1-u)+u**6*32,dir,.85,jump?1.9*u-.64:0);
-   if(timer>0){for(let a of trace)oval(a,347,3,3,"#36596e");vole(prey.x,347,prey.d);line(end,290,end,365,3,"#c95036")}
+   if(jump){
+    animal(x+(end-x)*u,246-420*u*(1-u)+u**5*73,dir,.92,1.56*u-.75);
+    path("M-10 0 Q-64 22 -93 -21 Q-48 -14 -12 -19Z","#bf5428");path("M-93 -21L-75 -17L-69 -6Z","#fff6e8");
+    oval(-13,-4,36,17,"#c75723");oval(5,2,19,11,"#fcddb0");
+    path("M2 -14L-5 -39L13 -25L23 -38L28 -15L46 -3L23 5L6 -1Z","#d76928");path("M12 -3L43 -3L21 6Z","#fff1d5");oval(44,-3,4,3,"#232231");oval(23,-12,3,3,"#182234");
+    for(let n of [0,7]){line(3,n,29,n+12,6,"#bc5227");line(29,n+12,38,n+13,5,"#332726");line(-33,n,-57,n-9,6,"#793527")}c.restore()
+   }else fox(x,275,dir,.85);
+   if(caught){oval(x,347,36,24,"#8fdfbc");vole(prey.x,347,prey.d);label("Träff!",x<400?x+38:x-114,355,23,"#173840")}
+   if(timer>0){for(let a of trace)oval(a,347,3,3,"#36596e");vole(prey.x,347,prey.d);line(jump.to,290,jump.to,365,3,"#c95036")}
    if(level===2){for(let a of [145,655]){box(a-30,301,60,14,"#896148");line(a-26,305,a-40,340,9,"#896148")}}
    label("Språng",22,400,21,"#244259");box(122,386,162,12,"#91b7c8");box(122,386,range/2,12,"#256771");
   }
@@ -147,19 +154,29 @@ const Snow=(()=>{
   box(0,0,800,41,"#0b2f3dcc");label(hunt?"Fångst "+(level+1)+" av 3":"Bana "+(level+1)+" av 4",16,29,25);
   label(hunt?["Jämn fart","Stopp och starter","Skydd och riktningsbyten"][level]:"Frön kvar  "+food.length+"     Liv  "+lives, hunt?404:524,29,24,"#ffdf95");
  }
+ let sample,loading=false;
+ function loadRustle(){
+  if(!ac||sample||loading)return;loading=true;
+  fetch("assets/r45/m3.mp3").then(r=>r.arrayBuffer()).then(b=>ac.decodeAudioData(b)).then(v=>sample=v).catch(()=>{loading=false})
+ }
  function rustle(X,Y){
   pings.push({x:X,y:Y,age:0});
   if(!hunt||!sound||!ac)return;
+  if(sample){
+   const src=ac.createBufferSource(),pan=ac.createStereoPanner(),vol=ac.createGain(),t0=ac.currentTime;
+   src.buffer=sample;pan.pan.value=X/400-1;vol.gain.setValueAtTime(0,t0);vol.gain.linearRampToValueAtTime(.55,t0+.03);vol.gain.linearRampToValueAtTime(0,t0+.24);
+   src.connect(vol).connect(pan).connect(ac.destination);src.start(t0,.1+Math.random()*1.35,.25);return
+  }
   const buf=ac.createBuffer(1,Math.floor(ac.sampleRate*.13),ac.sampleRate),a=buf.getChannelData(0);
   for(let i=0;i<a.length;i++)a[i]=(Math.random()-.5)*.21*Math.min(1,i/(ac.sampleRate*.022))*(1-i/a.length)**2;
   const src=ac.createBufferSource(),pan=ac.createStereoPanner();pan.pan.value=X/400-1;src.buffer=buf;src.connect(pan).connect(ac.destination);src.start()
  }
  function burst(a,b){for(let i=0;i<30;i++)spray.push({x:a,y:b,vx:Math.random()*240-120,vy:-Math.random()*265,age:0})}
  function reset(){
-  grace=0;history=[];manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
+  caught=0;grace=0;history=[];manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
   prey={x:hunt?[250,590,570][level]:330,d:level===1?-1:1,cool:0,flight:0,alarm:0};roots=[[222,302],[578,227],[400,377]].slice(0,level===3?1:3);
   food=[[400,302],[748,227],[52,227],[748,377],[578,302]].slice(0,2+level);
-  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.45+i*1.17,locked:false,warn:[1.18,1.12,1.05,1][level]}));
+  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.45+i*1.17,locked:false,warn:[1.18,1.05,.95,.87][level]}));
  }
  const aim=()=>clamp(x+dir*range,35,765);
  const sheltered=()=>roots.some(([a,b])=>abs(a-x)<32&&abs(b-y)<21);
@@ -207,9 +224,9 @@ const Snow=(()=>{
    }
    if(z.locked&&z.wait<=0){
     burst(z.target,163);
-    z.locked=false;z.wait=[3.85,3.55,3.45,3.51][level];
+    z.locked=false;z.wait=[3.85,3.55,3.25,2.98][level];
     if(abs(z.target-x)<34&&!sheltered()&&grace<=0){
-     if(--lives===0)return panel("lost","Siktet låses när det röda fältet syns. Stanna före det eller vänd. En rot skyddar dig.","Försök igen");
+     R45.loss(dialog);if(--lives===0)return panel("lost","Siktet låses när det röda fältet syns. Stanna före det eller vänd. En rot skyddar dig.","Försök igen");
      manual();release();history=[];grace=1.6;x=home;y=377;moving=false;
      for(const other of threats){other.locked=false;other.wait=2.8+threats.indexOf(other)*1.17}
      info("Undvik hela det röda fältet. Ringen skyddar dig en kort stund. Fröna är kvar.");
@@ -225,7 +242,7 @@ const Snow=(()=>{
   noise=0
  }
  function huntStep(dt,dx,dy){
-  if(timer>0){timer-=dt;if(timer<=0){jump=null;trace=[];info(help())}return}
+  if(caught){caught-=dt;if(caught<=0){caught=0;return success()}return}if(timer>0){timer-=dt;if(timer<=0){jump=null;trace=[];info(help())}return}
   if(walkTo!==null&&!jump){
    const delta=walkTo-x;
    if(abs(delta)<7)walkTo=null;
@@ -254,10 +271,10 @@ const Snow=(()=>{
   if(noise<=0&&speed){rustle(p.x,297);noise=.32}
   if(jump){
    jump.age+=dt;trace.push(p.x);
-   if(jump.age>=.72){
+   if(jump.age>=jump.duration){
     x=jump.to;burst(x,275);
     const covered=level===2&&[145,655].some(a=>abs(a-p.x)<32);
-    if(!covered&&abs(x-p.x)<31)return success();
+    if(!covered&&abs(x-p.x)<24){caught=.94;info("Träff! Framtassarna landade över sorken.");return}
     if(level&&abs(x-p.x)<190)flee();
     timer=1.65;info(covered?"Sorken hann in under roten. Vänta tills den är ute igen.":"Sorken var "+(p.x>x?"till höger":"till vänster")+" om nedslaget. Prickarna visar vägen den tog.")
    }
@@ -276,7 +293,7 @@ const Snow=(()=>{
  }
  function start(){
   if(phase==="won")return dialog.close();
-  if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume()}
+  if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume();loadRustle()}
   if(phase==="next")level++;
   if(phase!=="pause")reset();
   panel("run",hunt?help():"Rött visar nedslaget. Stanna före fältet, vänd eller sök skydd under en rot.");last=performance.now()
@@ -292,7 +309,7 @@ const Snow=(()=>{
   }
   last=now;frame=requestAnimationFrame(tick)
  }
- function leap(){walkTo=null;if(hunt&&phase==="run"&&!jump&&timer<=0&&abs(aim()-x)>25)jump={to:aim(),age:0}}
+ function leap(){walkTo=null;if(hunt&&phase==="run"&&!jump&&timer<=0&&abs(aim()-x)>25)jump={to:aim(),age:0,duration:.41+abs(aim()-x)*.0015}}
  cv.style.cursor="pointer";
  cv.addEventListener("click",e=>{
   if(phase!=="run"||jump||timer>0)return;
@@ -352,7 +369,7 @@ const Snow=(()=>{
  window.addEventListener("blur",()=>{if(dialog.open)pause()});
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open)pause()});
  el("Jump").onclick=()=>{manual();leap();cv.focus()};el("Pause").onclick=pause;el("Close").onclick=()=>dialog.close();el("Go").onclick=start;
- el("Sound").onclick=()=>{sound=!sound;el("Sound").textContent=sound?"Ljud på":"Ljud av";if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume()}if(phase==="run")cv.focus()};
+ el("Sound").onclick=()=>{sound=!sound;el("Sound").textContent=sound?"Ljud på":"Ljud av";if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume();loadRustle()}if(phase==="run")cv.focus()};
  dialog.onclose=()=>{if(dialog.open)return;cancelAnimationFrame(frame);release();back?.()};
  cv.tabIndex=-1;
  function open(k,n,onSave,onWin,onBack){

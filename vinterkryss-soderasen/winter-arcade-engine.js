@@ -37,11 +37,21 @@
     help:"Minst två av larverna ska ha en stjärna. De finns på djupet. Ta hjälp av strömmen och planera vägen upp efter luft."}
   ]
  };
+ for(const hard of [false,true]){
+  const items=[],obstacles=[],currents=[];
+  for(let j=0;j<6;j++){
+    const a=395+j*708;
+    items.push([a,j%2?268:249],[a+210,j%2?365:351],[a+420,245]);
+    obstacles.push([a+77,396,36],[a+325,hard?213:200,27],[a+518,366,43]);
+    if(j%2)currents.push([a-45,98]);
+  }
+  courses.water.push({name:hard?"Vid kvarnfallet":"Djuprännan",help:"Dyk i omgångar. De djupa larverna ger stjärnor. Du behöver minst "+(hard?4:3)+" stjärnor. Fyll på luft mellan stenarna.",items,obstacles,currents,length:4590,speed:hard?141:126,surface:153,special:hard?4:3,target:hard?13:10});
+ }
  const marked=(s,i)=>!!s.p.special&&(s.mode==="forest"?s.p.items[i][1]<220:s.p.items[i][1]>340);
  const waterY=p=>p.surface+3; // Sprite anchor: head above water, body in the stream.
  const clamp=(n,l,h)=>Math.max(l,Math.min(h,n));
  const near=(a,b,c,d,dist)=>Math.hypot(a-c,b-d)<dist;
- const hawk=(o,t)=>[o[0]-79*Math.sin(t*.92+o[0]*.004),o[1]+35*Math.sin(t*1.65+o[0]*.003)];
+ const hawk=(o,t)=>[o[0]-86*Math.sin(t*(.78+(o[0]%7)*.087)+o[0]*.004),o[1]+45*Math.sin(t*1.65+o[0]*.003)];
  function make(mode,level=0){const p=courses[mode][level];return{mode,p,level,stars:0,t:0,cam:0,x:160,y:mode==="forest"?p.ground-18:waterY(p),vx:0,vy:0,grounded:true,air:100,life:3,collected:new Set(),inv:0,finished:false,won:false,reason:"",cue:"",jumpHeld:false};}
  function hit(s,why){
   if(s.inv>0)return;
@@ -63,7 +73,7 @@
    s.y+=s.vy*dt;
    if(s.y>=p.ground-18){s.y=p.ground-18;s.vy=0;s.grounded=true;}
    for(const [ox,w,h] of p.obstacles)if(x+13>ox+4&&x-11<ox+w-5&&s.y+12>p.ground-h+4&&s.y<p.ground)hit(s,s.vy>0?"Du landade på en gren. Vänta lite längre med hoppet.":"En gren tog emot. Hoppa lite tidigare nästa gång.");
-   for(const h of p.hawks){const [hx,hy]=hawk(h,s.t);if(near(x,s.y,hx,hy,28))hit(s,"Sparvhöken strök förbi. Håll dig lågt när den är nära.");}
+   for(const h of p.hawks){const [hx,hy]=hawk(h,s.t);if(((x-hx)/54)**2+((s.y-hy)/36)**2<1)hit(s,"Sparvhöken strök förbi. Håll dig lågt när den är nära.");}
   }else{
    const surface=waterY(p),bed=440;
    if(a.down)s.vy+=510*dt;else if(a.up)s.vy-=580*dt;else s.vy-=29*dt;
@@ -73,15 +83,15 @@
    // Consume vertical momentum at each boundary, so the next dive responds immediately.
    if((next<=surface&&s.vy<0)||(next>=bed&&s.vy>0))s.vy=0;
    for(const [cx,w] of p.currents)if(x>cx&&x<cx+w&&s.y>p.surface+25)s.y=clamp(s.y+50*dt,surface,bed);
-   if(s.y>p.surface+9){s.air=Math.max(0,s.air-12*dt);if(s.air<=0)hit(s,"Luften tog slut. Gå upp till ytan mellan dyken.");}else{s.air=Math.min(100,s.air+38*dt);}
+   if(s.y>p.surface+9){s.air=Math.max(0,s.air-(s.level>=3?14:12)*dt);if(s.air<=0)hit(s,"Luften tog slut. Gå upp till ytan mellan dyken.");}else{s.air=Math.min(100,s.air+38*dt);}
    for(const [ox,oy,r] of p.obstacles)if(near(x,s.y,ox,oy,r+12))hit(s,"Du kom för nära en sten. Dyk runt den eller simma ovanför.");
   }
   for(const [i,[ox,oy]] of p.items.entries())if(!s.collected.has(i)&&near(x,s.y,ox,oy,s.mode==="water"?30:31)){s.collected.add(i);if(marked(s,i))s.stars++;}
   if(!s.finished&&x>=p.length){
    s.finished=true;
    const enough=s.collected.size>=p.target,ok=enough&&s.stars>=(p.special||0);
-   s.won=ok&&s.level===2;
-   if(ok&&s.level<2)s.nextLevel=s.level+1;
+   s.won=ok&&s.level===courses[s.mode].length-1;
+   if(ok&&s.level<courses[s.mode].length-1)s.nextLevel=s.level+1;
    s.reason=ok?"":!enough?"Du kom i mål med "+s.collected.size+(s.mode==="forest"?" nötter":" larver")+". Du behöver minst "+p.target+".":"Du fick ihop tillräckligt många, men behöver två stjärnor. "+p.help;
   }
   return s;

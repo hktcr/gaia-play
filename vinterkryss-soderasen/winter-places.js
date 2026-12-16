@@ -59,7 +59,7 @@
   return [16+((s.portrait?6-y:x)+.5)*dx,16+((s.portrait?8-x:y)+.5)*dy,dx,dy];
  }
  function woods(c,s,w,h){
-  box(c,0,0,w,h,grad(c,h,[["#bbceaa","#789981","#426b61"],["#88a79d","#47756a","#305956"],["#897e98","#455775","#233c54"]][s.level]));
+  box(c,0,0,w,h,grad(c,h,[["#bbceaa","#789981","#426b61"],["#88a79d","#47756a","#305956"],["#897e98","#455775","#233c54"]][Math.min(s.level,2)]));
   for(let j=0;j<7;j++)for(let i=0;i<9;i++){
    const [x,y,a,b]=mapPoint(s,i,j,w,h);
    const z=Math.min(a,b)/86,r=z*32;
@@ -126,7 +126,7 @@
   squirrel(c,x+4*s.face*z,y+6*z,z*.79,t,!!s.walk,s.face);
  }
  function winter(c,s,w,h){
-  const g=Math.min(h*.68,h-90),ice=!!s.level;
+  const g=Math.min(h*.68,h-90),ice=!!s.level&&s.level!==3;
   box(c,0,0,w,h,grad(c,g,["#6993a1","#efceae","#ffefd2"]));
   oval(c,660,g*.386,Math.min(60,g*.21),Math.min(60,g*.21),"#fff5ce");
   for(let i=0;i<2;i++){
@@ -170,7 +170,7 @@
   }
   if(s.brake!=null)for(const d of [4,11])poly(c,[s.brake,y+d,s.x,y+d],null,"#43585c88",3);
   oval(c,s.x,y+3,72,8,"#203b4149");
-  fox(c,s.x,y,.94,t,s.run==="dash",s.run==="brake");
+  fox(c,s.x,y,.63,t,s.run==="dash",s.run==="brake");
   if(s.run==="brake")for(let j=0;j<7;j++){
    const q=(t*4+.26*j)%1;oval(c,s.x-48-q*68,y-26*Math.sin(q*3.14),4*(1-q),3*(1-q),s.level?"#edf7ff":"#755039");
   }

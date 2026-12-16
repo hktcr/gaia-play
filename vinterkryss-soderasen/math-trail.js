@@ -21,17 +21,17 @@ const WinterMath=(()=>{
   switch(id){
    case 57:{
     const d=[4,3,5,2][b],total=(a+3)*d;n=total/d;unit="vedbitar";
-    reading="En flis lossnar när ni öppnar en gång i veden. Ni undersöker "+total+" vedbitar. På "+fraction[d]+" av dem hittar ni gångar efter småkryp.";
-    q="Hur många vedbitar har sådana gångar?";
+    reading="Ni undersöker "+total+" vedbitar. På "+fraction[d]+" av dem hittar ni gångar efter småkryp.";
+    q="Ni undersöker "+total+" vedbitar. På "+fraction[d]+" hittar ni gångar. Hur många "+(c%2?"saknar":"har")+" gångar?";
     hint="Dela alla vedbitar i "+d+" lika stora grupper. Hur många finns i en grupp?";
-    why=total+" ÷ "+d+" = "+n+" vedbitar.";follow="Hur många bitar saknade gångar?";
+    why=total+" ÷ "+d+" = "+n+" vedbitar.";follow="Hur kan du kontrollera svaret med hjälp av den andra gruppen?";
     const cols=Math.ceil(Math.sqrt(total*1.42)),scale=Math.min(1.12,553/cols/105,293/Math.ceil(total/cols)/65);
-    pic=grid(total,cols,16,15,586,321,'<g transform="scale('+scale+')">'+wood+'</g>');break}
+    if(c%2){n=total-n;why=total+" − "+total/d+" = "+n+" bitar utan gångar."}pic=grid(total,cols,16,15,586,321,'<g transform="scale('+scale+')">'+wood+'</g>');break}
    case 1:{
     const d=[2,3,4,5][b];n=5+a;const total=d*n;unit="frön";
     reading="När maten blir svår att hitta kan en fågel ha nytta av frön som den gömt tidigare. Ni spelar upp ett besök vid en sådan gömma. Där ligger "+total+" frön. Din kompis är fågeln och hämtar "+[0,0,"hälften","två tredjedelar","tre fjärdedelar","fyra femtedelar"][d]+" av dem.";
-    q="Hur många frön ligger kvar?";hint="Ta reda på hur stor del som är kvar när din kompis är färdig.";why="En av "+d+" lika stora delar finns kvar. "+total+" ÷ "+d+" = "+n+" frön.";follow="Hur många frön hämtade din kompis?";
-    pic=label(330,53,"Före besöket")+grid(total,Math.min(10,Math.ceil(Math.sqrt(total*2))),28,72,604,280,seed);break}
+    q="Av "+total+" frön hämtar nötväckan "+["","","hälften","två tredjedelar","tre fjärdedelar","fyra femtedelar"][d]+". Hur många "+(c%2?"hämtar den?":"ligger kvar?");hint="Nämnaren anger hur många lika stora delar du ska göra.";why="En av "+d+" lika stora delar finns kvar. "+total+" ÷ "+d+" = "+n+" frön.";follow="Hur kan du räkna tillbaka till det ursprungliga antalet?";
+    reading=total+" frön i gömman.";if(c%2){n=total-n;why=total+" − "+total/d+" = "+n+" hämtade frön."}pic=label(330,53,"Före besöket")+grid(total,Math.min(10,Math.ceil(Math.sqrt(total*2))),28,72,604,280,seed);break}
    case 16:{
     const total=[20,40,60,80][b];n=[10,15,20,25,30,35,40,45,55,60,65,70,75,80,85,90][v%16];const left=total*n/100;unit="%";
     reading="Efter några kalla dagar undrar ni hur länge maten vid fågelbordet räcker. Du jämför två skisser av samma fröskål. Först låg där "+total+" frön. På den andra bilden är det "+left+" kvar.";
@@ -54,27 +54,45 @@ const WinterMath=(()=>{
    case 55:{
     const k=3+b,f=3+a,lost=2+c;n=k*f-lost;unit="frön";
     reading="På en film ser ni en korsnäbb bända isär kottfjällen för att få tag i frön. Den öppnar "+k+" kottar. Ur varje kotte får den loss "+f+" frön. Sammanlagt tappar den "+lost+" frön i snön och äter resten.";
-    q="Hur många frön äter korsnäbben?";hint="Räkna först alla frön från kottarna. Dra bort de tappade fröna en enda gång.";why=k+" × "+f+" − "+lost+" = "+n+" frön.";follow="Hur många frön hade fågeln ätit om den i stället tappat ett frö från varje kotte?";
+    q="Fågeln får loss "+f+" frön per kotte. Den äter alla som den inte tappar. Hur många äter den sammanlagt?";hint="Räkna först alla frön från kottarna. Dra bort de tappade fröna en enda gång.";why=k+" × "+f+" − "+lost+" = "+n+" frön.";follow="Hur många frön hade fågeln ätit om den i stället tappat ett frö från varje kotte?";
     pic=label(330,47,f+" frön per kotte")+grid(k,k,16,61,628,125,cone)+rect(57,199,546,150,"#dbe9ec",19)+label(330,245,"Tappade i snön")+grid(lost,lost,151,259,358,70,seed);break}
    case 56:{
-    const steps=2+a,len=2+b;n=steps*len;unit="dm";
-    reading="Ni bygger en modell av skuttspår i snön. Sätt en pinne vid starten och en ny efter varje skutt. Spåret går rakt fram i "+steps+" lika långa skutt. Varje skutt är "+len+" decimeter.";
-    q="Hur många decimeter är det mellan första och sista pinnen?";hint="Räkna mellanrummen mellan pinnarna. Varje mellanrum är ett skutt.";why=steps+" × "+len+" = "+n+" decimeter.";follow="Varför finns det en pinne mer än antalet skutt?";
-    let w=542/steps;pic=terrain+seq(steps+1,i=>group(59+w*i,219,line("M0 -53v74","#70422e",9)+(i===steps?"":line("M0 -38q"+w/2+" -136 "+w+" 0","#2c7065",5)+label(w/2,77,len+" dm",21))));break}
-   case 58:{
-    const mins=3+a,dive=2+b;n=mins*dive;unit="dyk";
-    reading="I ett påhittat protokoll följer ni en utter i "+mins+" minuter. Den dyker "+dive+" gånger varje minut. Ett streck i fältboken står för ett dyk.";
-    q="Hur många dyk blir det sammanlagt?";hint="Räkna antalet minuter och multiplicera med antalet dyk per minut.";why=mins+" × "+dive+" = "+n+" dyk.";follow="Vad hade hänt med antalet om ni observerat dubbelt så länge med samma antal dyk per minut?";
-    pic=seq(mins,i=>group(34,180-(mins-1)*21+42*i,label(112,10,"Minut "+(i+1),23)+seq(dive,j=>line("M"+(252+j*58)+" 13l6 -26","#246a69",7))));break}
+    const k=3+a,l=4+b,u=2+c,w=7+b,total=k*l+u*w,ask=v%3;
+    const paw=oval(7,-10,11,5,"#365f70")+oval(7,10,11,5,"#365f70")+oval(-9,-3,5,4,"#64879a")+oval(-17,4,5,4,"#64879a");
+    const run=(y,count,dm,name)=>group(0,y,label(330,0,name+"  ·  "+dm+" dm per skutt",26)+seq(count+1,j=>group(55+550*j/count,74,paw+(j===count?"":line("M20 -17q"+(550/count-39)/2+" -41 "+(550/count-39)+" 0","#cf793e",3)))));
+    pic=run(48,k,l,"Fram till bäcken")+run(222,u,w,"Efter bäcken");
+    reading=k+" skutt à "+l+" dm och "+u+" skutt à "+w+" dm.";
+    n=[total,total*10,u*w-k*l][ask];unit=ask===1?"cm":"dm";
+    q=ask===2?"Hur många decimeter skiljer det mellan de två delsträckorna?":"Hur lång är hela sträckan i "+(ask?"centimeter":"decimeter")+"?";
+    if(ask===2)n=Math.abs(n);
+    hint="Räkna bågarna, inte grupperna av avtryck. Varje båge motsvarar ett skutt.";
+    why=k+" × "+l+" = "+k*l+" dm. "+u+" × "+w+" = "+u*w+" dm. "+(ask===2?"Skillnaden är ":"Totalt ")+n+" "+unit+".";
+    follow="Vilket avsnitt har längst skutt?";
+    break}
    case 59:{
-    const forth=6+a,back=3+b+c;n=forth+back;unit="m";
-    reading="Du följer en rävs spår i snön. Från platsen där du börjar mäta går spåren "+forth+" meter fram till ett träd. Där har räven vänt och gått "+back+" meter åt motsatt håll längs samma stig."+(back>forth?" Räven går förbi platsen där du började mäta.":"");
-    q="Hur många meter har räven gått sammanlagt?";hint="Räkna båda delarna av vägen, även där räven går i sina gamla spår.";why=forth+" + "+back+" = "+n+" meter.";follow="Hur långt från startpunkten stannar räven?";
-    const w=470/Math.max(forth,back),start=554-w*forth,end=554-w*back;
-    pic=terrain+group(572,125,tree)+label(start,106,"Start")+line("M"+start+" 167H541m-18 -12l18 12l-18 12","#295c57",6)+label((start+541)/2,148,forth+" m",30)+line("M541 252H"+end+"m18 -12l-18 12l18 12","#9a4f30",6)+label((end+541)/2,298,back+" m",30);break}
+    const forth=10+a,back=3+b+c,extra=2+b,dist=forth-back,ask=v%3;
+    const w=465/forth,end=555-w*back;
+    pic=terrain+group(564,121,rect(-8,-28,16,74,"#706457")+line("M0 0L-30 -32M0 -2L31 -29M0 -18L5 -53","#706457",7))+label(84,79,"Start")+line("M84 157H540m-18 -12l18 12l-18 12","#295c57",6)+label(307,132,forth+" m",30)+line("M540 233H"+end+"m18 -12l-18 12l18 12","#9a4f30",6)+label((end+540)/2,275,back+" m",27)+label(330,338,"Slut vid den bruna pilspetsen",21);
+    reading=forth+" meter fram, "+back+" meter tillbaka.";
+    n=[dist*10,forth+back+dist,dist+extra][ask];unit=ask?"m":"dm";
+    q=["Hur många decimeter från starten slutar spåret?","Om räven fortsätter tillbaka till starten, hur många meter har den då gått totalt sedan den började?","Vid slutet av spåret vänder räven igen och går "+extra+" meter mot trädet. Hur många meter från starten är den då?"][ask];
+    hint="Läs pilarnas riktning. Skilj mellan hela vägen räven gått och avståndet till startpunkten.";
+    why=[forth+" − "+back+" = "+dist+" m = "+n+" dm.",forth+" m dit och lika långt tillbaka blir "+n+" m.",forth+" − "+back+" + "+extra+" = "+n+" m."][ask];
+    follow="Hur långt gick räven innan den vände första gången?";break}
    default:throw Error("Okänd räkneuppgift");
   }
-  return {v,n,reading,q,unit,hint,why,follow,img:svg(pic),alt:reading};
+  const hints={
+ 1:["Söker du fröna fågeln hämtar eller dem som ligger kvar?","Dela "+(5+a)*[2,3,4,5][b]+" frön i "+[2,3,4,5][b]+" lika stora grupper. En grupp ligger kvar. Resten hämtar fågeln."],
+ 57:["Söker du bitarna med eller utan gångar?",hint+(c%2?" Dra bort den gruppen från alla bitar.":" Det är den gruppen som har gångar.")],
+ 16:["Jämför det som finns kvar med mängden från början.",hint],
+ 29:[hint,"Dividera antalet meter med antalet sekunder."],
+ 14:["Tänk dig att du flyttar frön tills det är lika många i varje grupp.",hint],
+ 54:["Tänk dig att alla tre dungarna har lika många öppningar men att summan är densamma.",hint],
+ 55:["Skilj på antalet per kotte och det sammanlagda antalet tappade frön.",hint],
+ 56:[hint,"Multiplicera antal skutt med längden i varje del. "+["Lägg ihop de båda sträckorna.","Addera sträckorna. Varje decimeter är tio centimeter.","Ta den längre sträckan minus den kortare. Är de lika långa är skillnaden noll."][v%3]],
+ 59:[hint,["Ta den första sträckan minus den andra och multiplicera med tio.","Hela återvägen är lika lång som vägen till trädet. Lägg ihop de två.","Dra av återvägen från den första sträckan. Lägg sedan till de nya metrarna."][v%3]]
+ }[id];
+ return {v,n,reading,q,unit,hint:hints[0],hints,why,follow,img:svg(pic),alt:reading};
  }
  function next(i,previous){
   const seed=Math.floor(Math.random()*96);
