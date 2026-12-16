@@ -24,8 +24,6 @@ const FIELD=(()=>{
  fig(5,"Spetsarna från sidan","Förenklad sidobild. Följ den mörka överdelen nedåt och den ljusa underdelen uppåt. Den ena spetsen går förbi den andra.",
  '<path fill="#a74b2e" stroke="none" d="M0 0H200Q339 23 365 184L342 301Q329 361 195 460H0Z"/><path fill="#d87c4a" stroke="none" d="M0 0H204L321 119 188 85 43 159 0 236Z"/><circle cx="218" cy="136" r="36" fill="#40291f"/><circle cx="210" cy="124" r="9" fill="#fff"/><path fill="#344e50" stroke="#1b3133" stroke-width="8" d="M329 158Q549 146 604 360Q518 261 337 245L309 219Z"/><path stroke="#81908b" stroke-width="9" d="M357 177Q459 183 516 223"/><path fill="#d7a65a" stroke="#453930" stroke-width="8" d="M327 249Q500 268 593 142Q574 317 332 320Z"/><path stroke="#fff1bc" d="M364 282Q483 283 553 213"/><ellipse cx="365" cy="198" rx="12" ry="6" fill="#132827"/>');
  plates[40]=plates[5];plates[7]=plates[5];
- fig(23,"Knoppens skarvar","Förstoring av en avlång bokknopp med spetsiga, överlappande skyddsdelar.",'<path stroke="#65503d" stroke-width="50" d="M-12 430L195 331"/><path fill="#aa6232" d="M143 324Q183 199 657 63Q280 391 157 375Z"/><path fill="#d28c4c" stroke="#71432a" stroke-width="6" d="M165 374L267 291 189 277M268 350L341 234 242 239M358 301L405 183 301 203M436 242L477 147 399 153M508 190L555 108 489 124"/><path stroke="#f8d48d" d="M172 322L237 301M280 289L320 250M360 238L387 201M445 194L466 158"/>');
- fig(16,"Stam och kvist","En slät grå stam bakom en kvist med långa, smala och spetsiga bruna knoppar.",'<path stroke="none" fill="#898c89" d="M12 0H438L392 460H0Z"/><path stroke="none" fill="#b5b5a7" d="M65 0H312L255 460H30Z"/><path stroke="#616c69" d="M73 221Q173 189 199 227T310 255M96 214Q122 241 180 215"/><path stroke="#77513c" stroke-width="18" d="M185 470L494 178M362 303L349 220"/><path fill="#be743c" d="M480 179Q525 123 663 65Q525 195 485 193ZM344 244Q330 206 386 73Q388 201 354 246ZM301 362Q336 344 453 329Q353 389 301 362Z"/>',"#e6eddf");
  fig(54,"Öppningen","En mörk öppning med en ljus kant i en gammal stam.",bark+'<path stroke="#e8b779" stroke-width="23" fill="#242c29" d="M229 225C258 7 541 73 470 281Q455 352 364 363Q211 370 229 225Z"/><path stroke="#88603e" stroke-width="9" d="M257 167Q405 12 477 207"/>');
  fig(28,"Kärlet från sidan","Ett ljust, tunt islock flyter på vattnet i ett kärl. Vattnet under locket är fortfarande flytande.",'<path fill="#abcfda" stroke="none" d="M165 144H555L515 401H201Z"/><path fill="#fffef2" d="M162 125Q347 85 559 125L552 165Q355 200 168 165Z"/><ellipse cx="360" cy="124" rx="198" ry="35" fill="#e2f5f3"/><path stroke-width="8" d="M149 63L198 404Q361 431 522 404L571 63"/><ellipse cx="360" cy="63" rx="211" ry="33"/><path stroke="#fff" stroke-width="12" d="M208 210L228 364M304 129L352 117 385 131 464 118"/>',"#dce7e1");
  fig(43,"Mät spåren","Spåren går åt höger. Två mindre avtryck följs av två längre på ungefär 7,5 cm vardera. Skalan visar 10 cm.",
@@ -55,7 +53,7 @@ const FIELD=(()=>{
  primary(3,null,"Ett enda avtryck med två smala, spetsiga halvor i snön. Det finns ingen skala.",flurry+at(357,216,track+'<g transform="scale(-1 1)">'+track+'</g>',1.21,17));
  delete plates[7];
  primary(17,null,"Två fält i snön. Till vänster ligger fyra rader med sex frön i varje. Till höger återstår en rad med sex frön.",drift+flurry+'<path stroke="#819da7" stroke-width="3" stroke-dasharray="7 12" d="M360 74V375"/>'+each(24,i=>at(53+i%6*51,129+Math.floor(i/6)*65,seed,1,i%3*24-24))+each(6,i=>at(411+i*51,225,seed,1,25-i%4*17)));
- for(const [id,title] of [[23,"Hela kvisten"],[28,"Vid bäcken"],[35,"Trädet i vinterdräkt"],[37,null],[43,null]]){
+ for(const [id,title] of [[28,"Vid bäcken"],[35,"Trädet i vinterdräkt"],[37,null],[43,null]]){
   const pic=plates[id],x=DATA.clues[id-1],prev=x.img||"assets/nordiskt/"+String(id).padStart(2,"0")+".webp";
   if(title)plates[id]={label:title,url:prev,alt:x.alt||"En smal spetsig knopp på en vinterkvist."};
   else delete plates[id];
@@ -77,8 +75,8 @@ const FIELD=(()=>{
  const sand='<path stroke="none" fill="#c59057" d="M-91 266L-31 274 23 259 90 267 87 303Q0 332 -88 303Z"/>'+each(60,i=>at(-81+i*51%162,273+(i*29%32),'<ellipse rx="5" ry="4" stroke="none" fill="'+["#ecd099","#72503e","#93603a"][i%3]+'"/>',.7+i%4*.18,i*43));
  primary(64,"Snön innan ni smälte den","Två burkar. Till vänster syns sand på botten. Till höger är vattnet klart trots att det innehåller salt.",table+at(183,33,glass+sand)+at(532,33,glass),pale);
  // Field observations and scale models. Numbering follows the field book (one based).
- const useDetail=id=>{const p=plates[id];Object.assign(DATA.clues[id-1],{img:p.url,alt:p.alt});delete plates[id]};
- useDetail(16);
+ primary(16,null,"En slät grå stam och en kvist med mycket smala, spetsiga bruna knoppar som sitter växelvis.","assets/field/vinterkvist.webp");
+ primary(23,null,"En bokkvist med långa bruna knoppar. På den största knoppen syns ljusa, böjda kanter där tunna delar ligger omlott.","assets/field/vinterkvist.webp");
  plates[54].label="I dag · det tomma hålet";
  plates[54].alt="I dag syns en öppning i stammen. Ingen fågel syns till.";
  plates[5].label="Från sidan";
@@ -97,13 +95,17 @@ const FIELD=(()=>{
  reveal[53]="Gräs → åkersork → kattuggla";
  plates[40]={...plates[5],label:"Från sidan"};
  plates[7]={...plates[5],label:"Från sidan"};
- const profile=(cx,dy)=>at(cx,40,
-  '<path fill="#7899a8" d="M-146 295L-145 148Q-138 34 -41 34Q55 34 78 148L69 259L125 316H-145Z"/>'+
-  '<path fill="#fff5df" stroke="none" d="M-141 300Q-87 173 74 158L69 258L124 315H-144Z"/>'+
-  '<path fill="#314e55" d="M68 142L159 162L70 173Z"/>'+
-  '<path d="M-135 '+(141+dy)+'Q-63 '+(151+dy)+' 15 '+(151+dy)+'L67 '+(151+dy)+'" fill="none" stroke="#152b35" stroke-width="17"/>'+
-  '<circle cx="10" cy="151" r="20" fill="#dac5a3"/><circle cx="10" cy="151" r="15" fill="#16262b"/><circle cx="15" cy="145" r="4" fill="white" stroke="none"/>');
- primary(36,"I närbild","Din teckning till vänster har ett streck genom ögat. På din kompis teckning ligger strecket ovanför ögat.",profile(178,0)+profile(540,-44)+label(178,414,"Din bild")+label(540,414,"Din kompis bild"),pale);
+ primary(36,null,"Från vänster syns en koltrasthane med en gul ring runt ögat, en nötväcka med ett svart band genom ögat och en rödvingetrast med ett ljust band ovanför ögat.","assets/field/fagelblick.webp");
+ const birdQuestion=DATA.clues.find(x=>x.a==="ÖGONSTRECK");
+ birdQuestion.title="Tre fåglar, tre mönster";
+ birdQuestion.hints=["Titta på var färgen sitter i förhållande till ögat. Välj den bild som stämmer med din teckning.",
+  "Jämför nötväckans svarta band med rödvingetrastens ljusa. Skriv namnet på mönstret som fortsätter bakom ögat i höjd med näbben."];
+ birdQuestion.why="Nötväckans svarta ögonstreck går genom ögat. Rödvingetrastens ljusa ögonbrynsstreck går ovanför. Koltrasthanens gula ögonring följer kanten runt ögat.";
+ birdQuestion.follow="Om du bara fick beskriva var märket sitter, hur skulle du hjälpa en kompis att hitta var och en av fåglarna?";
+ primary(24,null,"Till vänster står en död stam kvar med avbruten topp. Till höger ligger en annan stam täckt av grön mossa.","assets/field/tva-stammar.webp");
+ DATA.clues[39].alt="En röd fink vid en grankotte. På sidobilden går de två spetsarna förbi varandra.";
+ plates[40].alt="Följ de båda spetsarna. Den övre böjer sig nedåt förbi den undre.";
+ plates[50].alt="En grön del av en växtcell i förstoring. Inuti syns staplar av tunna membran som innehåller gröna färgämnen.";
  const vessel=(x,h)=>at(x,298,
   '<rect x="-106" y="-66" width="212" height="189" rx="14" fill="#e5f1ef"/><path fill="#74b4cb" d="M-95 -8H95V108H-95Z"/>'+
   '<rect x="-116" y="-82" width="232" height="20" rx="6" fill="#486367"/>'+

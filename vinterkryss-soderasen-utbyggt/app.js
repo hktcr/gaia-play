@@ -294,7 +294,7 @@ const {clues,width,height}=DATA, key="vinterspor:soderasen:v5", beforeLayoutKey=
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
 const st={birdStages:{},birdRevision:33,values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
 const {routes,plates}=FIELD;
-if(tryout){routes.prov={name:"Provrunda",steps:[71,58,43,35,66],notes:[]};const brand=document.querySelector(".winter-brand h1");brand.textContent="Provrunda";q("reset").hidden=true;}
+if(tryout){routes.prov={name:"Provrunda",steps:new URLSearchParams(location.search).get("tema")==="faltbok"?[36,24,23,41,48]:[71,58,43,35,66],notes:[]};const brand=document.querySelector(".winter-brand h1");brand.textContent="Provrunda";q("reset").hidden=true;}
 const answers=x=>[x.a,...(x.also||[])], valid=(x,w)=>answers(x).includes(w);
 function verdict(x,cs,i){
   const best=answers(x).map(a=>[a,cs.filter((c,j)=>c&&c!==a[j]).length]).sort((a,b)=>a[1]-b[1]);
@@ -670,6 +670,10 @@ function cellFeedback(v, type=""){
 function clearGridFeedback(){for(const k of feedbackKeys){const v=cells.get(k);if(v)cellFeedback(v);}feedbackKeys.clear();}
 function focusCurrent(){showBoard(true);if(currentTile()<30){zoomCentered(38);revealWord()}const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
 const alternatives={
+ ÖGONSTRECK:{ÖGONRING:"En ring går runt ögat som hos koltrasten. Följ bandet från näbben hos nötväckan.",ÖGONBRYNSSTRECK:"Det ordet passar din kompis teckning. Vilken fågel har bandet i höjd med ögat?"},
+ LÅGA:{TORRAKA:"En torraka står kvar. Vilket ord använder man när stammen ligger ner?"},
+ KNOPPFJÄLL:{KOTTEFJÄLL:"Du har hittat rätt sorts skydd. Vad skyddas här på bokkvisten?"},
+
  RAVIN:{SPRICKDAL:"Ja, det är en sprickdal. Vilket kortare ord ingår i platsens namn?"},
  FUKT:{VÄTA:"Väta beskriver också ytan. Här behöver vi substantivet som hör ihop med fuktig."},
  MILDVÄDER:{TÖVÄDER:"Töväder är en bra tanke. Här söker vi ett ord på nio bokstäver som slutar på väder."},
@@ -853,7 +857,7 @@ function open(i,scroll=false){
  q("length").textContent=x.a.length+" bokstäver";
  
  q("why").textContent=solved(x)?safeText(x.why):"";
- renderText(x);q("follow").textContent=solved(x)?safeText(x.follow):"";
+ renderText(x);Faltbok.show(x);q("follow").textContent=solved(x)?safeText(x.follow):"";
  const source=sources[x.ref],ref=q("reference");ref.removeAttribute("href");ref.textContent="";ref.hidden=!safeSource(source);
  if(!ref.hidden){ref.href=source[1];ref.textContent="Läs mer · "+source[0]+" ↗";}
  q("linked").hidden=!x.linkTo;
@@ -1087,7 +1091,7 @@ function renderText(x){
  q("closeclue").setAttribute("aria-label",task?"Stäng berättelsen och gå tillbaka till korsordet":"Stäng frågan och gå tillbaka till korsordet");
  q("question-box").hidden=task;
  q("question").textContent=task?"":x.q;
- const note=x.a==="RAVIN"?"Skäralids_____en":x.a==="KOL"?"Ur fältboken · CO₂":"";
+ const note=x.a==="VINGAR"?"Tänk på rörelsen mellan stenarna när fågeln ser ut att flyga.":x.a==="FUKT"?"Sök substantivet som hör ihop med fuktig.":x.a==="RAVIN"?"Skäralids_____en":x.a==="KOL"?"Ur fältboken · CO₂":"";
  q("field-note").hidden=!note;q("field-note").textContent=note;
  q("media-reading").textContent=[q("readingtext").textContent,note].filter(Boolean).join(" ");
  q("media-question").textContent=q("question").textContent;

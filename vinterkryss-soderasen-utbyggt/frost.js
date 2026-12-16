@@ -106,7 +106,7 @@ const rows=[
   "why": "Genom diffusion kan syre passera grodans fuktiga hud. I kallt vatten behöver grodan mindre syre än när den är varm och aktiv.",
   "follow": "Vad händer med nettotransporten om koncentrationen blir lika på båda sidor?",
   "scene": "back",
-  "alt": "En groda i kallt vatten under isen. Små punkter symboliserar löst syre.",
+  "alt": "En groda vilar på bäckens botten. Små punkter i vattnet är en modell av löst syre.",
   "ref": "flora4",
   "source": [
    "Info om djur",
@@ -202,7 +202,7 @@ const rows=[
   "why": "Snön reflekterar och sprider solens strålar. Ljusbrist kan därför begränsa fotosyntesen under isen även när det finns gott om näring.",
   "follow": "Hur skulle du pröva din förklaring utan att ändra temperaturen?",
   "scene": "back",
-  "alt": "Två vattenprov under is med olika mycket snö ovanför.",
+  "alt": "Två likadana flaskor med lock hänger på samma djup under isen. Bara flaskan till höger har snö ovanför sig. Färre ljusstrålar når den.",
   "ref": "flora8",
   "source": [
    "Uppsala universitet",
@@ -227,7 +227,7 @@ const rows=[
   "why": "En jordstam är en stam som växer under marken. Flera skott som ser ut som egna plantor kan tillhöra samma individ.",
   "follow": "Hur skulle du undersöka om två skott i ett blåbärsbestånd hör ihop?",
   "scene": "ved",
-  "alt": "Flera gröna blåbärsskott sitter ihop under markytan. Tunna rötter går nedåt.",
+  "alt": "Tre gröna skott sitter ihop under marken. Mellan det första och andra skottet finns en liten knopp på ovansidan av den vågräta delen. Tunna rötter går nedåt.",
   "ref": "flora9",
   "source": [
    "SLU",
@@ -258,12 +258,50 @@ const art=[
  oval(-50,8,133,78,"#63717a")+path("M-20 38L7-64Q78-92 119-30L194 34L149 65L52 48Z",cream)+path("M18-60L77-44L175 46L139 41L42 2Z")+oval(23,-55,23,22)+oval(179,38,17,13)+oval(94,-3,6,6,cream)+stroke("M-120 44L-139 82M-31 45L-18 83",ink,25),
  path("M-44 26L-184 68L-166 34L-50-8")+oval(0,0,108,77,"#d4c994")+oval(72,-30,65,56,"#979d57")+path("M22-51Q70-133 121-60L103-66L48-51")+path("M38-67Q75-106 111-71L73-73",gold)+eye(99,-33)+path("M133-31L179-24L130-19M28-19Q-54-67-147 29Q-35 42 28-19","#485545")+stroke("M-48-28L-29 6M-77-19L-65 14",cream,8)+stroke("M17 68L24 92M-22 60L-15 93",ink,5),
  stroke("M131 120L145-84",brown,8)+repeat(15,i=>oval(141+Math.cos(i*8)*14,i*6-87,11,12,gold))+oval(-35,14,100,55)+oval(-111,15,32,41,cream)+stroke("M-69-27L-69 56M15-28L15 51",gold,23)+oval(60,12,39,36)+oval(74,0,5,5,cream)+stroke("M69-12L99-47M79 29L120 8M3 42L30 86M-33 42L-35 88",ink,5)+path("M14-12Q-157-56-98-99Q-53-129 14-12","#ebffff"),
- path("M-240-120H240V-79H-240Z","#bbdfea")+path("M0-150H240V-116H0Z","white")+repeat(7,i=>stroke("M"+(i*26-209)+" -73l26 146",cream,4))+repeat(2,i=>stroke("M"+(i*224-174)+" -26v113h107v-113","#dff7ff",6)+repeat(13,j=>oval(i*224-120+Math.sin(j*4)*39,37+Math.cos(j*11)*39,6,8,"#407851"))),
- path("M-250 7H250V150H-250Z","#755141")+stroke("M-203 74L-80 46L22 68L186 42","#daa55f",14)+repeat(4,i=>'<g transform="translate('+(i*100-145)+' '+[60,54,63,47][i]+')">'+stroke("M0 0l-17 36l-27 21M-17 36l11 26M0 0l25 55","#deb884",3)+stroke("M0 0V-133L19-157M0-74L-35-113M0-99L32-119",leaf,8)+oval(19,-157,5,10,brown)+oval(-35,-113,6,9,brown)+'</g>')
+ "", ""
 ];
+// Cross sections have exact counts and positions. They are independent of the arcade sprites.
+function section(content){
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400">'+content+'</svg>');
+}
+function bilberry(){
+ const ground=path("M0 0H640V400H0Z","#e2edf0")+path("M0 80L172 120L255 88L382 130L485 95L640 102V230H0Z","#c9dae4")+
+ path("M0 181L151 186L245 176L441 183L594 176L640 185V400H0Z","#6e4835")+
+ path("M0 240L140 259L230 238L455 268L640 224V400H0Z","#533629")+
+ repeat(52,i=>oval(18+i*139%610,220+i*51%174,4+i%7,2+i%4,i%2?"#815c43":"#946449"))+
+ path("M0 165Q40 150 62 171T140 166L241 157L337 167L391 151L430 170L548 155L640 169V189L506 182L350 197L216 183L50 199L0 191Z","#647844")+
+ path("M0 153L51 157L109 171L145 150L232 147L291 155L326 168L381 138L452 163L510 159L570 144L640 153V168L555 161L503 172L436 176L383 154L339 176L231 160L129 179L73 169L0 168Z","#fffffa");
+ const roots=repeat(5,j=>'<g transform="translate('+[99,214,321,418,535][j]+' '+[242,239,246,243,232][j]+')">'+
+ stroke("M0 0L-10 37L-34 65L-40 110M-10 37L14 94L3 126M-33 65L-62 72L-75 91M1 0L35 55L31 83L52 102M35 55L64 74M-39 94L-53 108M8 80L-6 102","#d2a279",3)+
+ stroke("M-40 104L-33 131M33 83L23 103M53 101L67 113M15 94L23 113M-56 73L-65 96","#e2b68a",1.8)+'</g>');
+ const stems=repeat(3,j=>'<g transform="translate('+[99,321,535][j]+' '+[242,246,232][j]+')">'+
+ stroke("M0 0L-4-40L4-86L-7-126L9-171L5-199M-7-126L-48-150L-61-182M4-86L37-113L52-158M9-170L30-187","#415c34",10)+
+ stroke("M-2-56L6-85L-5-126L11-170L7-198M-3-126L-46-151L-59-181M5-85L39-112L54-158","#91a63f",4)+
+ stroke("M0 0L-4-40L0-63","#bc854d",11)+
+ path("M-61-178Q-75-185-66-197Q-51-192-61-178M52-155Q42-166 58-175Q64-163 52-155M5-196Q-5-208 4-217Q18-206 5-196M29-185Q29-197 43-199Q43-187 29-185","#91512f")+'</g>');
+ const stem="M50 248L100 242Q169 231 214 239L321 246L416 243L535 232L584 236";
+ return section(ground+roots+stems+stroke(stem,"#a96536",19)+stroke(stem,"#d89d56",12)+stroke("M58 243L103 237Q170 226 214 234L317 241L420 238L539 227","#efc078",3)+
+ path("M201 236Q197 212 213 199Q233 218 220 236Z","#c97a3b")+path("M208 228L214 200L220 220Z","#f8d087")+path("M199 221L213 232L226 218L224 236L204 238Z","#905334")+
+ stroke("M201 233L201 246M224 232L224 246M411 235L414 251M525 225L527 239","#865132",3));
+}
+function underIce(){
+ const bottle='<path d="M-25-73L-25-50Q-55-43-55-20V68Q-55 80-44 80H44Q55 80 55 68V-20Q55-43 25-50V-73Z" fill="#deffff" fill-opacity=".24" stroke="#f7fffe" stroke-width="5"/>'+
+ path("M-31-83H31V-66H-31Z","#2e4654")+stroke("M-26-79H26","#79909e",3)+
+ repeat(14,j=>'<g transform="translate('+(Math.sin(j*14)*38)+' '+(19+Math.cos(j*7)*47)+') rotate('+(37*j)+')">'+oval(0,0,6,9,"#274f37")+oval(-1,-1,3,6,"#9ab560")+'</g>');
+ return section(path("M0 0H640V400H0Z","#e1edf4")+path("M0 102H640V400H0Z","#43758a")+
+ path("M0 100L300 100L505 400H0Z","#659eaa")+
+ path("M0 66H640V108L328 112L170 105L0 109Z","#94bccf")+path("M0 67H640V76L155 74L0 79Z","#c6e7ec")+
+ path("M307 67Q334 23 411 28Q524 1 640 18V67Z","#fffefa")+
+ repeat(2,k=>'<g transform="translate('+(164+312*k)+' 0)">'+
+ repeat(k?2:6,j=>stroke("M"+(j*38-(k?30:99))+" 117l32 236",k?"#6294a2":"#9ac8c5",4))+
+ stroke("M0 108V186","#233c4b",3)+'<g transform="translate(0 257)">'+bottle+'</g></g>')+
+ path("M0 375L77 361L201 378L309 364L445 380L555 359L640 371V400H0Z","#355468"));
+}
 function picture(i){
- const water=i===4||i===8;
- return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83adb9"/><stop offset="1" stop-color="#f6eee0"/></linearGradient></defs><rect width="640" height="400" fill="url(#sky)"/><circle cx="498" cy="84" r="52" fill="#fff3cd"/>'+repeat(20,j=>path("M"+(j*36-20)+" 300l10 -"+(165+58*Math.cos(j*31))+"l9 237","#94aca5"))+path("M0 248Q184 212 314 255T640 215V400H0Z","#eef7f9")+(water?path("M0 62H640V400H0Z","#6397a8"):"")+'<g transform="translate(320 200)">'+(i===6?'<g transform="translate(0 96)">'+sprig+'</g>':"")+(i===0?repeat(12,j=>'<g transform="translate('+(j*45-250)+' 101) rotate('+j*43+')">'+leafShape+'</g>'):"")+art[i]+'</g></svg>');
+ if(i===9)return bilberry();
+ if(i===8)return underIce();
+ if(i===4)return section(path("M0 0H640V400H0Z","#a0c4cf")+path("M0 75L325 60L640 74V400H0Z","#477c89")+stroke("M0 76Q100 64 201 70T420 66T640 75","#effcfa",6)+path("M0 320L120 285L274 305L439 296L640 273V400H0Z","#6a6354")+repeat(26,j=>oval(j*137%682,315+j*47%90,24+j%31,19+j%11,["#8d846d","#afa68c","#564f4a"][j%3]))+'<g transform="translate(316 225)">'+art[4]+'</g>');
+ return "data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#83adb9"/><stop offset="1" stop-color="#f6eee0"/></linearGradient></defs><rect width="640" height="400" fill="url(#sky)"/><circle cx="498" cy="84" r="52" fill="#fff3cd"/>'+repeat(20,j=>path("M"+(j*36-20)+" 300l10 -"+(165+58*Math.cos(j*31))+"l9 237","#94aca5"))+path("M0 248Q184 212 314 255T640 215V400H0Z","#eef7f9")+'<g transform="translate(320 200)">'+(i===6?'<g transform="translate(0 96)">'+sprig+'</g>':"")+(i===0?repeat(12,j=>'<g transform="translate('+(j*45-250)+' 101) rotate('+j*43+')">'+leafShape+'</g>'):"")+art[i]+'</g></svg>');
 }
 const games={},lead={},refs={};
 for(const [j,x] of rows.entries()){
