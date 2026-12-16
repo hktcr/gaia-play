@@ -22,11 +22,34 @@ const Snow=(()=>{
  #snInfo{font:500 clamp(14px,1.65vw,18px)/1.35 system-ui;color:#fff;text-align:center;margin:8px auto;max-width:76ch}
  #snow [hidden]{display:none!important}
  @media(max-height:500px){#snow canvas{max-height:49dvh}#snow button{min-height:36px;padding:5px 10px}#snow #snInfo{margin:3px}}
+ 
+ #snow[open],#burrow[open]{display:flex;flex-direction:column;justify-content:center;align-items:stretch;box-sizing:border-box;width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:auto;border-radius:0;padding:max(5px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right)) max(6px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left))}
+ #snow[open] canvas,#burrow[open] canvas{flex:1 1 0;min-height:110px;width:100%;height:0;max-height:none;margin:4px auto;object-fit:contain;background:transparent}
+ #snow[open] .snBar,#burrow[open] .burRow{flex-shrink:0}
+ #snow[open] #snInfo,#burrow[open] #burText{margin:3px auto 6px;line-height:1.25}
+ #snow[open] [data-k]{min-width:clamp(48px,14vw,85px);font-size:20px}
+ #snow[open] #snClose{min-width:44px}
+ #snow[open].vole #snPad{width:100%}
+ #snow[open].vole #snPad button{width:clamp(48px,16vw,100px);min-height:clamp(44px,7vh,68px)}
+ #snow[open] #snStop{background:#ffd289;color:#183845;font-size:16px}
+ @media(max-height:520px) and (min-width:540px){
+ #snow[open].vole{display:grid;grid-template-columns:minmax(0,1fr) 105px;grid-template-rows:auto minmax(0,1fr) auto;gap:3px 7px}
+ #snow[open].vole>.snBar:first-of-type{grid-column:1/3}
+ #snow[open].vole canvas{grid-column:1;grid-row:2;min-height:0;height:100%;margin:0}
+ #snow[open].vole #snInfo{grid-column:1;grid-row:3;font-size:13px}
+ #snow[open].vole>.snBar:last-child{grid-column:2;grid-row:2/4}
+ #snow[open].vole #snPad{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+ #snow[open].vole #snPad button{width:100%;min-width:0;min-height:38px;padding:4px}
+ #snow[open].vole #snStop{grid-column:1/3;grid-row:3}
+ #snow[open].vole [data-k="ArrowUp"]{grid-column:1/3;grid-row:1}
+ #snow[open].vole [data-k="ArrowDown"]{grid-column:1/3;grid-row:4}
+ }
+ @media(max-width:520px){#snow[open] button{padding:6px 9px}#snow[open] #snPad{gap:4px}#snow[open] #snTitle{font-size:15px}}
  </style><div class="snBar"><strong id="snTitle"></strong><button id="snSound">Ljud på</button><button id="snPause">Paus</button><button id="snClose" aria-label="Stäng spelet">✕</button></div>
  <canvas width="1600" height="840"></canvas><p id="snInfo" role="status"></p>
  <div class="snBar"><button id="snGo">Starta</button><div class="snBar" id="snPad">
  <button data-k="ArrowLeft" aria-label="Vänster">◀︎</button><button data-k="ArrowRight" aria-label="Höger">▶︎</button>
- <button data-k="ArrowUp" aria-label="Upp">▲</button><button data-k="ArrowDown" aria-label="Ner">▼</button><button id="snJump">Hoppa</button></div></div>`;
+ <button id="snStop">Stopp</button><button data-k="ArrowUp" aria-label="Upp">▲</button><button data-k="ArrowDown" aria-label="Ner">▼</button><button id="snJump">Hoppa</button></div></div>`;
  document.body.append(dialog);
  const el=id=>dialog.querySelector("#sn"+id),cv=dialog.querySelector("canvas"),c=cv.getContext("2d"),abs=Math.abs,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),keys=new Set();
  c.scale(2,2);
@@ -57,20 +80,37 @@ const Snow=(()=>{
   let b=hunt?275:159;box(0,b,800,420-b,"#c5deea");box(0,b,800,15,"#f6fcff");
   for(let i=0;i<24;i++)oval(i*36,b+2,37,5+i%5,"#f6fcff");
  }
+ // Visual coordinates adapt to the viewport. World units and travel times stay fixed.
+ let depth=420,grace=0,history=[];
+ const tunnel=v=>227+(v-227)*(depth-278)/142;
+ const world=v=>227+(v-227)*142/(depth-278);
+ function fitSnow(){
+  if(!dialog.open)return;
+  const h=hunt?420:clamp(Math.round(800*cv.clientHeight/Math.max(1,cv.clientWidth)),420,930);
+  if(h!==depth){depth=h;cv.height=2*h;c.setTransform(2,0,0,2,0,0);draw()}
+ }
+ new ResizeObserver(fitSnow).observe(cv);
  function draw(){
   scenery();
   if(!hunt){
-   box(0,194,800,226,"#57717a");
-   for(let j of links)line(j,227,j,377,46,"#253d45");
-   for(let r of rows)line(34,r,766,r,49,"#253d45");
-   for(let [a,b] of roots){line(a-32,b-20,a+32,b-20,13,"#b68155");line(a-29,b-20,a-38,b+15,9,"#b68155");line(a+29,b-20,a+38,b+15,9,"#b68155")}
-   oval(home,377,34,21,"#bd9062");oval(home,377,27,15,"#694535");label("BO",34,384,20);
-   for(let [a,b] of food){oval(a,b,13,9,"#f4af34");oval(a-3,b-3,8,4,"#ffe998");line(a+8,b-4,a+13,b-10,3,"#e3bf75")}
-   vole(x,y,dir);
+   const big=clamp(depth/510,1,1.45),bottom=tunnel(377);box(0,194,800,depth-194,"#57717a");
+   for(let j of links)line(j,227,j,bottom,46*big,"#253d45");
+   for(let r of rows)line(34,tunnel(r),766,tunnel(r),49*big,"#253d45");
+   for(let [a,b] of roots){b=tunnel(b);line(a-32,b-20,a+32,b-20,13,"#b68155");line(a-29,b-20,a-38,b+15,9,"#b68155");line(a+29,b-20,a+38,b+15,9,"#b68155")}
+   oval(home,bottom,34,21,"#bd9062");oval(home,bottom,27,15,"#694535");label("BO",34,bottom+7,20);
+   for(let [a,b] of food){b=tunnel(b);oval(a,b,13*big,9*big,"#f4af34");oval(a-3,b-3,8,4,"#ffe998");line(a+8,b-4,a+13,b-10,3,"#e3bf75")}
+   if(grace>0){c.strokeStyle="#a2f6dc";c.lineWidth=4;c.beginPath();c.arc(x,tunnel(y),30*big,0,7);c.stroke()}
+   vole(x,tunnel(y),dir,big);
    for(let z of threats){
     let u=clamp(1-z.wait/.54,0,1),a=z.start+(z.target-z.start)*u,b=z.owl?85:159;
-    if(z.wait<1.15){box(z.target-34,165,68,247,"#ff795448");label("!",z.target-6,191,30,"#ad3021")}
-    let h=b+(z.row-b)*u*u-(!z.owl?60*Math.sin(Math.PI*u):0);
+    if(z.locked){
+     const f=clamp(1-z.wait/z.warn,0,1);
+     box(z.target-34,165,68,depth-165,"#ff573d54");
+     for(const side of [-34,34])line(z.target+side,166,z.target+side,depth-2,3,"#ff9477");
+     box(z.target-34,166,68,9,"#76241c");box(z.target-34,166,68*f,9,"#fff1ad");
+     label("!",z.target-6,201,30,"#8a1915");
+    }
+    let h=b+(tunnel(z.row)-b)*u*u-(!z.owl?60*Math.sin(Math.PI*u):0);
     if(z.owl){oval(a,159,47,5,"#23354960");owl(a,h)}else fox(a,h,z.target>=z.start?1:-1,.63,u*1.1)
    }
   }else{
@@ -89,9 +129,9 @@ const Snow=(()=>{
   }
   if(route.length||landing!==null){
    const [a,b]=hunt?[landing,282]:route[route.length-1];
-   c.beginPath();c.arc(a,b,15,0,Math.PI*2);c.strokeStyle=hunt?"#a83625":"#8df6eb";c.lineWidth=4;c.stroke()
+   c.beginPath();c.arc(a,hunt?b:tunnel(b),15,0,Math.PI*2);c.strokeStyle=hunt?"#a83625":"#8df6eb";c.lineWidth=4;c.stroke()
   }
-  for(let p of pings){c.strokeStyle="rgba(255,201,84,"+(1-p.age/.65)+")";c.lineWidth=4;c.beginPath();c.arc(p.x,p.y,10+p.age*52,0,7);c.stroke()}
+  for(let p of pings){c.strokeStyle="rgba(255,201,84,"+(1-p.age/.65)+")";c.lineWidth=4;c.beginPath();c.arc(p.x,hunt?p.y:tunnel(p.y),10+p.age*52,0,7);c.stroke()}
   for(let p of spray)oval(p.x,p.y,4,4,"white");
   box(0,0,800,41,"#0b2f3dcc");label(hunt?"Fångst "+(level+1)+" av 3":"Bana "+(level+1)+" av 4",16,29,25);
   label(hunt?["Jämn fart","Stopp och starter","Skydd och riktningsbyten"][level]:"Frön kvar  "+food.length+"     Liv  "+lives, hunt?404:524,29,24,"#ffdf95");
@@ -105,13 +145,29 @@ const Snow=(()=>{
  }
  function burst(a,b){for(let i=0;i<30;i++)spray.push({x:a,y:b,vx:Math.random()*240-120,vy:-Math.random()*265,age:0})}
  function reset(){
-  manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
+  grace=0;history=[];manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
   prey={x:hunt?[250,590,570][level]:330,d:level===1?-1:1,cool:0,flight:0,alarm:0};roots=[[222,302],[578,227],[400,377]].slice(0,level===3?1:3);
   food=[[400,302],[748,227],[52,227],[748,377],[578,302]].slice(0,2+level);
-  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.6+i*1.35}));
+  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.45+i*1.17,locked:false,warn:[1.18,1.12,1.05,1][level]}));
  }
  const aim=()=>clamp(x+dir*range,35,765);
  const sheltered=()=>roots.some(([a,b])=>abs(a-x)<32&&abs(b-y)<21);
+ // Estimate only from footsteps already heard. No access to destination or queued inputs.
+ function listen(dt){
+  grace=Math.max(0,grace-dt);
+  if(sheltered()||grace>0){history=[];return}
+  if(moving)history.push({x,y,t});
+  while(history.length&&t-history[0].t>.38)history.shift();
+ }
+ function lock(z){
+  const a=history[0],b=history[history.length-1];
+  if(!b||t-b.t>.24||grace>0)return false;
+  const span=b.t-a.t;
+  let vx=span>.11?clamp((b.x-a.x)/span,-183,183):0;
+  if(abs(b.y-a.y)>15||t-b.t>.09)vx=0;
+  const lead=z.owl ? .98:[.87,.91,.92,.95][level];
+  z.target=clamp(b.x+vx*z.wait*lead,35,765);z.row=b.y;z.locked=true;return true
+ }
  function sork(dt,dx,dy){
   let j=links.find(a=>abs(a-x)<25),r=rows.find(a=>abs(a-y)<22),ox=x,oy=y;
   if(route.length){
@@ -121,21 +177,33 @@ const Snow=(()=>{
    else{x+=(a-x)*step/distance;y+=(b-y)*step/distance}
   }else if(dy&&j!=null){x=j;y=clamp(y+dy*dt*173,227,377)}
   else if(dx&&r!=null){dir=dx;y=r;x=clamp(x+dx*dt*183,35,765)}
+  else if(dx&&j!=null){const dest=nearest(rows,y);y+=clamp(dest-y,-173*dt,173*dt)}
   moving=x!==ox||y!==oy;
+  listen(dt);
   food=food.filter(([a,b])=>abs(a-x)>22||abs(b-y)>22);
   if(!food.length&&abs(x-home)<23&&y>357)return success();
-  if(!food.length)info("Alla frön är samlade. Tillbaka till boet nere till vänster!");
+  if(grace===0&&food.length)info("Rött visar nedslaget. Stanna före fältet, vänd eller sök skydd under en rot.");
+  if(!food.length&&grace===0)info("Alla frön klara! Till boet nere till vänster.");
   if(moving&&noise<=0){noise=.26;rustle(x,y)}
   for(let z of threats){
    z.wait-=dt;
-   if(z.wait>1.15){z.start=400+294*Math.sin(t*(z.owl?1.35:.8)+threats.indexOf(z)*2);if(moving&&!sheltered()){z.target=x;z.row=y}}
-   if(z.wait<=0){
-    burst(z.target,163);
-    if(abs(z.target-x)<34&&!sheltered()){
-     if(--lives===0)return panel("lost","Du blev fångad. Lämna det röda fältet när du ser det.","Försök igen");
-     route=[];x=home;y=377
+   if(!z.locked){
+    z.start=400+294*Math.sin(t*(z.owl?1.35:.8)+threats.indexOf(z)*2);
+    z.target=z.start;
+    if(z.wait<=z.warn){
+     if(threats.some(o=>o!==z&&o.locked&&z.warn-o.wait<.85)||!lock(z)){z.wait=z.warn+(history.length ? .22:.64);continue}
     }
-    z.wait=3.9-level*.2;z.target=400
+   }
+   if(z.locked&&z.wait<=0){
+    burst(z.target,163);
+    z.locked=false;z.wait=[3.85,3.55,3.45,3.51][level];
+    if(abs(z.target-x)<34&&!sheltered()&&grace<=0){
+     if(--lives===0)return panel("lost","Siktet låses när det röda fältet syns. Stanna före det eller vänd. En rot skyddar dig.","Försök igen");
+     manual();release();history=[];grace=1.6;x=home;y=377;moving=false;
+     for(const other of threats){other.locked=false;other.wait=2.8+threats.indexOf(other)*1.17}
+     info("Du är skyddad medan ringen syns. Samlade frön är kvar.");
+     break
+    }
    }
   }
  }
@@ -185,7 +253,7 @@ const Snow=(()=>{
   }
  }
  function info(s){if(el("Info").textContent!==s)el("Info").textContent=s}
- function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Sikta framför sorken!"+(level?" Dina steg kan skrämma den. Stanna och följ ringarna.":" Använd också pilarna och Hoppa om du vill.") : "Tryck i en gång för att springa dit. Samla fröna och ta dig hem till boet. Undvik röda fält eller ta skydd under en rot. Du kan också använda pilarna."}
+ function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Sikta framför sorken!"+(level?" Dina steg kan skrämma den. Stanna och följ ringarna.":" Använd också pilarna och Hoppa om du vill.") : "Samla fröna och ta dig hem. Tryck i en gång eller använd pilarna. Rovdjuren hör dina steg och siktar framför dig. När rött syns är målet låst. Stanna med Stopp eller mellanslag, vänd eller ta skydd under en rot."}
  function release(){keys.clear();for(const b of dialog.querySelectorAll(".on"))b.classList.remove("on")}
  function panel(mode,s,title){
   phase=mode;release();info(s);el("Go").hidden=mode==="run";el("Pad").hidden=mode!=="run";el("Pause").hidden=mode!=="run";
@@ -200,7 +268,7 @@ const Snow=(()=>{
   if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume()}
   if(phase==="next")level++;
   if(phase!=="pause")reset();
-  panel("run",help());last=performance.now()
+  panel("run",hunt?help():"Rött visar nedslaget. Stanna före fältet, vänd eller sök skydd under en rot.");last=performance.now()
  }
  function pause(){if(phase==="run"){manual();panel("pause","Spelet är pausat.","Fortsätt")}}
  function tick(now){
@@ -219,7 +287,7 @@ const Snow=(()=>{
   if(phase!=="run"||jump||timer>0)return;
   const pos=point(cv,e);if(!pos)return;
   cv.focus({preventScroll:true});
-  const a=clamp(pos.x,35,765),b=nearest(rows,pos.y);
+  const a=clamp(pos.x,35,765),b=nearest(rows,hunt?pos.y:world(pos.y));
   if(hunt){
    manual();
    if(pos.y<218)walkTo=clamp(a,46,754);
@@ -227,7 +295,7 @@ const Snow=(()=>{
    return
   }
   route=[];
-  if(Math.hypot(x-a,y-pos.y)<18)return;
+  if(Math.hypot(x-a,tunnel(y)-pos.y)<25)return;
   // Finish the current vertical passage before changing passages.
   const row=nearest(rows,y),inPassage=abs(row-y)>0.01;
   if(inPassage||row!==b){
@@ -261,8 +329,11 @@ const Snow=(()=>{
   b.onclick=e=>{if(!e.detail&&phase==="run")tap()};
   b.onlostpointercapture=b.onpointercancel=b.onpointerup=()=>{keys.delete(b.dataset.k);b.classList.remove("on")}
  }
+ function halt(){manual();release();cv.focus({preventScroll:true})}
+ el("Stop").onclick=halt;
  dialog.onkeydown=e=>{
-  if(e.key.startsWith("Arrow")){e.preventDefault();manual();keys.add(e.key)}
+  if(!hunt&&phase==="run"&&e.key===" "&&e.target===cv){e.preventDefault();halt();return}
+  if(e.key.startsWith("Arrow")){e.preventDefault();if(phase!=="run"||(!hunt&&e.repeat))return;cv.focus({preventScroll:true});manual();keys.add(e.key)}
   if(e.key===" "&&phase==="run"&&e.target===cv){e.preventDefault();if(!e.repeat)leap()}
   if(e.key==="p"&&!e.repeat)phase==="pause"?start():pause()
  };
@@ -275,17 +346,18 @@ const Snow=(()=>{
  cv.tabIndex=-1;
  function open(k,n,onSave,onWin,onBack){
   word=k;hunt=k==="HÖRSEL";level=clamp(n||0,0,hunt?2:3);save=onSave;win=onWin;back=onBack;
+  dialog.classList.toggle("vole",!hunt);el("Stop").hidden=hunt;
   window.dispatchEvent(new Event("winter-arcade-open"));reset();draw();
   el("Sound").hidden=!hunt;el("Title").textContent=games[k].name;el("Jump").hidden=!hunt;
   cv.setAttribute("aria-label",games[k].name+". "+help());
-  dialog.showModal();panel("intro",help(),"Starta");cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
+  dialog.showModal();panel("intro",help(),"Starta");fitSnow();cancelAnimationFrame(frame);frame=requestAnimationFrame(tick)
  }
  function clue(a,i,r,col,storyText,why,follow,alt,linkTo){
   hunt=i===63;level=0;reset();if(!hunt){x=264;y=302}else pings=[{x:430,y:297,age:.31}];draw();
   const pic=document.createElement("canvas");pic.width=1300;pic.height=712;pic.getContext("2d").drawImage(cv,150,88,1300,712,0,0,1300,712);
   DATA.clues.push({a,i,r,c:col,d:1,snow:true,scene:"sno",kind:"Spel",title:games[a].name,storyText,reading:storyText,why,follow,alt,linkTo,img:pic.toDataURL("image/webp")});
  }
- clue("BYTESDJUR",62,0,3,"Ett grässtrå darrar. Under snön kilar en sork mellan torra stjälkar. Ett frö till, sedan hem till boet. Då knarrar det ovanför. Två framtassar har stannat mitt över gången.","Sorken är ett bytesdjur för både räven och ugglan. Snön döljer sorken, men ljud kan avslöja den.","När lönar det sig att stanna upp även om du behöver hitta mat?","En sork i ett nät av gångar under snön. En räv står ovanför.",67);
+ clue("BYTESDJUR",62,0,3,"Ett grässtrå darrar. Under snön kilar en sork mellan torra stjälkar. Ett frö till, sedan hem till boet. Då knarrar det ovanför. Två framtassar har stannat mitt över gången.","Sorken är ett bytesdjur för både räven och ugglan. Snön döljer sorken, men ljud kan avslöja den. I spelet används de senaste stegen för att uppskatta vart sorken är på väg.","När lönar det sig att stanna upp även om du behöver hitta mat?","En sork i ett nät av gångar under snön. En räv står ovanför.",67);
  clue("HÖRSEL",63,1,10,"Räven lyfter ena framtassen och står alldeles stilla. Ett prassel. Så ett till, lite längre bort. När räven landar kommer sorken redan att ha hunnit en bit. Var ska räven sätta ner tassarna?","Räven använder sin hörsel för att lokalisera en sork under snön. Ringarna i spelet visar varifrån ljudet kom.","Hur ändras avståndet du behöver sikta framför sorken om den springer dubbelt så fort och hoppet tar lika lång tid?","En räv riktar sig mot ett prassel som visas med en ring i snön.",66);
  DATA.crossings+=2;
  return {games,open,point,close(){if(dialog.open){back=null;dialog.close()}}}

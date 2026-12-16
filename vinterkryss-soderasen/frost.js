@@ -51,10 +51,10 @@ const rows=[
   "crosses": 1,
   "i": 67,
   "title": "Första flygturen",
-  "reading": "I mars fladdrar något gult över fjolårsgräset. Snö ligger kvar i diket. Du såg en likadan citronfjäril här i september. Kan det vara samma individ?",
-  "q": "Vilket biologiskt namn har det stadium som citronfjärilen befinner sig i både före och efter vintern?",
-  "why": "Citronfjärilen övervintrar som färdigbildad fjäril. Det vuxna stadiet hos en insekt kallas imago.",
-  "follow": "Varför behöver vårens första citronfjäril inte vänta på nya blad åt larverna?",
+  "reading": "I september fotograferar Mira en citronfjäril på en tistel. En liten bit saknas i kanten på ena bakvingen. I mars får hon syn på en gul fjäril vid vedboden. På bilden hon tar syns ett nästan likadant hack.\n\nI fältboken följer hon fyra teckningar. Ur ett ägg kryper en larv som äter blad. Sedan blir den en puppa. Inuti den omvandlas kroppen. När den färdiga fjärilen kryper ut och vecklar ut vingarna har den nått det stadium som biologer kallar imago.\n\nMira trodde att alla fjärilar tillbringade vintern i det näst sista stadiet. Men under rubriken citronfjäril står det att den kan sitta gömd bland torra växter hela vintern med vingarna hopfällda. När solen värmer kan den flyga igen.",
+  "q": "Vilket av de fyra stadierna måste citronfjärilen redan ha nått när den söker vinterskydd? Använd ordet från fältboken.",
+  "why": "En citronfjäril övervintrar som imago. Vingarna är redan utvecklade när den söker skydd. Det kan vara samma individ på bilderna, men ett liknande hack räcker inte som bevis.",
+  "follow": "Hur skulle Mira kunna få säkrare belägg för att hon sett samma individ två gånger?",
   "scene": "bock",
   "alt": "Citronfjäril med bladformade gula vingar och orange diskfläckar.",
   "ref": "flora2",
@@ -63,9 +63,9 @@ const rows=[
    "https://www.nrm.se/download/18.62804ac219e4ae5674a1ec95/1779697151683/Artbingo%20V%C3%A5rtecken%20S%C3%96DER%20-%20artfakta.pdf#page=1"
   ],
   "hints": [
-   "Följ utvecklingen från ägg till larv och sedan puppa. Vilket stadium kommer sist?",
-   "Det är det vetenskapliga ordet för den vuxna insekten.",
-   "Ta de tre första bokstäverna i imaginär och de två sista i ego."
+   "Vad kan du se på Miras septemberbild?",
+   "I vilket stadium har fjärilen redan krupit ut ur puppan?",
+   "Läs slutet av andra stycket. Vilket namn får den färdiga fjärilen?"
   ]
  },
  {
@@ -76,8 +76,8 @@ const rows=[
   "crosses": 1,
   "i": 68,
   "title": "En dyr väckning",
-  "reading": "I en sval källare hänger en fladdermus. När den vaknar ur dvalan blir kroppen snabbt varmare. Ändå har den inte fångat en enda nattfjäril sedan i höstas.",
-  "q": "Vad kallas det förråd av energirik vävnad som fladdermusen byggt upp inför vintern? Svara med ett sammansatt ord.",
+  "reading": "I oktober ser Sam fladdermöss jaga runt gatlyktan. I januari är lyktan tänd, men där flyger varken nattfjärilar eller fladdermöss. I en jordkällare i närheten hänger en fladdermus i dvala.\n\nPå väggen i ett naturum finns två bilder. På den ena bär en ekorre nötter till ett matförråd. På den andra jagar en fladdermus kväll efter kväll. En del av energin från insekterna lagras i kroppen som en fettreserv.\n\nNär fladdermusen vaknar under vintern behöver den värma upp kroppen. Den har inte lämnat källaren för att jaga. Ändå kan den få upp temperaturen.",
+  "q": "Vilket av förråden på bilderna har fladdermusen tagit av för att bli varm? Skriv det sammansatta ordet.",
   "why": "En fettreserv lagrar kemisk energi. När fladdermusen värms upp förbrukar den en del av förrådet.",
   "follow": "Varför är det viktigt att låta övervintrande fladdermöss vara i fred?",
   "scene": "forrad",
@@ -88,9 +88,9 @@ const rows=[
    "https://www.naturvardsverket.se/globalassets/vagledning/miljoovervakning/handledning/undersokningstyper/overvintrande-fladdermoss-2011-10-20.pdf#page=6"
   ],
   "hints": [
-   "Tänk på vilket näringsämne som lagrar mest energi per gram av fett, protein och kolhydrater.",
-   "Det andra ordet betyder något som sparas till senare.",
-   "En extra nyckel kan kallas en reservnyckel. Använd dess första del sist."
+   "Var finns energin när fladdermusen hänger i källaren?",
+   "Vilken av de två bilderna visar ett förråd som djuret alltid bär med sig?",
+   "Läs sista meningen i andra stycket."
   ]
  },
  {
@@ -101,8 +101,8 @@ const rows=[
   "crosses": 2,
   "i": 69,
   "title": "Ett andetag utan luft",
-  "reading": "Under isen vilar en vanlig groda på botten. Vattnet nära huden innehåller mer löst syre än blodet som kommer dit. Syremolekyler rör sig åt båda hållen. Fler går ändå in än ut.",
-  "q": "Vad heter processen där molekylernas slumpmässiga rörelser ger en nettotransport från högre till lägre koncentration?",
+  "reading": "Vid kanten av en isfri bäckfåra ser du en vanlig groda på botten. Den rör sig knappt. Du väntar på att den ska gå upp och hämta luft, men den ligger kvar.\n\nTidigare på dagen släppte ni en droppe blå färg i ett glas vatten. När ni rörde med en sked förde strömmen med sig färgen. I ett annat glas stod vattnet stilla. Även där spreds färgen långsamt. Läraren kallade spridningen genom molekylernas slumpmässiga rörelser för diffusion.\n\nTillbaka vid bäcken tänker du på grodans tunna, fuktiga hud. I vattnet utanför finns mer löst syre än i blodet som kommer till huden. Syremolekyler passerar åt båda hållen, men fler tar sig in än ut.",
+  "q": "Vilken process från glasförsöket förklarar hur syret passerar genom huden, även där vattnet intill grodan är stilla?",
   "why": "Genom diffusion kan syre passera grodans fuktiga hud. I kallt vatten behöver grodan mindre syre än när den är varm och aktiv.",
   "follow": "Vad händer med nettotransporten om koncentrationen blir lika på båda sidor?",
   "scene": "back",
@@ -113,9 +113,9 @@ const rows=[
    "https://infoomdjur.se/Svar/Temp_kyla_varme.html"
   ],
   "hints": [
-   "Samma process sprider färg i ett glas stillastående vatten.",
-   "Osmos handlar om vatten. Här följer vi syremolekyler.",
-   "Börja med diff och lägg till de fem sista bokstäverna i fusion."
+   "Vad rör sig när vattnet som helhet står stilla?",
+   "Jämför med glaset där ingen använde skeden.",
+   "Leta efter lärarens namn på spridningen i det andra glaset."
   ]
  },
  {
@@ -126,8 +126,8 @@ const rows=[
   "crosses": 1,
   "i": 70,
   "title": "Fem tår i nysnön",
-  "reading": "När det töar syns breda tassavtryck med fem tår utanför grytet. I natt har grävlingen varit ute. De senaste veckorna har den mest legat där inne. Kroppstemperaturen sjunker bara några grader.",
-  "q": "Vad brukar man kalla grävlingens långa period av sänkt aktivitet under den kalla årstiden?",
+  "reading": "Efter en mild natt har någon lämnat spår i snön utanför ett gryt. Fem tår och långa klor. På viltkameran syns en grävling som nosar runt och sedan går in igen.\n\nI en bok läser du om två sätt att spara energi. Vid djup dvala kan kroppstemperaturen sjunka nästan ända till omgivningens temperatur. Vid vintervila sjunker den bara lite, även när djuret ligger stilla länge. I båda fallen kan djuret vakna ibland.\n\nPå nästa sida finns en kurva för en grävling. Under flera kalla veckor ligger den kvar i grytet. Temperaturen där inne är låg, men grävlingens kroppstemperatur sjunker bara några grader.",
+  "q": "Vilket av bokens två begrepp passar bäst till grävlingens temperaturkurva?",
   "why": "Grävlingens vintervila är grundare än igelkottens dvala. Även djur i djup dvala kan vakna ibland. Skillnaden märks bland annat på hur mycket kroppstemperaturen sjunker.",
   "follow": "Varför räcker det inte att se ett djur vakna för att avgöra hur djupt det har sovit?",
   "scene": "sno",
@@ -138,9 +138,9 @@ const rows=[
    "https://www.land.se/djur-natur/a/sana-har-sma-ligger-och-sover-nu"
   ],
   "hints": [
-   "Jämför med igelkotten, som kan bli nästan lika kall som omgivningen.",
-   "Sätt ihop årstiden med det man gör mellan två träningspass.",
-   "Båda delarna börjar med v."
+   "Skulle det räcka att veta att djuret vaknade en natt?",
+   "Jämför hur mycket kroppstemperaturen sjunker i de båda fallen.",
+   "Välj begreppet som beskriver den mindre temperatursänkningen."
   ]
  },
  {
@@ -172,8 +172,8 @@ const rows=[
   "crosses": 1,
   "i": 72,
   "title": "En ensam vårgäst",
-  "reading": "En jordhumledrottning har övervintrat i marken. Nu besöker hon först en sälg med gula ståndare och sedan en annan sälg. Några korn från pälsen fastnar på märket i en honblomma.",
-  "q": "Vad kallas överföringen som just skedde, innan någon befruktning har ägt rum?",
+  "reading": "En jordhumledrottning kryper fram ur marken efter vintern. I en sälg sitter gula hängen tätt på grenarna. När humlan flyger vidare har hon fått ett gult puder i pälsen.\n\nI din anteckningsbok har du ritat två händelser. På den första bilden hamnar ett pollenkorn på en blommas märke. Under den står det pollinering. På nästa bild har en hanlig könscell nått fram till en äggcell och smält samman med den. Den bilden har du kallat befruktning.\n\nHumlan landar nu på en annan sälg, den här gången med honblommor. I luppen ser du hur några gula korn från pälsen fastnar på ett märke. Sedan flyger humlan bort.",
+  "q": "Vilken av händelserna i anteckningsboken har du faktiskt sett genom luppen?",
   "why": "Pollinering innebär att pollen överförs till märket hos en blomväxt. Först senare kan en könscell från pollenkornet förenas med en äggcell.",
   "follow": "Varför behöver humlan besöka två olika sälgar i berättelsen?",
   "scene": "bock",
@@ -184,9 +184,9 @@ const rows=[
    "https://tidaholm.naturskyddsforeningen.se/wp-content/uploads/sites/39/2015/11/Fj%C3%A4rilar-och-Humlor-i-Tr%C3%A4dg%C3%A5rden_Tidaholm.pdf#page=5"
   ],
   "hints": [
-   "Det som fastnar i pälsen kommer från ståndarknapparna.",
-   "Kornen kan ge allergiska besvär på våren.",
-   "Utgå från pollen och bilda ett ord som slutar på ering."
+   "Vad fastnade på blomman?",
+   "Såg du några könsceller smälta samman?",
+   "Jämför det som syns i luppen med den första teckningen."
   ]
  },
  {
@@ -197,8 +197,8 @@ const rows=[
   "crosses": 1,
   "i": 73,
   "title": "Två fönster i isen",
-  "reading": "Två prov med lika mycket växtplankton står under lika tjock is. Temperaturen och tillgången på näring är desamma. Över det ena provet ligger djup snö. Där går fotosyntesen långsammare.",
-  "q": "Vad råder det under snötäcket om för få solstrålar når algerna? Sätt ihop det som saknas med ett ord för att det finns för lite.",
+  "reading": "I januari sänker en forskare ner två genomskinliga flaskor under sjöisen. Hon har delat samma vattenprov med små växtplankton mellan dem. Över den ena flaskan ligger ett tjockt lager snö. Över den andra har hon borstat isen ren.\n\nI somras växte algerna långsamt på en solig plats. Då hjälpte det att tillföra fosfor. I protokollet skrev hon näringsbrist. I ett annat försök hjälpte mer belysning, trots att hon inte tillsatte någon näring. Där skrev hon ljusbrist.\n\nNu är temperaturen densamma i båda flaskorna. Fotosyntesen går långsammare under snön. När hon borstar bort snön ökar fotosyntesen även där. Hon har inte ändrat något i flaskan.",
+  "q": "Vilken av förklaringarna i sommarens protokoll får stöd av det som hände när snön försvann?",
   "why": "Snön reflekterar och sprider solens strålar. Ljusbrist kan därför begränsa fotosyntesen under isen även när det finns gott om näring.",
   "follow": "Hur skulle du pröva din förklaring utan att ändra temperaturen?",
   "scene": "back",
@@ -209,9 +209,9 @@ const rows=[
    "https://uu.diva-portal.org/smash/get/diva2%3A2013965/FULLTEXT01.pdf#page=39"
   ],
   "hints": [
-   "Fundera på vilken energikälla som driver fotosyntesen.",
-   "Det finns gott om det första en solig dag.",
-   "Den andra delen finns också sist i ordet syrebrist."
+   "Vad ändrade forskaren ovanför flaskan?",
+   "Tillförde hon fosfor när hon tog bort snön?",
+   "Vilket sommarförsök liknar det som hände i januari?"
   ]
  },
  {
@@ -222,8 +222,8 @@ const rows=[
   "crosses": 1,
   "i": 74,
   "title": "En skog av små skott",
-  "reading": "Blåbärsriset har tappat bladen. Där en stormfälld gran lyft mossan syns en vågrät del med knoppar. Flera gröna skott sitter ihop med den. Små rötter växer ut på undersidan.",
-  "q": "Vilket sammansatt ord beskriver den underjordiska del som bär både knoppar och skott och som botaniskt är något annat än en rot?",
+  "reading": "En gran har blåst omkull. Där rotvältan lyft mossan ser du tre gröna skott av blåbärsris. På markytan ser de ut som tre små buskar. Under mossan sitter de ihop.\n\nI fälthandboken finns en teckning av en rot som tar upp vatten och mineralämnen. Bredvid syns en jordstam. Den växer också under marken, men på teckningen har den knoppar som kan bli nya skott. Från undersidan växer tunna rötter.\n\nDu följer den vågräta delen mellan blåbärsskotten med fingret. Precis mitt emellan två skott känner du en liten knopp. Undertill hänger en tofs av tunna trådar.",
+  "q": "Vilket ord i fälthandboken passar bäst på den vågräta del som binder ihop skotten?",
   "why": "En jordstam är en stam som växer under marken. Flera skott som ser ut som egna plantor kan tillhöra samma individ.",
   "follow": "Hur skulle du undersöka om två skott i ett blåbärsbestånd hör ihop?",
   "scene": "ved",
@@ -234,9 +234,9 @@ const rows=[
    "https://pub.epsilon.slu.se/33359/1/brunet-j-20240415.pdf#page=53"
   ],
   "hints": [
-   "Knoppar kan sitta på en gren eller på den del av trädet som bär grenarna.",
-   "Börja med det du fyller en blomkruka med.",
-   "Sista delen är det som finns mellan rötterna och kronan på ett träd."
+   "Båda delarna kan ligga under mark. Vad mer behöver du veta?",
+   "Vad kan det bli av den lilla knoppen?",
+   "Vilken av teckningarna visar både knoppar och rötter på samma del?"
   ]
  }
 ];

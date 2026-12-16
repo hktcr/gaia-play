@@ -291,7 +291,7 @@ try {
  const oldCoords=(i)=>{if(!DATA.r13_positions[i]||[0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
    st.route="";st.filter="";
-   st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
+   st.math=old.math&&typeof old.math==="object"?old.math:{};st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
    if([1,2,3,4].includes(old.birdStages?.[67]))st.birdStages[67]=old.birdStages[67];
@@ -408,8 +408,63 @@ if(st.arcadeVersion!==24){
 const won=x=>st.games[x.a]===true;
 const known=x=>won(x)||solved(x);
 const threeStages=x=>["NÖTFÖRRÅD","STRÖMMANDE","NÖTKÄRNA"].includes(x.a);
-const blocked=x=>threeStages(x)||x.snow?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
-const gateMessage=x=>x.snow?gameLead[x.a]:threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const isMath=x=>x.kind==="Matte";
+const mathIndex=x=>clues.indexOf(x);
+const earnedMath=x=>solved(x)||st.math[mathIndex(x)]?.streak===2;
+function prepareMath(i){
+ const x=clues[i];
+ if(!isMath(x))return;
+ let m=st.math[i];
+ if(!m||!Number.isInteger(m.v)||m.v<0||m.v>=96||![0,1,2].includes(m.streak)||![0,1].includes(m.misses)){
+   if(solved(x))return;
+   m=st.math[i]={v:WinterMath.next(i).v,streak:0,misses:0};
+ }
+ const ex=WinterMath.make(i,m.v);
+ Object.assign(x,{reading:ex.reading,q:ex.q,img:ex.img,alt:ex.alt,why:ex.why,follow:ex.follow,lead:"",hints:[],frost:true,narrationClip:null,storyClip:null});
+}
+function mathView(x){
+ const is=isMath(x),i=mathIndex(x),m=st.math[i];
+ q("arithmetic").hidden=!is||solved(x);
+ if(!is||solved(x))return;
+ const ex=WinterMath.make(i,m.v);
+ const done=earnedMath(x);
+ q("arithForm").hidden=done;
+ q("arithClaim").hidden=!done;
+ q("arithScore").textContent=done?"Två rätt i följd!":m.streak+" av 2 rätt i följd";
+ q("arithAttempt").textContent=done?"":"Försök "+(m.misses+1)+" av 2";
+ q("arithUnit").textContent=ex.unit;
+ q("arithNote").textContent=done?ex.why:m.misses?"Inte riktigt. "+ex.hint:m.streak?"Rätt! Räkna nu på de nya talen.":m.changed?"Nytt exempel. Bilden och talen har ändrats.":"Svara med siffror. Två rätt i följd ger dig ett ord till krysset.";
+ q("arithClaim").textContent=done?"Fyll i kryssordet "+x.a:"";
+ q("writegrid").textContent=done?"Visa kryssordet":"Till räkneuppgiften";
+}
+q("arithForm").onsubmit=e=>{
+ e.preventDefault();
+ const i=st.active,x=clues[i],m=st.math[i],field=q("arithNumber");
+ if(!clueOpened||!isMath(x)||earnedMath(x))return;
+ const s=field.value.trim();
+ if(!/^[0-9]{1,4}$/.test(s)){q("arithNote").textContent="Skriv ett heltal med siffror, utan enhet.";field.focus();return}
+ const ex=WinterMath.make(i,m.v),right=Number(s)===ex.n;
+ field.value="";
+ stopFrostVoice();
+ m.streak=right?m.streak+1:0;
+ m.misses=right?0:m.misses+1;
+ if(m.streak<2&&(right||m.misses===2)){
+  m.v=WinterMath.next(i,ex).v;m.misses=0;m.changed=true;
+  q("sceneimg").parentElement.dataset.index="";
+  open(i,false);
+ }else refresh();
+ if(m.streak===2)q("arithClaim").focus();
+ else field.focus({preventScroll:true});
+};
+q("arithClaim").onclick=()=>{
+ const x=clues[st.active];
+ if(!isMath(x)||!earnedMath(x)||solved(x))return;
+ coords(x).forEach((key,j)=>{if(!locked(cells.get(key)))st.values[key]=x.a[j]});
+ result(acceptWord(x),true);q("why").focus();
+};
+
+const blocked=x=>isMath(x)?!earnedMath(x):threeStages(x)||x.snow?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
+const gateMessage=x=>isMath(x)?'Klara två räkneexempel i följd för att få ordet.':x.snow?gameLead[x.a]:threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={...Frost.lead,
  TJÄLE:"Samla daggmaskarna och hitta tillbaka till boet på alla fem banor.",
  BYTESDJUR:"Samla frön och återvänd till boet på alla fyra banorna.",
@@ -445,7 +500,7 @@ function paintGate(x){
  const closed=blocked(x);
  q("answer").querySelector('[type=submit]').disabled=closed;
  q("backgrid").disabled=closed;q("checkwordgrid").disabled=closed;
- q("answer").hidden=closed;
+ q("answer").hidden=closed||isMath(x)&&!solved(x);
  if(gates.has(x)){
   q("length").textContent=x.a.length+" bokstäver";
   if(closed&&gates.get(x).some(i=>solved(clues[i])))q("answer").hidden=false;
@@ -655,7 +710,7 @@ function wordView(x){
 }
 function formatHintTotal(){const n=Object.values(st.hints).reduce((a,b)=>a+Number(b||0),0);return n+(n===1?" ledtråd":" ledtrådar");}
 function hintView(x){
- const hints=gates.has(x)?[]:x.hints??[x.hint], n=Math.min(hints.length,Number(st.hints[st.active]??0)), stack=q("hintstack");
+ const hints=gates.has(x)||isMath(x)?[]:x.hints??[x.hint], n=Math.min(hints.length,Number(st.hints[st.active]??0)), stack=q("hintstack");
  stack.hidden=!n; stack.replaceChildren();
  for(const [i,t] of hints.slice(0,n).entries()){
    const li=document.createElement("li"),label=document.createElement("strong"), body=document.createElement("p");
@@ -707,7 +762,7 @@ function refresh(fromGrid=false){
  q("activeword").textContent=clueOpened?cur.i+(cur.d?" ↓ ":" → ")+cur.title:"Välj en ruta i krysset.";
  sourcesView();
  if(clueOpened){
-  wordView(cur);paintGate(cur);
+  wordView(cur);paintGate(cur);mathView(cur);
   if(solved(cur)){
    q("why").textContent=safeText(cur.why);q("follow").textContent=safeText(cur.follow);
    const src=sources[cur.ref],r=q("reference");r.hidden=!safeSource(src);
@@ -717,7 +772,7 @@ function refresh(fromGrid=false){
  q("hinttotal").textContent=formatHintTotal();save();reportProgress();
 }
 function open(i,scroll=false){
- const x=clues[i];if(!x)return;const hadOpen=clueOpened;
+ const x=clues[i];if(!x)return;const hadOpen=clueOpened;prepareMath(i);q("arithNumber").value="";
  if(q("overview").open)q("overview").close();
  if(scroll)showBoard(false);
   const changed=!clueOpened||st.active!==i||!q("question-title").textContent;
@@ -744,11 +799,11 @@ function open(i,scroll=false){
  q("preview").src=photo(i);q("preview").style.objectPosition=i===30?"75% 22%":"50% 50%";q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
  q("panel").scrollTop=0;q("question-meta").textContent=x.i+(x.d?" LODRÄTT":" VÅGRÄTT");
  q("media-title").textContent=x.i+(x.d?" lodrätt":" vågrätt")+" · "+x.title;
- q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent="";q("illustration-description").textContent=altFor(i);q("art-note").hidden=!(x.kind==="Matte"&&![16,54,55,56,57].includes(i));q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
+ q("question-title").textContent=x.title;q("organism-lead").textContent=x.lead??"";q("organism-lead").hidden=!x.lead;q("question").textContent="";q("illustration-description").textContent=altFor(i);q("art-note").hidden=true;q("art-note").textContent="Illustration. Använd uppgiftens angivna tal.";
 
   q("panel").classList.toggle("field-illustration",i>=DATA.legacy_count);
  wordView(x);q("caption").textContent=altFor(i);
- q("length").textContent=x.a.length+" bokstäver"+(x.kind==="Matte"?" · skriv talet med bokstäver":"");
+ q("length").textContent=x.a.length+" bokstäver";
  
  q("why").textContent=solved(x)?safeText(x.why):"";
  renderText(x);q("follow").textContent=solved(x)?safeText(x.follow):"";
@@ -803,7 +858,7 @@ function showBoard(on){
 }
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
-q("writegrid").onclick=()=>{if(blocked(clues[st.active])){q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
+q("writegrid").onclick=()=>{if(isMath(clues[st.active])&&!solved(clues[st.active])){showBoard(false);q(earnedMath(clues[st.active])?"arithClaim":"arithNumber").focus();return;}if(blocked(clues[st.active])){q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
 const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
 const fitTile=()=>Math.max(1,Math.floor(Math.min((boardView.clientWidth-16-(width-1))/width,(boardView.clientHeight-16-(height-1))/height)*10)/10);
 const currentTile=()=>parseFloat(board.style.getPropertyValue("--tile"))||fitTile();
@@ -927,7 +982,7 @@ function showMedia(i){q("sceneimg").src=photo(i);q("sceneimg").alt=altFor(i);if(
 q("media-open").addEventListener("click",()=>showMedia(st.active));
 function showDetail(i){
  q("panel").classList.toggle("compare-beak",i===4||i===39);
- const p=plates[i+1];
+ const p=isMath(clues[i])?null:plates[i+1];
  q("extra").hidden=!p||!!p.after&&!solved(clues[i]);if(!p)return;
  q("detail").src=p.url;q("detail-label").textContent=p.label+" ↗";
  q("extra").setAttribute("aria-label","Förstora · "+p.label);
@@ -1061,8 +1116,8 @@ function navState(cur){
  if(home)q("field-greeting").textContent=detail;else greeting();
  
  if(solved(cur)){
-  q("after-art").textContent=FIELD.reveal[st.active+1]||"";
-  if(plates[st.active+1]?.after)q("extra").hidden=false;
+  q("after-art").textContent=isMath(cur)?"":FIELD.reveal[st.active+1]||"";
+  if(!isMath(cur)&&plates[st.active+1]?.after)q("extra").hidden=false;
  }else if(plates[st.active+1]?.after)q("extra").hidden=true;
 }
 function leave(){
