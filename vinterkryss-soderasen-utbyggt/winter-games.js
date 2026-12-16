@@ -11,10 +11,10 @@
  let H=480;
  const puzzles=globalThis.WinterPuzzles;
  const games={...Snow.games,
-  "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Styr med pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
-  "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på Kör eller mellanslag för att sätta fart. Tryck igen för att bromsa.",action:"Kör",unit:"Stopp"},
-  "NÖTKÄRNA":{mode:"forest",name:"Nötväckans vinterförråd",scene:"Vinterarkad · Bokskogen",intro:"Samla nötter och ta dig till målet.",how:"Styr med pilarna. Hoppa med uppåtpilen eller mellanslag.",unit:"Nötter",action:"Hoppa"},
-  "STRÖMMANDE":{mode:"water",name:"Strömstaren i forsen",scene:"Vinterarkad · Vinterbäcken",intro:"Dyk efter larver och ta dig till målet.",how:"Styr med pilarna. Dyk med nedåtpilen och simma upp med uppåtpilen.",unit:"Larver",action:"Ytan"}
+  "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Tryck på en stig för att springa dit. Du kan också använda pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
+  "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med pilen under räven mellan flaggorna. Prova på grus, på is och till sist i högre fart på is.",how:"Tryck på spelplanen för att starta och en gång till för att bromsa. Du kan också använda knappen eller mellanslag.",action:"Kör",unit:"Stopp"},
+  "NÖTKÄRNA":{mode:"forest",name:"Nötväckans vinterförråd",scene:"Vinterarkad · Bokskogen",intro:"Samla nötter och ta dig till målet.",how:"Tryck på spelplanen för att hoppa. Du kan också använda uppåtpilen eller mellanslag. Styr i sidled med pilarna.",unit:"Nötter",action:"Hoppa"},
+  "STRÖMMANDE":{mode:"water",name:"Strömstaren i forsen",scene:"Vinterarkad · Vinterbäcken",intro:"Dyk efter larver och ta dig till målet.",how:"Tryck där du vill simma. Tryck vid ytan för att hämta luft. Du kan också styra med pilarna.",unit:"Larver",action:"Ytan"}
  };
  const directions={ArrowLeft:"left",ArrowRight:"right",ArrowUp:"up",ArrowDown:"down"," ":"up",a:"left",d:"right",w:"up",s:"down"};
  let best=0;
@@ -275,7 +275,15 @@
  }
  function draw(){
   if(!state)return;
-  if(trails.isTrail(state.mode)){places.render(ctx,state,W,H,reduce.matches?0:state.t);return;}
+  if(trails.isTrail(state.mode)){
+   places.render(ctx,state,W,H,reduce.matches?0:state.t);
+   if(journey.length){
+    const [x,y]=journey.at(-1),v=state.portrait;
+    const a=16+((v?6-y:x)+.5)*(W-32)/(v?7:9),b=16+((v?8-x:y)+.5)*(H-32)/(v?9:7);
+    ctx.save();ctx.beginPath();ctx.arc(a,b,23,0,7);ctx.lineWidth=4;ctx.strokeStyle="#fff4ab";ctx.stroke();ctx.restore()
+   }
+   return;
+  }
   ctx.clearRect(0,0,W,480);const track=Math.max(0,state.x-W*.29);
   const s={...state,cam:state.cam+track,x:state.x-track};s.mode==="forest"?forest(s):river(s);
   for(const [i,[ox,y]] of s.p.items.entries()){const x=ox-s.cam;if(x>=-25&&x<=W+25&&!s.collected.has(i))collectible(x,y,s.mode,i,s);}
@@ -292,6 +300,7 @@
    const f=(s.t*29)%18;
    for(let i=0;i<3;i++){const bx=s.x+32-i*4,by=s.y-11-f-i*7;if(by>s.p.surface+3)ellipse(bx,by,1.3+i*.55,1.3+i*.55,"#d4f1e978");}
   }
+  if(depth!==null&&s.mode==="water")line([[s.x+35,depth],[s.x+58,depth]],"#ffe588",4);
   if(s.inv<=0||reduce.matches||Math.floor(s.t*8)%2===0)bird(s);
  }
  function resize(){
@@ -337,7 +346,9 @@
   }
   if(st.cue&&st.cue!==lastCue){q("arcade-live").textContent=st.cue;lastCue=st.cue;}
  }
- function cancel(){cancelAnimationFrame(frame);frame=0;stamp=0;keys.clear();fingers.clear();pulses.clear();if(state){state.queue=null;state.held=false;}}
+ let journey=[],depth=null;
+ function clearTarget(){journey=[];depth=null}
+ function cancel(){clearTarget();cancelAnimationFrame(frame);frame=0;stamp=0;keys.clear();fingers.clear();pulses.clear();if(state){state.queue=null;state.held=false;}}
  function specimen(p){
   const fig=q("specimen");fig.hidden=!["intro","paused","won"].includes(p);
   if(fig.hidden)return;
@@ -379,7 +390,10 @@
    if(state.mode==="ice")a.up=false;
    pulses.clear();
    const runner=trails.isTrail(state.mode)?trails:engine;
-   for(let i=0;i<steps&&!state.finished;i++)runner.step(state,a,dt/steps);
+   for(let i=0;i<steps&&!state.finished;i++){
+    steer(a);const before=state.life;runner.step(state,a,dt/steps);
+    if(state.life<before)clearTarget();
+   }
   }
   stamp=t;draw();updateHud();
   if(state.finished){
@@ -422,7 +436,48 @@
  go.onclick=()=>{if(phase==="won"){dialog.close();return;}if(phase==="paused"){togglePause();return;}fresh();};
  retry.onclick=fresh;pause.onclick=togglePause;close.onclick=()=>dialog.close();
  dialog.addEventListener("close",()=>{if(dialog.open)return;phase="closed";cancel();places.clear();layers.clear();if(!dock.hidden&&key)backToWord(launch);});
+ canvas.style.cursor="pointer";
+ function walkTo(col,row){
+  const s=state;
+  if(!trails.open(col,row,s.level))return;
+  // Follow open tiles only. The player chooses when to move past a marten.
+  const todo=[[s.tx,s.ty,[]]],visited=new Set();
+  while(todo.length){
+   const [x,y,path]=todo.shift(),id=x+":"+y;
+   if(visited.has(id))continue;
+   visited.add(id);
+   if(x===col&&y===row){journey=path;s.queue=null;return}
+   for(const [a,b] of [[x+1,y],[x-1,y],[x,y+1],[x,y-1]]){
+    if(trails.open(a,b,s.level))todo.push([a,b,[...path,[a,b]]])
+   }
+  }
+ }
+ canvas.addEventListener("click",e=>{
+  if(phase!=="running"||!state||state.finished)return;
+  const p=Snow.point(canvas,e);if(!p)return;
+  canvas.focus({preventScroll:true});
+  if(state.mode==="maze"){
+   const portrait=state.portrait;
+   const a=Math.floor((p.x-16)*(portrait?7:9)/(W-32)),b=Math.floor((p.y-16)*(portrait?9:7)/(H-32));
+   walkTo(portrait?8-b:a,portrait?6-a:b)
+  }else if(state.mode==="water")depth=Math.max(state.p.surface+3,Math.min(440,p.y));
+  else press("up")
+ });
+ function steer(a){
+  if(state.mode==="maze"&&journey.length&&!state.walk){
+   const [x,y]=journey.shift();
+   let dx=x-state.x,dy=y-state.y;
+   if(Math.abs(dx)+Math.abs(dy)!==1){clearTarget();return}
+   if(state.portrait)[dx,dy]=[-dy,-dx];
+   trails.press(state,dx>0?"right":dx<0?"left":dy>0?"down":"up")
+  }
+  if(state.mode==="water"&&depth!==null){
+   const error=depth-state.y-.22*state.vy;
+   a.down=error>3;a.up=error< -3;
+  }
+ }
  function press(dir){
+  clearTarget();
   if(trails.isTrail(state.mode))trails.press(state,dir);
   else pulses.add(dir);
  }
@@ -437,7 +492,14 @@
  window.addEventListener("blur",()=>{if(dialog.open&&phase==="running")togglePause();});
  document.addEventListener("visibilitychange",()=>{if(document.hidden&&dialog.open&&phase==="running")togglePause();});
  for(const b of buttons){
-  b.addEventListener("pointerdown",e=>{if(phase!=="running")return;e.preventDefault();b.setPointerCapture?.(e.pointerId);press(b.dataset.arcade);fingers.set(e.pointerId,b.dataset.arcade);});
+  let began=0;
+  b.addEventListener("pointerup",e=>{
+   const k=fingers.get(e.pointerId);
+   if(!k||phase!=="running"||trails.isTrail(state.mode)||state.t-began>.12)return;
+   if(state.mode==="water"&&(k==="up"||k==="down"))depth=k==="up"?state.p.surface+3:Math.min(440,state.y+75);
+   else if(k!=="up"){const id=Symbol();fingers.set(id,k);setTimeout(()=>fingers.delete(id),100)}
+  });
+  b.addEventListener("pointerdown",e=>{began=state?.t||0;if(phase!=="running")return;e.preventDefault();b.setPointerCapture?.(e.pointerId);press(b.dataset.arcade);fingers.set(e.pointerId,b.dataset.arcade);});
   for(const ev of ["pointerup","pointercancel","lostpointercapture"])b.addEventListener(ev,e=>fingers.delete(e.pointerId));
   b.addEventListener("click",e=>{if(e.detail!==0||phase!=="running")return;press(b.dataset.arcade);if(trails.isTrail(state.mode))return;const id="button-"+b.dataset.arcade;fingers.set(id,b.dataset.arcade);setTimeout(()=>fingers.delete(id),125);});
  }
