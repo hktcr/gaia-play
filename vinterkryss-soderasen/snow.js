@@ -139,7 +139,7 @@ const Snow=(()=>{
    const [a,b]=hunt?[landing,282]:route[route.length-1];
    c.beginPath();c.arc(a,hunt?b:tunnel(b),15,0,Math.PI*2);c.strokeStyle=hunt?"#a83625":"#8df6eb";c.lineWidth=4;c.stroke()
   }
-  for(let p of pings){c.strokeStyle="rgba(255,201,84,"+(1-p.age/.65)+")";c.lineWidth=4;c.beginPath();c.arc(p.x,hunt?p.y:tunnel(p.y),10+p.age*52,0,7);c.stroke()}
+  for(let p of pings){c.strokeStyle="rgba(255,201,84,"+(1-p.age/.65)+")";c.lineWidth=hunt&&p===pings[pings.length-1]?7:3;c.beginPath();c.arc(p.x,hunt?p.y:tunnel(p.y),10+p.age*52,0,7);c.stroke()}
   for(let p of spray)oval(p.x,p.y+lift,4,4,"white");
   if(lift>50){
    for(let i=0;i<38;i++)oval((i*149+t*9)%800,(i*55+t*21)%(lift+29),2,2,"#ffffffa0");
@@ -212,7 +212,7 @@ const Snow=(()=>{
      if(--lives===0)return panel("lost","Siktet låses när det röda fältet syns. Stanna före det eller vänd. En rot skyddar dig.","Försök igen");
      manual();release();history=[];grace=1.6;x=home;y=377;moving=false;
      for(const other of threats){other.locked=false;other.wait=2.8+threats.indexOf(other)*1.17}
-     info("Du är skyddad medan ringen syns. Samlade frön är kvar.");
+     info("Undvik hela det röda fältet. Ringen skyddar dig en kort stund. Fröna är kvar.");
      break
     }
    }
@@ -264,7 +264,7 @@ const Snow=(()=>{
   }
  }
  function info(s){if(el("Info").textContent!==s)el("Info").textContent=s}
- function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Sikta framför sorken!"+(level?" Dina steg kan skrämma den. Stanna och följ ringarna.":" Använd också pilarna och Hoppa om du vill.") : "Samla fröna och ta dig hem. Tryck i en gång eller använd pilarna. Rovdjuren hör dina steg och siktar framför dig. När rött syns är målet låst. Stanna med Stopp eller mellanslag, vänd eller ta skydd under en rot."}
+ function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Följ prasslet eller ringarna. Den tjockaste är nyast. Sikta där sorken kommer att vara när du landar!"+(level?" Dina steg kan skrämma den. Stanna och följ ringarna.":" Använd också pilarna och Hoppa om du vill.") : "Samla fröna och ta dig hem. Tryck i en gång eller använd pilarna. Rovdjuren hör dina steg och siktar framför dig. När rött syns är målet låst. Stanna med Stopp eller mellanslag, vänd eller ta skydd under en rot."}
  function release(){keys.clear();for(const b of dialog.querySelectorAll(".on"))b.classList.remove("on")}
  function panel(mode,s,title){
   phase=mode;release();info(s);el("Go").hidden=mode==="run";el("Pad").hidden=mode!=="run";el("Pause").hidden=mode!=="run";

@@ -526,6 +526,7 @@ const gameLead={...Frost.lead,
  LUND:"Para ihop blad och frukter. Ordet du söker är ett namn på den lilla lövskogen.",
  NÄRINGSKEDJA:"Två sidor i fältboken har hamnat i oordning. I äppelhagen väntar fler spår."
 };
+WinterRevision.apply(clues,plates,gameLead);
 const gameByName=new Map([...gates.keys()].map(x=>[x.a,x]));
 function safeText(value){
  const mask=(s,re,f)=>s.replace(re,w=>{const r=f(w.toLowerCase());return w[0]===w[0].toUpperCase()?r[0].toUpperCase()+r.slice(1):r;});
@@ -822,7 +823,7 @@ function refresh(fromGrid=false){
  q("hinttotal").textContent=formatHintTotal();save();reportProgress();
 }
 function open(i,scroll=false){
- const x=clues[i];if(!x)return;const hadOpen=clueOpened;prepareMath(i);q("arithNumber").value="";
+ const x=clues[i];if(!x)return;const hadOpen=clueOpened;prepareMath(i);WinterRevision.prepare(x);q("arithNumber").value="";
  if(q("overview").open)q("overview").close();
  if(scroll)showBoard(false);
   const changed=!clueOpened||st.active!==i||!q("question-title").textContent;
@@ -1091,7 +1092,7 @@ function renderText(x){
  q("closeclue").setAttribute("aria-label",task?"Stäng berättelsen och gå tillbaka till korsordet":"Stäng frågan och gå tillbaka till korsordet");
  q("question-box").hidden=task;
  q("question").textContent=task?"":x.q;
- const note=x.a==="VINGAR"?"Tänk på rörelsen mellan stenarna när fågeln ser ut att flyga.":x.a==="FUKT"?"Sök substantivet som hör ihop med fuktig.":x.a==="RAVIN"?"Skäralids_____en":x.a==="KOL"?"Ur fältboken · CO₂":"";
+ const note=x.a==="RAVIN"?"Skäralids_____en":x.a==="KOL"?"Ur fältboken · CO₂":"";
  q("field-note").hidden=!note;q("field-note").textContent=note;
  q("media-reading").textContent=[q("readingtext").textContent,note].filter(Boolean).join(" ");
  q("media-question").textContent=q("question").textContent;

@@ -38,12 +38,12 @@ const paws=(c=4,claw=0)=>{const a=c===5?[-13,-6,1,8,15]:[-11,-4,4,11];return P("
 const hoof=(spread=0,dew=false)=>P("M-2 -18Q-13 -13 -14 5Q-13 15 -6 15Q-2 14 -2 6Z")+P("M2 -18Q13 -13 14 5Q13 15 6 15Q2 14 2 6Z")+(dew?E(-16-spread,18,3.8,4.6)+E(16+spread,18,3.8,4.6):"");
 const web=P("M0 9L-4 4L-19 -15L-7 -9L0 -20L8 -9L19 -15L4 5L3 10Z")+L("M0 6L0 -20M0 6L-19 -15M0 6L19 -15",pine,1.4);
 const hand=(rear)=> E(0,5,rear?3.5:4,rear?6:3)+[[-6,-4],[-3,-7],[0,-8],[3,-7],...(rear?[[6,-4]]:[])].map(([x,y])=>E(x,y,1.45,3)).join("");
-const hop=(hare)=>[[77,25,1],[103,25,1],[84,53,0],[95,hare?62:55,0]].map(([x,y,r])=>'<g transform="translate('+x+' '+y+')">'+(hare?(r?E(0,0,5,16):E(0,0,3.1,8.5)):('<g transform="scale('+(r?1.06:.86)+')">'+hand(r)+'</g>'))+'</g>').join("")+L("M129 53V23M125 28L129 23L133 28",pine,1.3);
+const hop=(hare)=>[[77,25,1],[103,25,1],[84,53,0],[95,hare?62:55,0]].map(([x,y,r])=>'<g transform="translate('+x+' '+y+')">'+(hare?(r?E(0,0,5,16):E(0,0,3.1,8.5)):('<g transform="scale('+(r?.91:.76)+')">'+hand(r)+'</g>'))+'</g>').join("")+L("M129 53V23M125 28L129 23L133 28",pine,1.3);
 const style={
  hare:hop(true),squirrel:hop(false),
- fox:'<g transform="translate(86 23) scale(.63)">'+paws(4,1)+'</g><g transform="translate(94 54) scale(.63)">'+paws(4,1)+'</g>',
+ fox:'<g transform="translate(86 23) scale(.79)">'+paws(4,1)+'</g><g transform="translate(94 54) scale(.79)">'+paws(4,1)+'</g>',
  badger:'<g transform="translate(90 34) scale(.65)">'+paws(5,5)+'</g>',
- roe:'<g transform="translate(90 31) scale(.53 .68)">'+hoof()+'</g>',
+ roe:'<g transform="translate(90 31) scale(.48 .55)">'+hoof()+'</g>',
  boar:'<g transform="translate(90 28) scale(.68 .74)">'+hoof(1,true)+'</g>',
  moose:'<g transform="translate(90 34)">'+P("M-3 -27C-12 -26 -21 -16 -22 -5C-25 2 -24 14 -19 20C-15 26 -9 28 -6 27C-4 26 -3 22 -3 16Z")+P("M3 -27C12 -26 21 -16 22 -5C25 2 24 14 19 20C15 26 9 28 6 27C4 26 3 22 3 16Z")+'</g>',
  mallard:'<g transform="translate(90 33) scale(.74 .9)">'+web+'</g>'
@@ -97,15 +97,20 @@ function render(message="",focus=""){
  const complete=matched.size===4;
  const animalButtons=groups[phase].map(k=>'<button type="button" class="tg-card" data-animal="'+k+'" '+(matched.has(k)?"disabled ":"")+'aria-pressed="'+(picked===k)+'">'+animal(k)+tracks[k][0]+(matched.has(k)?" ✓":"")+'</button>').join("");
  const trackButtons=sample.map((k,i)=>'<button type="button" class="tg-card" data-track="'+k+'" '+(matched.has(k)?"disabled ":"")+' aria-label="Spår '+(i+1)+'. '+tracks[k][1]+'">'+print(k)+'Spår '+(i+1)+(matched.has(k)?" ✓":"")+'</button>').join("");
- body.innerHTML='<p class="tg-note" id="tg-help">Tryck på ett djur och sedan på dess spår. Ta hjälp av spårnyckeln om du vill. Alla spårbilder har samma skala. Små detaljer syns bäst om du förstorar sidan.</p><p class="tg-note"><strong>Omgång '+(phase+1)+' av 2 · '+(phase===0?'Tassar och simhud':'Klövar och långa klor')+'</strong> · '+(phase*4+matched.size)+'/8 par</p><div class="tg-board"><section aria-label="Djur"><h3>Djur</h3><div class="tg-cards">'+animalButtons+'</div></section><section aria-label="Spår i snö"><h3>Spår i snö</h3><div class="tg-cards">'+trackButtons+'</div></section></div><p class="tg-status" role="status">'+(message||"Börja med ett djur. Titta sedan efter ett kännetecken som passar.")+'</p>'+(complete?'<button type="button" class="tg-primary" data-next>'+(phase?"Visa korsordsordet":"Nästa fyra djur")+'</button>':'')+'<details class="tg-key" '+(keyOpen?'open':'')+'><summary>Spårnyckel: vad ska jag titta efter?</summary><ul>'+groups[phase].map(k=>'<li><strong>'+tracks[k][0]+':</strong> '+tracks[k][2]+'</li>').join("")+'</ul></details>';
+ body.innerHTML='<p class="tg-note" id="tg-help">Tryck på ett djur och sedan på dess spår. Ta hjälp av spårnyckeln om du vill. Alla spårbilder har samma skala. Små detaljer syns bäst om du förstorar sidan.</p><p class="tg-note"><strong>Omgång '+(phase+1)+' av 2 · '+(phase===0?'Tassar och simhud':'Klövar och långa klor')+'</strong> · '+(phase*4+matched.size)+'/8 par</p><div class="tg-board"><section aria-label="Djur"><h3>Djur</h3><div class="tg-cards">'+animalButtons+'</div></section><section aria-label="Spår i snö"><h3>Spår i snö</h3><div class="tg-cards">'+trackButtons+'</div></section></div><p class="tg-status" role="status">'+(message||"Börja med ett djur. Titta sedan efter ett kännetecken som passar.")+'</p>'+(complete?'<button type="button" class="tg-primary" data-next>'+(phase?"Ett sista spår":"Nästa fyra djur")+'</button>':'')+'<details class="tg-key" '+(keyOpen?'open':'')+'><summary>Spårnyckel: vad ska jag titta efter?</summary><ul>'+groups[phase].map(k=>'<li><strong>'+tracks[k][0]+':</strong> '+tracks[k][2]+'</li>').join("")+'</ul></details>';
  body.querySelector("details").ontoggle=e=>{keyOpen=e.currentTarget.open};
  if(complete)body.querySelector("[data-next]").focus({preventScroll:true});
  else if(focus)body.querySelector(focus)?.focus({preventScroll:true});
 }
-body.onclick=e=>{
+body.onclick=e=>{if(e.target.closest("[data-right],[data-guess]"))return;
  const b=e.target.closest("button");if(!b||b.disabled)return;
  if(b.hasAttribute("data-next")){
-   if(phase===0)begin(1);else{done=true;award?.(key);render()}return;
+   if(phase===0)begin(1);else{
+ body.innerHTML='<h3>Fotot utan linjal</h3><svg style="display:block;width:min(95%,380px);margin:auto" viewBox="0 0 180 90" role="img" aria-label="Två spetsiga klövhalvor utan skala"><g transform="translate(90 45) scale(2)">'+hoof()+'</g></svg><p>Du ser ett enda avtryck utan skala. Vad kan du säga säkert?</p><div class="tg-controls"><button data-guess>Det måste vara ett rådjur.</button><button data-right>Det är ett klövspår. Flera arter är möjliga.</button><button data-guess>Det måste vara en älg.</button></div><p class="tg-status" role="status">Tänk på vad som saknas i fotot.</p>';
+ body.querySelector("button").focus();
+ body.querySelectorAll("[data-guess]").forEach(b=>b.onclick=()=>body.querySelector(".tg-status").textContent="Utan en skala vet du inte hur långt avtrycket är. Hur mycket kan formen ensam avslöja?");
+ body.querySelector("[data-right]").onclick=()=>{done=true;award?.(key);render()};
+ }return;
  }
  const a=b.dataset.animal,k=b.dataset.track;
  if(a){picked=a;render(tracks[a][0]+" valt. Välj ett spår.",'[data-animal="'+a+'"]');return;}

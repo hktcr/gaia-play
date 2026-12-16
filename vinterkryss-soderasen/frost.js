@@ -373,7 +373,7 @@ function openGame(key,level,save,win,returnTo){
   }
   function draw(){
    const dx=496/goal;
-   paint('<p>Nå '+goal+' på högst '+wind.length+' hopp. Landa bara på vitt. Välj längd. Vinden flyttar dig sedan ett steg åt pilens håll. Noll betyder vindstilla.</p>'+
+   paint('<p>Nå '+goal+' på högst '+wind.length+' hopp. Landa bara på vitt. Välj längd. Vinden flyttar dig sedan ett steg åt pilens håll. Noll betyder vindstilla. Ett steg framåt i motvind kan lämna dig på samma plats.</p>'+
     svg('<rect width="540" height="155" fill="#5392ad"/>'+repeat(goal+1,j=>{let a=22+dx*j;return (safe.includes(j)?path("M"+(a-dx*.43)+" 84h"+dx*.86+"l-6 28h-"+dx*.57+"Z","#ecffff"):"")+'<text x="'+a+'" y="139" fill="white" text-anchor="middle" font-size="21">'+j+'</text>'})+'<g transform="translate('+(22+dx*pos)+' 63) scale(.18)">'+art[1]+'</g>')+
     '<strong>Du står på '+pos+' · Vind per hopp</strong><div class="forecast">'+wind.map((w,j)=>'<span class="'+(j===t?"now":j<t?"past":"")+'">'+label(w)+'</span>').join("")+'</div>',[1,2,3].map(n=>["Hoppa "+n,()=>jump(n)]));
   }draw()
@@ -388,7 +388,7 @@ function openGame(key,level,save,win,returnTo){
    if(board[j]==="b"){count++;e+=2;board[j]="."}
    p=j;
    if(board[j]==="N")return end(count>=need&&e>0,count<need?"Du behöver fånga fler småkryp före natten.":e===0?"Du behöver minst en poäng kvar.":"I lä på nattkvisten! Du har "+e+" energipoäng kvar.");
-   if(!e)return end(false,"Krafterna tog slut före natten. Pröva en annan väg.");
+   if(!e)return end(false,"Krafterna tog slut. Ett steg i lä kostar en poäng, ett i vind kostar tre. Var kan du nå mat i lä?");
    draw()
   }
   function draw(){
