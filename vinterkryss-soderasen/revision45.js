@@ -99,7 +99,12 @@ const content=[
   "h": [
    "Vad sitter på de tunna skaften ovanför den gröna kudden? Brukar du se blommor där?",
    "Tänk på den mjuka, gröna växt som kan bilda en hel matta på skogsmarken. Namnet har fem bokstäver och börjar på mos."
-  ]
+  ],
+  "s": [
+   "På en gammal stam hittar du en grön kudde. Du tar fram en lupp och håller det lilla förstoringsglaset nära ögat. Nu ser du tätt sittande små skott. På tunna skaft ovanför dem sitter kapslar med sporer.",
+   "Vilken sorts växt bildar kudden?"
+  ],
+  "t": 17.196
  },
  {
   "h": [
@@ -170,7 +175,12 @@ const content=[
   "h": [
    "Var behöver de tre mindre skivorna ligga för att den största ska kunna flyttas direkt till sorkgången?",
    "Bygg först ett torn av de tre mindre skivorna på stenen. Flytta den största till sorkgången. Flytta sedan över de tre mindre, en skiva i taget. Ta hjälp av platsen vid granen."
-  ]
+  ],
+  "s": [
+   "På ena sidan av stigen ligger snön kvar. På den andra har vinden blåst marken bar. Var är marken varmast efter en kall natt?\n\nI lös snö finns små fickor av stillastående luft. De bromsar värmeflödet från marken, ungefär som luften i din jacka bromsar värmeflödet från kroppen. Under snön har en sork sin gång. I spelet ska du lägga ett skyddande snötäcke över den.",
+   "Flytta alla fyra snöskivorna till sorkgången."
+  ],
+  "t": 31.602
  },
  {
   "h": [
@@ -365,9 +375,9 @@ const content=[
    "Många andra i samma grupp bildar en fruktkropp med hatt och fot.",
    "Hit hör också kantareller och champinjoner. Vad kallar vi den gruppen av organismer?"
   ],
-  "t": 36.587,
+  "t": 34.311,
   "s": [
-   "Små hyllor med mössor av snö sticker ut från en död bok. Det är tickor. Varje hylla är en fruktkropp. På undersidan finns mängder av små porer där sporer bildas.\n\nDet mesta av organismen finns gömt i stammen. Där breder ett nätverk av tunna trådar ut sig. Nätverket kallas mycel. Trådarna utsöndrar ämnen som bryter ner veden så att näring kan tas upp. Med tiden blir veden mjuk och lättare för småkryp att gräva i.",
+   "Små hyllor med mössor av snö sticker ut från en död bok. Det är tickor. Varje hylla är en fruktkropp. På undersidan finns mängder av små porer där sporer bildas.\n\nStörre delen av organismen är gömd i stammen. Där breder ett nätverk av tunna trådar ut sig. Nätverket kallas mycel. Trådarna utsöndrar ämnen som bryter ner veden så att näring kan tas upp. Med tiden blir veden mjuk och lättare för småkryp att gräva i.",
    "Vilken grupp av organismer tillhör tickorna?"
   ]
  },
@@ -443,7 +453,7 @@ const content=[
    "Tänk på vad som finns lagrat i maten och som fågeln behöver för att hålla värmen.",
    "På ett paket havregryn anges mängden av det här i kilojoule och kalorier. Ordet börjar på ener."
   ],
-  "t": 19.312,
+  "t": 19.814,
   "s": [
    "Det blixtrar till av vitt i forsen. En strömstare med vit haklapp dyker ner mellan stenarna. När den kommer upp har den en larv i näbben.\n\nBåde arbetet med att simma i strömmen och förmågan att hålla kroppen varm kräver något som fågeln får från sin mat.",
    "Vad är det i födan som vi mäter i joule?"
@@ -566,9 +576,9 @@ const content=[
    "Följ en lucka med blicken innan du går ut på vägen.",
    "Stanna på en säker remsa. Titta åt det håll bilarna kommer från i nästa fil. Backa om luckan blir för liten."
   ],
-  "t": 27.441,
+  "t": 29.495,
   "s": [
-   "I skymningen lämnar en utter bäcken där den har letat efter fisk. På andra sidan skogen finns ett annat vattendrag. Men mellan bäckarna går en trafikerad väg.\n\nUttrar kan röra sig långt mellan vattendrag. När de tar sig över vägar riskerar de att bli påkörda. Därför bygger man ibland särskilda passager under vägen. Här måste du hitta en lucka mellan bilarna.",
+   "I skymningen lämnar en utter bäcken där den har letat efter fisk. På andra sidan skogen finns ett annat vattendrag. Men mellan bäckarna går en trafikerad väg.\n\nEn utter kan röra sig långt mellan vattendrag. När den korsar en väg riskerar den att bli påkörd. En torr strandremsa under en bro kan ge den en säkrare väg. I spelet måste du hitta en lucka mellan bilarna.",
    "Hjälp uttern till vattnet. Du kan vänta, gå åt sidan och backa."
   ]
  },
@@ -786,7 +796,7 @@ function apply(clues,p,lead,sources){
   const x=clues[i],entry=content[i];
   x.hints=entry.h;x.hint=x.hints[0];x.lead='';
   if(entry.s){
-   const [story,ask]=entry.s,track='assets/r45/p'+i+'.mp3';
+   const [story,ask]=entry.s,track='assets/r45/'+([10,18,38,46,58].includes(i)?'q':'p')+i+'.mp3';
    Object.assign(x,{reading:story,storyText:story,narrationClip:track,storyClip:null,questionAt:entry.t,q:ask||'',ask:ask||'',short:ask||'',constraint:''});
    if(window.winterGames.has(x.a)){x.storyClip=track;lead[x.a]=ask}
   }

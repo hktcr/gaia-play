@@ -47,6 +47,6 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='45'){
    line(decoded+' uppläsningar och '+images+' bilder avkodade. Fyra musikstycken och prasselljud testade.');
   }catch(e){errors.push(e.message)}
   line(errors.length?'Avvikelser '+errors.length:'Alla kontroller godkända');errors.forEach(line);
-  const link=document.createElement('a');link.href='./?v=45d';link.textContent='Öppna krysset';log.append(link)
+  const link=document.createElement('a');link.href='./?v=45e';link.textContent='Öppna krysset';log.append(link)
  })()
 }
