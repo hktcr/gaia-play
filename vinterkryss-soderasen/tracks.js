@@ -31,7 +31,7 @@ const tracks={
  badger:["Grävling","En bred framtass med fem tår i en rad och klomärken en bit framför tårna.","De långa märkena framför fem tår är viktiga. Grävlingen kan gå ut under milda perioder på vintern."],
  roe:["Rådjur","Ett litet, smalt, spetsigt klövavtryck. Två huvudhalvor syns. Inga tydliga märken från lättklövarna i detta exempel.","Avtrycket är ungefär 4–5 cm här. I djup snö kan även lättklövarna lämna märken. Rådjur och små hjortar kan vara svåra att skilja åt."],
  boar:["Vildsvin","Två ganska breda klövhalvor och två mindre avtryck bakom. De mindre sitter brett isär, utanför huvudavtryckets sidor.","Titta särskilt på hur de bakre lättklövarna sitter. De syns bättre i mjukt underlag; ett ofullständigt spår kan vara svårt att bestämma."],
- moose:["Älg","Ett stort, avlångt klövavtryck med två huvudhalvor. I exemplet är det ungefär 14 cm.","Jämför med rådjur med linjalen, inte bara formen. En vuxen älg lämnar i regel mycket större avtryck än ett rådjur."],
+ moose:["Älg","Två stora klövhalvor. I exemplet är avtrycket ungefär 14 cm långt och 12 cm brett.","Jämför med rådjur med linjalen, inte bara formen. En vuxen älg lämnar i regel mycket större avtryck än ett rådjur."],
  mallard:["Gräsand","Tre långa tår pekar framåt och simhuden syns som en sammanhängande yta mellan dem.","Simhuden skiljer det här från tass- och klövspår. Liknande spår förekommer hos andra änder."]
 };
 const paws=(c=4,claw=0)=>{const a=c===5?[-13,-6,1,8,15]:[-11,-4,4,11];return P("M-12 8Q-15 2 -8 0L-3 -5Q0 -7 4 -5L12 0Q15 4 11 8Q3 13 0 10Q-6 13 -12 8Z")+a.map((x,i)=>{const y=-13+(c===5?Math.abs(i-2)*.7:Math.abs(i-1.5)*3);return E(x,y,3.2,4.7)+(claw?E(x,y-5-claw,1.05,claw>3?2.5:1.55):"")}).join("")+(c===5?E(-4,15,2.1,1.5)+E(3,15,2.1,1.5):"")};
@@ -45,14 +45,16 @@ const style={
  badger:'<g transform="translate(90 34) scale(.65)">'+paws(5,5)+'</g>',
  roe:'<g transform="translate(90 31) scale(.53 .68)">'+hoof()+'</g>',
  boar:'<g transform="translate(90 28) scale(.68 .74)">'+hoof(1,true)+'</g>',
- moose:'<g transform="translate(90 34) scale(.67 1.65)">'+hoof()+'</g>',
+ moose:'<g transform="translate(90 34)">'+P("M-3 -27C-12 -26 -21 -16 -22 -5C-25 2 -24 14 -19 20C-15 26 -9 28 -6 27C-4 26 -3 22 -3 16Z")+P("M3 -27C12 -26 21 -16 22 -5C25 2 24 14 19 20C15 26 9 28 6 27C4 26 3 22 3 16Z")+'</g>',
  mallard:'<g transform="translate(90 33) scale(.74 .9)">'+web+'</g>'
 };
 function print(k){return '<svg viewBox="0 0 180 90" role="img" aria-label="'+tracks[k][1]+'"><rect width="180" height="90" fill="'+light+'"/>'+style[k]+'<path d="M14 77H54M14 73V81M34 74V80M54 73V81" stroke="'+pine+'" stroke-width="1.5"/><text x="60" y="80" font-size="8" fill="'+pine+'">10 cm</text></svg>'}
 def.img="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(print("hare").replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
-def.alt="En schematisk bild av två grupper med fyra avtryck efter ett djur som skuttat i snön. Längst fram i gruppen finns två långa avtryck nära varandra. En linje visar tio centimeter.";
+def.alt="En schematisk bild av en grupp med fyra avtryck efter ett djur som skuttat i snön. Längst fram ligger två långa avtryck bredvid varandra. En pil visar riktningen och en skalstreckslinje visar tio centimeter.";
 const application=DATA.clues.find(x=>x.i===56&&x.d===1&&x.a==="HARE");
 if(application)application.follow="Jämför fyrgrupperna i Vem gick här? (41 lodrätt). Vilken detalj i dina avtryck talar mest för hare, och varför är spåret inte ett säkert artbevis?";
+const deer=DATA.clues.find(x=>x.i===16&&x.d===0&&x.a==="RÅDJUR");
+if(deer)deer.follow="I 41 lodrätt fick du jämföra klövspår med hjälp av en skala. Här ser du båda djuren. Vilket kännetecken på bakdelen hjälper dig att skilja dem åt, men syns inte i ett klövspår?";
 const groups=[["hare","squirrel","fox","mallard"],["roe","boar","moose","badger"]];
 const random=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const node=(tag,id)=>{const n=document.createElement(tag);if(id)n.id=id;return n};
