@@ -25,8 +25,8 @@ const WinterMath=(()=>{
     q="Hur många vedbitar har sådana gångar?";
     hint="Dela alla vedbitar i "+d+" lika stora grupper. Hur många finns i en grupp?";
     why=total+" ÷ "+d+" = "+n+" vedbitar.";follow="Hur många bitar saknade gångar?";
-    const cols=Math.ceil(Math.sqrt(total*1.42)),scale=Math.min(1.12,570/cols/105,311/Math.ceil(total/cols)/65);
-    pic=grid(total,cols,25,22,601,341,'<g transform="scale('+scale+')">'+wood+'</g>');break}
+    const cols=Math.ceil(Math.sqrt(total*1.42)),scale=Math.min(1.12,553/cols/105,293/Math.ceil(total/cols)/65);
+    pic=grid(total,cols,16,15,586,321,'<g transform="scale('+scale+')">'+wood+'</g>');break}
    case 1:{
     const d=[2,3,4,5][b];n=5+a;const total=d*n;unit="frön";
     reading="Ni har gömt "+total+" frön i ett låtsasförråd. Din kompis hämtar "+[0,0,"hälften","två tredjedelar","tre fjärdedelar","fyra femtedelar"][d]+" av dem.";

@@ -82,18 +82,26 @@ const Snow=(()=>{
  }
  // Visual coordinates adapt to the viewport. World units and travel times stay fixed.
  let depth=420,grace=0,history=[];
- const tunnel=v=>227+(v-227)*(depth-278)/142;
- const world=v=>227+(v-227)*142/(depth-278);
+ const sky=()=>hunt?0:Math.round(.21*(depth-420));
+ const topRow=()=>227+sky(),lowRow=()=>depth-Math.min(65,43+(depth-420)*.12);
+ const tunnel=v=>topRow()+(v-227)*(lowRow()-topRow())/150;
+ const world=v=>227+(v-topRow())*150/(lowRow()-topRow());
  function fitSnow(){
   if(!dialog.open)return;
-  const h=hunt?420:clamp(Math.round(800*cv.clientHeight/Math.max(1,cv.clientWidth)),420,930);
+  const h=hunt?420:clamp(Math.round(800*cv.clientHeight/Math.max(1,cv.clientWidth)),420,1180);
   if(h!==depth){depth=h;cv.height=2*h;c.setTransform(2,0,0,2,0,0);draw()}
  }
  new ResizeObserver(fitSnow).observe(cv);
  function draw(){
-  scenery();
+  const lift=sky();if(lift)box(0,0,800,lift,"#507c99");c.save();c.translate(0,lift);scenery();c.restore();
   if(!hunt){
-   const big=clamp(depth/510,1,1.45),bottom=tunnel(377);box(0,194,800,depth-194,"#57717a");
+   const big=clamp(depth/510,1,1.45),bottom=tunnel(377);box(0,194+lift,800,depth-194-lift,"#57717a");
+   if(depth>540){
+    for(let n=0;n<78;n++){
+     const a=(n*273+59)%800,b=202+lift+(n*97)%(depth-220-lift);
+     oval(a,b,4+n%12,3+n%5,n%3?"#5f7981":"#4f6974")
+    }
+   }
    for(let j of links)line(j,227,j,bottom,46*big,"#253d45");
    for(let r of rows)line(34,tunnel(r),766,tunnel(r),49*big,"#253d45");
    for(let [a,b] of roots){b=tunnel(b);line(a-32,b-20,a+32,b-20,13,"#b68155");line(a-29,b-20,a-38,b+15,9,"#b68155");line(a+29,b-20,a+38,b+15,9,"#b68155")}
@@ -102,16 +110,16 @@ const Snow=(()=>{
    if(grace>0){c.strokeStyle="#a2f6dc";c.lineWidth=4;c.beginPath();c.arc(x,tunnel(y),30*big,0,7);c.stroke()}
    vole(x,tunnel(y),dir,big);
    for(let z of threats){
-    let u=clamp(1-z.wait/.54,0,1),a=z.start+(z.target-z.start)*u,b=z.owl?85:159;
+    let u=clamp(1-z.wait/.54,0,1),a=z.start+(z.target-z.start)*u,b=lift+(z.owl?85:159);
     if(z.locked){
      const f=clamp(1-z.wait/z.warn,0,1);
-     box(z.target-34,165,68,depth-165,"#ff573d54");
-     for(const side of [-34,34])line(z.target+side,166,z.target+side,depth-2,3,"#ff9477");
-     box(z.target-34,166,68,9,"#76241c");box(z.target-34,166,68*f,9,"#fff1ad");
-     label("!",z.target-6,201,30,"#8a1915");
+     box(z.target-34,165+lift,68,depth-165-lift,"#ff573d54");
+     for(const side of [-34,34])line(z.target+side,166+lift,z.target+side,depth-2,3,"#ff9477");
+     box(z.target-34,166+lift,68,9,"#76241c");box(z.target-34,166+lift,68*f,9,"#fff1ad");
+     label("!",z.target-6,201+lift,30,"#8a1915");
     }
     let h=b+(tunnel(z.row)-b)*u*u-(!z.owl?60*Math.sin(Math.PI*u):0);
-    if(z.owl){oval(a,159,47,5,"#23354960");owl(a,h)}else fox(a,h,z.target>=z.start?1:-1,.63,u*1.1)
+    if(z.owl){oval(a,159+lift,47,5,"#23354960");owl(a,h)}else fox(a,h,z.target>=z.start?1:-1,.63,u*1.1)
    }
   }else{
    let end=aim(),u=jump?clamp(jump.age/.72,0,1):0;
@@ -132,7 +140,10 @@ const Snow=(()=>{
    c.beginPath();c.arc(a,hunt?b:tunnel(b),15,0,Math.PI*2);c.strokeStyle=hunt?"#a83625":"#8df6eb";c.lineWidth=4;c.stroke()
   }
   for(let p of pings){c.strokeStyle="rgba(255,201,84,"+(1-p.age/.65)+")";c.lineWidth=4;c.beginPath();c.arc(p.x,hunt?p.y:tunnel(p.y),10+p.age*52,0,7);c.stroke()}
-  for(let p of spray)oval(p.x,p.y,4,4,"white");
+  for(let p of spray)oval(p.x,p.y+lift,4,4,"white");
+  if(lift>50){
+   for(let i=0;i<38;i++)oval((i*149+t*9)%800,(i*55+t*21)%(lift+29),2,2,"#ffffffa0");
+  }
   box(0,0,800,41,"#0b2f3dcc");label(hunt?"Fångst "+(level+1)+" av 3":"Bana "+(level+1)+" av 4",16,29,25);
   label(hunt?["Jämn fart","Stopp och starter","Skydd och riktningsbyten"][level]:"Frön kvar  "+food.length+"     Liv  "+lives, hunt?404:524,29,24,"#ffdf95");
  }

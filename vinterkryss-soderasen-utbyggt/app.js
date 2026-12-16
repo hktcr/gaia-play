@@ -433,8 +433,8 @@ function mathView(x){
  q("arithScore").textContent=done?"Två rätt i följd!":m.streak+" av 2 rätt i följd";
  q("arithAttempt").textContent=done?"":"Försök "+(m.misses+1)+" av 2";
  q("arithUnit").textContent=ex.unit;
- q("arithNote").textContent=done?ex.why:m.misses?"Inte riktigt. "+ex.hint:m.streak?"Rätt! Räkna nu på de nya talen.":m.changed?"Nytt exempel. Bilden och talen har ändrats.":"Svara med siffror. Två rätt i följd ger dig ett ord till krysset.";
- q("arithClaim").textContent=done?"Fyll i kryssordet "+x.a:"";
+ q("arithNote").textContent=done?"Rätt räknat! "+ex.why+" Nu får du ett fast ord till krysset.":m.misses?"Inte riktigt. "+ex.hint:m.streak?"Rätt! Räkna nu på de nya talen.":m.changed?"Nytt exempel. Bilden och talen har ändrats.":"Svara med siffror. Två rätt i följd ger dig ett ord till krysset.";
+ q("arithClaim").textContent=done?"Fyll i "+x.a+" i krysset":"";
  q("writegrid").textContent=done?"Visa kryssordet":"Till räkneuppgiften";
 }
 q("arithForm").onsubmit=e=>{
@@ -1165,6 +1165,9 @@ st.fit=true;syncBoardControls();closeClue();
    open(list.find(n=>!solved(clues[n]))??list[0],true);
   }
  }
+ const question=params.get("uppgift");
+ const requested=clues.findIndex(x=>question===x.i+(x.d?"l":"v"));
+ if(!gameParam&&!itinerary&&requested>=0){lastClueControl=q("menu");open(requested,true)}
  const i=clues.findIndex(x=>gameParam===x.i+(x.d?"l":"v")&&window.winterGames.has(x.a));
  if(i>=0){lastClueControl=q("menu");open(i,true);q("game-start").click();}
 }

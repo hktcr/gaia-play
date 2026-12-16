@@ -52,7 +52,7 @@ const rows=[
   "i": 67,
   "title": "Första flygturen",
   "reading": "I september fotograferar Mira en citronfjäril på en tistel. En liten bit saknas i kanten på ena bakvingen. I mars får hon syn på en gul fjäril vid vedboden. På bilden hon tar syns ett nästan likadant hack.\n\nI fältboken följer hon fyra teckningar. Ur ett ägg kryper en larv som äter blad. Sedan blir den en puppa. Inuti den omvandlas kroppen. När den färdiga fjärilen kryper ut och vecklar ut vingarna har den nått det stadium som biologer kallar imago.\n\nMira trodde att alla fjärilar tillbringade vintern i det näst sista stadiet. Men under rubriken citronfjäril står det att den kan sitta gömd bland torra växter hela vintern med vingarna hopfällda. När solen värmer kan den flyga igen.",
-  "q": "Vilket av de fyra stadierna måste citronfjärilen redan ha nått när den söker vinterskydd? Använd ordet från fältboken.",
+  "q": "I vilket av de fyra stadierna tillbringar citronfjärilen vintern? Använd ordet från fältboken.",
   "why": "En citronfjäril övervintrar som imago. Vingarna är redan utvecklade när den söker skydd. Det kan vara samma individ på bilderna, men ett liknande hack räcker inte som bevis.",
   "follow": "Hur skulle Mira kunna få säkrare belägg för att hon sett samma individ två gånger?",
   "scene": "bock",
