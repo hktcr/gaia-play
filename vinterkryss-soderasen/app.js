@@ -240,6 +240,7 @@ const q=id=>document.getElementById(id);
 const narration=q("narration"), buttonListen=q("listen");
 function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label;q("arcade-listen").textContent=label;q("arcade-listen").setAttribute("aria-pressed",String(pressed));q("p-audio").textContent=label;q("p-audio").setAttribute("aria-pressed",String(pressed));q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;if(!pressed)q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
 
+const deviceVoice=x=>x.frost||(x.snow&&!x.storyClip&&!x.narrationClip);
 let frostVoice=null;
 function stopFrostVoice(){
  if(!frostVoice)return;
@@ -248,7 +249,7 @@ function stopFrostVoice(){
 function readFrost(only=false){
  if(frostVoice){stopFrostVoice();if(!only)return}
  const x=clues[st.active];
- const u=new SpeechSynthesisUtterance(only?x.q:x.reading+" "+x.q);
+ const u=new SpeechSynthesisUtterance(only?x.q:[x.storyText||x.reading,x.q||gameLead[x.a]].filter(Boolean).join(" "));
  frostVoice=u;u.lang="sv-SE";u.rate=.93;
  const voice=speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
  if(voice)u.voice=voice;
@@ -260,7 +261,7 @@ function readFrost(only=false){
 }
 window.addEventListener("winter-arcade-open",stopFrostVoice);
 buttonListen.addEventListener("click",async()=>{
- if(clues[st.active].frost)return readFrost();
+ if(deviceVoice(clues[st.active]))return readFrost();
  if(!narration.paused){ narration.pause();audioState("Fortsätt","Pausad");return }
  const requested=narration.getAttribute("src");
  try {if(!await window.winterAudio.playVoice(narration,requested))return; if(narration.getAttribute("src")===requested&&!narration.paused)audioState("Pausa",gates.has(clues[st.active])?"Spelar upp berättelsen":"Spelar upp berättelsen och frågan",true)}
@@ -792,8 +793,8 @@ function open(i,scroll=false){
     if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
     audioState("Lyssna","");
   }
-  q("play").hidden=buttonListen.hidden=!track&&!(x.frost&&window.speechSynthesis);
-  q("noaudio").hidden=q("noaudio-dialog").hidden=!!track||!!(x.frost&&window.speechSynthesis);
+  q("play").hidden=buttonListen.hidden=!track&&!(deviceVoice(x)&&window.speechSynthesis);
+  q("noaudio").hidden=q("noaudio-dialog").hidden=!!track||!!(deviceVoice(x)&&window.speechSynthesis);
  const media=q("sceneimg").parentElement;
  if(media.dataset.index!==String(i)){q("sceneimg").src=photo(i);media.dataset.index=String(i);media.dataset.scene=x.scene;media.classList.remove("playing")}
  q("preview").src=photo(i);q("preview").style.objectPosition=i===30?"75% 22%":"50% 50%";q("preview").alt=altFor(i);q("sceneimg").alt=altFor(i);q("panel").dataset.scene=x.scene;q("motion").hidden=false;
@@ -1031,7 +1032,7 @@ q("random").onclick=()=>{
  const pool=routeWords().filter(i=>!solved(clues[i]));
  if(pool.length)open(pool[Math.floor(Math.random()*pool.length)],true);
 };
-window.addEventListener("winter-arcade-open",()=>{narration.pause();audioState("Lyssna","");});
+window.addEventListener("winter-arcade-open",()=>{stopFrostVoice();narration.pause();audioState("Lyssna","");});
 function renderText(x){
  const task=gates.has(x);
  q("readingtext").textContent=task?x.storyText:x.reading;
@@ -1049,13 +1050,13 @@ function renderText(x){
  q("constraint").hidden=!x.constraint||x.a!=="MILDVÄDER";
  q("constraint").textContent=x.constraint||"";
 }
-q("onlyq").onclick=()=>{if(clues[st.active].frost)return readFrost(true);
+q("onlyq").onclick=()=>{if(deviceVoice(clues[st.active]))return readFrost(true);
  if(gates.has(clues[st.active]))return;
  q("restart").hidden=q("speed").hidden=false;
  const x=clues[st.active];narration.currentTime=x.questionAt;
  if(narration.paused)buttonListen.click();
 };
-q("play").onclick=()=>{if(clues[st.active].frost)return readFrost();if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
+q("play").onclick=()=>{if(deviceVoice(clues[st.active]))return readFrost();if(!narration.getAttribute("src"))return;q("restart").hidden=q("speed").hidden=false;buttonListen.click()};
 q("arcade").addEventListener("close",()=>{if(!q("arcade").open)narration.pause()});
 q("arcade-listen").onclick=q("p-audio").onclick=()=>q("play").click();
 q("puzzle").addEventListener("close",()=>{if(!q("puzzle").open&&!narration.paused){narration.pause();audioState("Fortsätt","Pausad");}});
