@@ -267,12 +267,13 @@ const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖ�
 try {
  const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
- const oldCoords=(i)=>{if([0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
+ const oldCoords=(i)=>{if(!DATA.r13_positions[i]||[0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
    st.route="";st.filter="";
    st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
+   for(const i of [65,66])if([1,2,3].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
    if(old.birdRevision===33){
      for(const i of [0,19])if([1,2].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
    }else if(newest){
@@ -385,9 +386,11 @@ if(st.arcadeVersion!==24){
 const won=x=>st.games[x.a]===true;
 const known=x=>won(x)||solved(x);
 const threeStages=x=>["NÖTFÖRRÅD","STRÖMMANDE","NÖTKÄRNA"].includes(x.a);
-const blocked=x=>threeStages(x)?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
-const gateMessage=x=>threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const blocked=x=>threeStages(x)||x.snow?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
+const gateMessage=x=>x.snow?gameLead[x.a]:threeStages(x)?"Klara alla tre banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
 const gameLead={
+ BYTESDJUR:"Samla frön och återvänd till boet på alla fyra banorna.",
+ HÖRSEL:"Lyssna, sikta och fånga tre sorkar.",
  ISOLERING:"Vinden har blottat en sorkgång. Lägg tillbaka snötäcket över den.",
  STRÖMMANDE:"Hjälp strömstaren att dyka efter larver och hämta luft vid ytan. Klara tre banor för att få ordet.",
  NÖTFÖRRÅD:"Hjälp ekorren att hitta nötterna och nå tallen med gul vimpel. Du får ordet efter tre banor.",
@@ -731,7 +734,7 @@ function open(i,scroll=false){
  q("linked").hidden=!x.linkTo;
  if(x.linkTo){q("linked").textContent="Gå till "+number(clues[x.linkTo-1]);q("linked").onclick=()=>open(x.linkTo-1,true);}
  hintView(x);
- window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a],i===30?st.mazeStage:st.birdStages[i],stage=>{if(threeStages(x)&&!won(x)){if(i===30)st.mazeStage=stage;else st.birdStages[i]=stage;save()}});
+ window.winterGames.show(x.a,Boolean(st.games[x.a]),(word,best)=>{if(word!==x.a||!clueOpened||st.active!==i)return;st.games[word]=true;if(best)(st.best??={})[word]=best;result("");refresh();},st.best?.[x.a],i===30?st.mazeStage:st.birdStages[i],stage=>{if((threeStages(x)||x.snow)&&!won(x)){if(i===30)st.mazeStage=stage;else st.birdStages[i]=stage;save()}});
  say(q("feedback"),"");refresh();
  if(scroll){q("question-title").focus({preventScroll:true});q("panel").scrollTop=0;}
  if(document.body.classList.contains("boardMode")&&!cells.has(document.activeElement.dataset.key))revealWord();
