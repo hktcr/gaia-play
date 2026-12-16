@@ -240,7 +240,7 @@ const q=id=>document.getElementById(id);
 const narration=q("narration"), buttonListen=q("listen");
 function audioState(label,status,pressed=false){q("listenlabel").textContent=label;q("play").textContent=label;q("arcade-listen").textContent=label;q("arcade-listen").setAttribute("aria-pressed",String(pressed));q("p-audio").textContent=label;q("p-audio").setAttribute("aria-pressed",String(pressed));q("play").setAttribute("aria-pressed",String(pressed));q("play").title=status;if(!pressed)q("time").textContent=status.startsWith("Ljudet")?status:"";q("listenstatus").textContent=status;buttonListen.setAttribute("aria-pressed",String(pressed))}
 
-const deviceVoice=x=>x.frost||(x.snow&&!x.storyClip&&!x.narrationClip);
+const deviceVoice=x=>(x.frost||x.snow)&&!x.storyClip&&!x.narrationClip;
 let frostVoice=null;
 function stopFrostVoice(){
  if(!frostVoice)return;
@@ -249,31 +249,52 @@ function stopFrostVoice(){
 function readFrost(only=false){
  if(frostVoice){stopFrostVoice();if(!only)return}
  const x=clues[st.active];
- const u=new SpeechSynthesisUtterance(only?x.q:[x.storyText||x.reading,x.q||gameLead[x.a]].filter(Boolean).join(" "));
- frostVoice=u;u.lang="sv-SE";u.rate=.93;
- const voice=speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
- if(voice)u.voice=voice;
+ const script=only?[x.q]:[x.storyText||x.reading,x.q||gameLead[x.a]];
+ const queue=script.filter(Boolean).flatMap(p=>p.split(/(?<=[.!?])\s+/u)).filter(Boolean);
  const player=new EventTarget();
- player.getAttribute=()=>x;player.play=()=>{if(frostVoice===u)speechSynthesis.speak(u)};
- function finish(failed){if(frostVoice!==u)return;frostVoice=null;player.dispatchEvent(new Event("ended"));audioState("Lyssna igen",failed?"Ljudet kräver en svensk röst på enheten.":"");}
- u.onend=()=>finish(false);u.onerror=()=>finish(true);
- audioState("Stoppa","Läser upp",true);window.winterAudio.playVoice(player,x).catch(()=>finish(true));
+ let current=null;
+ frostVoice=player;
+ player.getAttribute=()=>x;
+ player.pause=stopFrostVoice;
+ function finish(failed){
+   if(frostVoice!==player)return;
+   frostVoice=null;
+   player.dispatchEvent(new Event("ended"));
+   audioState("Lyssna igen",failed?"Ljudet kräver en svensk röst på enheten.":"");
+ }
+ function speak(){
+   if(frostVoice!==player)return;
+   if(!queue.length){finish(false);return}
+   try{
+    const u=current=new SpeechSynthesisUtterance(queue.shift());
+    u.lang="sv-SE";u.rate=.93;
+    const voice=speechSynthesis.getVoices().find(v=>/^sv/i.test(v.lang));
+    if(voice)u.voice=voice;
+    u.onend=()=>{if(current===u&&frostVoice===player){current=null;setTimeout(speak,queue.length?260:0)}};
+    u.onerror=()=>{if(current===u)finish(true)};
+    speechSynthesis.speak(u)
+   }catch{finish(true)}
+ }
+ player.play=speak;
+ audioState("Stoppa","Läser upp",true);
+ window.winterAudio.playVoice(player,x).catch(()=>finish(true));
 }
-window.addEventListener("winter-arcade-open",stopFrostVoice);
 buttonListen.addEventListener("click",async()=>{
  if(deviceVoice(clues[st.active]))return readFrost();
  if(!narration.paused){ narration.pause();audioState("Fortsätt","Pausad");return }
- const requested=narration.getAttribute("src");
+ const requested=narration.getAttribute("src");if(!requested)return;
  try {if(!await window.winterAudio.playVoice(narration,requested))return; if(narration.getAttribute("src")===requested&&!narration.paused)audioState("Pausa",gates.has(clues[st.active])?"Spelar upp berättelsen":"Spelar upp berättelsen och frågan",true)}
  catch(e){if(narration.getAttribute("src")===requested&&e?.name!=="AbortError")audioState("Lyssna","Ljudet kunde inte spelas. Frågan går fortfarande att läsa.")}
 });
 narration.addEventListener("ended",()=>audioState("Lyssna igen","Uppläsningen är slut"));
 narration.addEventListener("error",()=>audioState("Lyssna","Ljudet kunde inte hämtas."));
 
+const tryout=new URLSearchParams(location.search).get("runda")==="prov";
 const {clues,width,height}=DATA, key="vinterspor:soderasen:v5", beforeLayoutKey="vinterspor:soderasen:v4", r10Key="vinterspor:soderasen:v3", prevKey="vinterspor:soderasen:v2", legacyKey="vinterspor:soderasen:v1";
 const cells=new Map, seq=[], coords=x=>Array.from(x.a,(_,i)=>[x.r+x.d*i,x.c+(1-x.d)*i].join(":"));
 const st={birdStages:{},birdRevision:33,values:{},solved:[],math:{},active:0,filter:"",fit:false,drafts:{},numbers:{},hints:{},games:{}};
 const {routes,plates}=FIELD;
+if(tryout){routes.prov={name:"Provrunda",steps:[71,58,43,35,66],notes:[]};const brand=document.querySelector(".winter-brand h1");brand.textContent="Provrunda";q("reset").hidden=true;}
 const answers=x=>[x.a,...(x.also||[])], valid=(x,w)=>answers(x).includes(w);
 function verdict(x,cs,i){
   const best=answers(x).map(a=>[a,cs.filter((c,j)=>c&&c!==a[j]).length]).sort((a,b)=>a[1]-b[1]);
@@ -287,7 +308,7 @@ let shared=[], earned=[], returnIndex=-1;
 let clueOpened=false, lastClueControl=null;
 const letter=s=>s.normalize("NFC").toLocaleUpperCase("sv").replace(/[^A-ZÅÄÖÉÜ]/g,"");
 try {
- const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
+ const read=k=>{if(tryout)return null;try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
  const oldCoords=(i)=>{if(!DATA.r13_positions[i]||[0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
@@ -382,7 +403,7 @@ try {
 }catch{}
 st.memoryReward="LUND";st.mazeRevision=32;
 let winterPilotSnapshot=null;
-const save=()=>{if(winterPilotSnapshot)return;try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
+const save=()=>{if(tryout||winterPilotSnapshot)return;try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
 const spelling=x=>coords(x).map(k=>st.values[k]??"").join("");
 const solved=x=>st.solved.includes(clues.indexOf(x))&&valid(x,spelling(x));
 for(const [i,x] of clues.entries()) for(const [j,k] of coords(x).entries()){
@@ -728,7 +749,7 @@ function revealWord(){
  if(b.top<a.top+24||c.bottom>a.bottom)box.scrollTop+=b.top-a.top-40;
  if(b.left<a.left+22||c.right>a.right)box.scrollLeft+=b.left-a.left-38;
 }
-function reportProgress(){window.vinterProgressChanged?.(clues.filter(x=>coords(x).every(k=>Boolean(st.values[k]))).length,clues.filter(solved).length);}
+function reportProgress(){if(tryout)return;window.vinterProgressChanged?.(clues.filter(x=>coords(x).every(k=>Boolean(st.values[k]))).length,clues.filter(solved).length);}
 window.addEventListener("vinter-progress-ready",reportProgress);
 function resetPilotPresentation(){
  puzzles.clear();
@@ -789,6 +810,7 @@ function open(i,scroll=false){
   showDetail(i);
   stopFrostVoice();const track=x.storyClip||x.narrationClip||null;
   if(narration.getAttribute("src")!==track){
+    window.winterAudio.cancelIf(narration);q("time").textContent="";
     q("restart").hidden=q("speed").hidden=true;narration.pause();
     if(track)narration.setAttribute("src",track);else{narration.removeAttribute("src");narration.load();}
     audioState("Lyssna","");
@@ -836,7 +858,7 @@ q("checkall").onclick=()=>{q("overview").close();showBoard(true);
 q("scene").value=st.filter;
 q("scene").onchange=()=>{st.route="";st.filter=q("scene").value;returnIndex=-1;refresh()};
 for(const [id,d] of [["next",1],["prev",-1]])q(id).onclick=()=>{
- const order=numberOrder.map(([i])=>i).filter(i=>!st.filter||clues[i].scene===st.filter);
+ const order=st.route==="prov"?routeWords():numberOrder.map(([i])=>i).filter(i=>!st.filter||clues[i].scene===st.filter);
  const n=order.indexOf(st.active);open(order[n<0?(d>0?0:order.length-1):(n+d+order.length)%order.length],true);
 };
 function closeClue(focus=false){stopFrostVoice();
@@ -1032,7 +1054,7 @@ q("random").onclick=()=>{
  const pool=routeWords().filter(i=>!solved(clues[i]));
  if(pool.length)open(pool[Math.floor(Math.random()*pool.length)],true);
 };
-window.addEventListener("winter-arcade-open",()=>{stopFrostVoice();narration.pause();audioState("Lyssna","");});
+window.addEventListener("winter-arcade-open",()=>{stopFrostVoice();window.winterAudio.cancelIf(narration);narration.pause();audioState("Lyssna","");});
 function renderText(x){
  const task=gates.has(x);
  q("readingtext").textContent=task?x.storyText:x.reading;
@@ -1047,7 +1069,7 @@ function renderText(x){
  q("media-question").textContent=q("question").textContent;
  q("onlyq").hidden=task||q("play").hidden;
  q("play").title=task?"Lyssna på berättelsen":"Lyssna på berättelsen och frågan";
- q("constraint").hidden=!x.constraint||x.a!=="MILDVÄDER";
+ q("constraint").hidden=!x.constraint||!["MILDVÄDER","KONDENSATION"].includes(x.a);
  q("constraint").textContent=x.constraint||"";
 }
 q("onlyq").onclick=()=>{if(deviceVoice(clues[st.active]))return readFrost(true);
@@ -1086,7 +1108,7 @@ function plan(){
  const keys=coords(cur),touch=i=>coords(clues[i]).some(k=>keys.includes(k));
  const others=all.filter(i=>i!==st.active&&!solved(clues[i])&&!inRoute(i));
  const local=pool.find(touch);
- const next=route?pool[0]:local??pool[0], side=others.find(touch);
+ const next=route?(pool.find(i=>dir.indexOf(i)>dir.indexOf(st.active))??pool[0]):local??pool[0], side=others.find(touch);
  const home=route?.name??scenes[st.filter]?.[0],back=!inRoute(st.active);
  const resume=returnIndex>=0&&inRoute(returnIndex)&&!solved(clues[returnIndex])?returnIndex:next;
  const target=back?resume:next;
@@ -1098,8 +1120,8 @@ function navState(cur){
  const {target,side,label,home,dir,route,back,begin,complete}=plan(),n=dir.filter(i=>solved(clues[i])).length;
  const detail=home?home+" · "+n+" av "+dir.length:"";
  q("stageLabel").hidden=!home;q("stageLabel").textContent=back?"Utflykt från "+home:detail;
- q("question-meta").title=route?"Pilarna följer nummerordningen.":"";
- q("question-meta").classList.toggle("route-numbers",!!route);
+ q("question-meta").title=st.route==="prov"?"Pilarna följer provrundan.":route?"Pilarna följer nummerordningen.":"";
+ q("question-meta").classList.toggle("route-numbers",!!route&&st.route!=="prov");
  
  q("nextopen").disabled=complete&&!home;
  document.body.classList.toggle("on-trail",!!home);
@@ -1110,8 +1132,9 @@ function navState(cur){
  q("cross").textContent="Tillbaka till krysset";
 
  q("detour").hidden=solved(cur)||side==null||back||!!route||gates.has(cur);
- if(st.route==="vinterliv"&&!back){q("detour").hidden=false;q("detour").textContent=complete?"Rundan klar · avsluta":"Nästa i rundan"}else if(!q("detour").hidden)q("detour").textContent="Korsande ord · "+scenes[clues[side].scene][0]+" ↗";
+ if((st.route==="vinterliv"||st.route==="prov")&&!back){q("detour").hidden=false;q("detour").textContent=complete?"Rundan klar · avsluta":"Nästa i rundan"}else if(!q("detour").hidden)q("detour").textContent="Korsande ord · "+scenes[clues[side].scene][0]+" ↗";
  q("leave").hidden=solved(cur)||!home;
+ if(tryout){q("leave").hidden=false;q("leave").textContent="Öppna vanliga krysset";q("stageLabel").hidden=false;q("stageLabel").textContent=(st.route==="prov"?detail:"Provrunda")+" · Svaren sparas inte";if(st.route==="prov"&&!back){q("detour").hidden=complete||target==null;q("detour").textContent=solved(cur)?"Nästa i rundan":"Hoppa över så länge";if(complete)q("stageLabel").textContent="Provrundan är klar! Vilken uppgift var svårast att förstå?"}}
  q("bridge").textContent=route&&!back&&!complete&&dir[dir.indexOf(st.active)+1]===target?route.notes[dir.indexOf(st.active)]||"":"";
  q("random").disabled=complete;
  if(home)q("field-greeting").textContent=detail;else greeting();
@@ -1125,11 +1148,11 @@ function leave(){
  st.filter="";st.route="";returnIndex=-1;q("scene").value="";refresh();
 }
 
-q("leave").onclick=()=>{leave();closeClue(true)};
-q("detour").onclick=()=>{if(st.route==="vinterliv"&&!plan().back){if(plan().complete){leave();closeClue(true)}else q("nextopen").click();return}const {side}=plan();if(side!=null){returnIndex=st.active;open(side,true)}};
+q("leave").onclick=()=>{if(tryout){location.assign(location.pathname);return}leave();closeClue(true)};
+q("detour").onclick=()=>{if((st.route==="vinterliv"||st.route==="prov")&&!plan().back){if(plan().complete){leave();closeClue(true)}else q("nextopen").click();return}const {side}=plan();if(side!=null){returnIndex=st.active;open(side,true)}};
 q("cross").onclick=()=>{returnIndex=-1;closeClue(true)};
 q("nextopen").onclick=()=>{
- const {begin,target,home,complete}=plan();if(home&&complete){leave();return}
+ const {begin,target,home,complete}=plan();if(home&&complete){if(tryout){location.assign(location.pathname);return}leave();return}
  lastClueControl=q("nextopen");
 
  const i=clueOpened?target??begin:home?begin:!q("progress").value?begin:target??begin;
@@ -1159,7 +1182,7 @@ st.fit=true;syncBoardControls();closeClue();
 // Optional direct links open the briefing. There is no timer until the player starts.
 {
  const params=new URLSearchParams(location.search),gameParam=params.get("spel"),itinerary=params.get("runda");
- if(itinerary==="vinterliv"||itinerary==="klurigheter"||itinerary==="arkad"){
+ if(tryout||itinerary==="vinterliv"||itinerary==="klurigheter"||itinerary==="arkad"){
   st.route=itinerary;st.filter="";q("scene").value="";
   if(!gameParam){
    const list=routeWords();lastClueControl=q("menu");

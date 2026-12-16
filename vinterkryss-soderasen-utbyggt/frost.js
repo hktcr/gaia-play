@@ -30,7 +30,7 @@ const rows=[
   "crosses": 1,
   "i": 66,
   "title": "Peppar på snön",
-  "reading": "Någon har spillt svartpeppar vid skidspåret. Du böjer dig ner. Ett korn försvinner, sedan ett till. I luppen ser du sex ben och två antenner. Under magen på den lilla hoppstjärten ligger något hopvikt.",
+  "reading": "Vid skidspåret ser det ut som om någon har spillt svartpeppar. Du böjer dig ner. Ett korn försvinner, sedan ett till. I luppen ser du sex ben och två antenner. Under magen på den lilla hoppstjärten ligger något hopvikt.",
   "q": "Ta dig över snökristallerna på tre banor. Räkna med vinden.",
   "why": "Hos den här hoppstjärten slår en tvågrenad hoppgaffel mot underlaget. Kraften från underlaget skjuter iväg djuret. I spelet får du styra sprången mycket mer exakt än djuret kan.",
   "follow": "Hur kan djuret lyfta utan vingar?",
@@ -101,7 +101,7 @@ const rows=[
   "crosses": 2,
   "i": 69,
   "title": "Ett andetag utan luft",
-  "reading": "Vid kanten av en isfri bäckfåra ser du en vanlig groda på botten. Den rör sig knappt. Du väntar på att den ska gå upp och hämta luft, men den ligger kvar.\n\nTidigare på dagen släppte ni en droppe blå färg i ett glas vatten. När ni rörde med en sked förde strömmen med sig färgen. I ett annat glas stod vattnet stilla. Även där spreds färgen långsamt. Läraren kallade spridningen genom molekylernas slumpmässiga rörelser för diffusion.\n\nTillbaka vid bäcken tänker du på grodans tunna, fuktiga hud. I vattnet utanför finns mer löst syre än i blodet som kommer till huden. Syremolekyler passerar åt båda hållen, men fler tar sig in än ut.",
+  "reading": "Vid kanten av en isfri bäckfåra ser du en vanlig groda på botten. Den rör sig knappt. Du väntar på att den ska gå upp och hämta luft, men den ligger kvar.\n\nTidigare på dagen släppte ni en droppe blå färg i ett glas vatten. När ni rörde med en sked förde strömmen med sig färgen. I ett annat glas stod vattnet stilla. Även där spreds färgen långsamt. Läraren kallade spridningen genom molekylernas slumpmässiga rörelser för diffusion.\n\nTillbaka vid bäcken tänker du på grodans tunna, fuktiga hud. Halten av löst syre är högre i vattnet utanför än i blodet som kommer till huden. Syremolekyler passerar åt båda hållen, men fler tar sig in än ut.",
   "q": "Vilken process från glasförsöket förklarar hur syret passerar genom huden, även där vattnet intill grodan är stilla?",
   "why": "Genom diffusion kan syre passera grodans fuktiga hud. I kallt vatten behöver grodan mindre syre än när den är varm och aktiv.",
   "follow": "Vad händer med nettotransporten om koncentrationen blir lika på båda sidor?",
@@ -270,6 +270,8 @@ for(const [j,x] of rows.entries()){
  const play=!x.hints.length;
  if(play){games[x.a]={name:x.title};lead[x.a]=x.q;x.storyText=x.reading;}
  refs[x.ref]=x.source;
+ const id=68+j,starts={"68":0,"69":0,"70":55.78,"71":45.45,"72":51.97,"74":0};
+ if(id in starts){x[play?"storyClip":"narrationClip"]="assets/r41/"+id+".mp3";x.questionAt=starts[id]}
  DATA.clues.push({...x,img:picture(j),frost:true,snow:play,kind:play?"Spel":"Biologi"});
  DATA.crossings+=x.crosses;
 }
