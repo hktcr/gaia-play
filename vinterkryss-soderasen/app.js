@@ -316,11 +316,11 @@ try {
    st.route="";st.filter="";st.rewardRevision=old.rewardRevision;
    st.revised45=old.revised45;st.math=old.math&&typeof old.math==="object"?old.math:{};st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
-   st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
+   st.mazeStage=[1,2,3].includes(old.mazeStage)?old.mazeStage:0;
    if([1,2,3,4].includes(old.birdStages?.[67]))st.birdStages[67]=old.birdStages[67];
    for(const i of [65,66,68,69,74])if([1,2,3].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
    if(old.birdRevision===33){
-     for(const i of [0,19])if([1,2].includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
+     for(const i of [0,19])if((i===0?[1,2,3,4]:[1,2]).includes(old.birdStages?.[i]))st.birdStages[i]=old.birdStages[i];
    }else if(newest){
      // Move 32 across, retaining the shared O in 20 down and any checked T in 11 down.
      for(let j=0;j<3;j++){
@@ -569,7 +569,7 @@ function paintGate(x){
  q("backgrid").hidden=closed;
  q("writegrid").textContent=closed?(puzzles.has(x.a)?"Till klurigheten":"Till spelet"):solved(x)?"Se svar":"Skriv svar";
  if(!gates.has(x))return;
- q("game-intro").textContent=solved(x)?"Ordet är löst.":won(x)?"Uppdraget är klart!":gameLead[x.a];
+ q("game-intro").textContent=gameLead[x.a];
 }
 for(const [x] of gates){
  const b=document.createElement("button");b.type="button";b.textContent=x.i+(x.d?" ↓ ":" → ")+window.winterGames.name(x.a);

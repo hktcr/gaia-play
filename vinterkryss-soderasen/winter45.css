@@ -58,3 +58,11 @@
 .lane i:before{content:"";display:block;position:absolute;inset:7% 21% 7% 16%;background:linear-gradient(90deg,#183849 20%,#c9ddd7 21% 70%,#173842 72%);border-radius:12% 30% 30% 12%}
 .ot{position:absolute;width:8.3%;height:10%;transform:translate(-50%,50%);background:center/cover url(assets/r45/e0.jpg);border-radius:45%;box-shadow:0 0 0 3px #ffe195,0 3px 8px #152824}
 @media(max-width:760px) and (orientation:portrait){.jbody{grid-template-columns:1fr;gap:10px}#journey section{height:38dvh;min-height:245px}#journey aside{gap:7px}#journey h2{font-size:18px}#journey .exit{font-size:14px;padding:8px}.jcontrols{grid-template-columns:1fr 1fr}#boardtools button{width:36px;height:36px}#boardtools{top:4px;right:4px}}
+#journey .wing{width:clamp(28px,4.1vw,52px);background:none;overflow:visible;filter:drop-shadow(0 0 3px #fff);translate:-50% 50%}
+.spruce{position:absolute;bottom:9%;left:-4%;width:23%;height:75%}
+.gust45{position:absolute;bottom:30%;width:100%;height:15%;background:#14527438;color:#154760;display:grid;place-items:center;font:bold clamp(15px,2.4vw,30px) system-ui;letter-spacing:.15em;border-block:1px dashed #29566b}
+#journey .ot{height:10%;width:8.2%;border-radius:50%;background:none;box-shadow:none;filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 2px #ffe590)}
+#journey .measure{padding:4px;font-size:clamp(12px,1.5vw,17px);line-height:1.2}
+#journey .jgoal{bottom:9%;line-height:1;font-size:clamp(34px,5vw,56px)}
+#journey .windhud{font-size:clamp(13px,1.6vw,19px);padding:6px 12px}
+@media(max-width:600px){#journey header{gap:5px 15px}#journey .exit{font-size:14px;min-height:36px;padding:7px 10px}#journey aside p{margin:.3em 0}#journey .jcontrols{gap:5px}}

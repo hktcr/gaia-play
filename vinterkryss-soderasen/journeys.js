@@ -19,7 +19,7 @@
  }
  function start(){
   cancel();over=false;pad.replaceChildren();stage.replaceChildren();message('');dlg.scrollTop=0;
-  $('#jround').textContent='Bana '+(level+1)+' av 3';stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
+  $('#jname').textContent=games[key][0];$('#jround').textContent='Bana '+(level+1)+' av 3';stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
   [wind,river,bills,nest,branch][names.indexOf(key)]()
  }
  function tick(frame){let last=0;const next=t=>{const dt=last?Math.min(.045,(t-last)/1000):0;last=t;if(!dlg.open)return;anim=requestAnimationFrame(next);if(!document.hidden)frame(dt)};anim=requestAnimationFrame(next)}
@@ -28,7 +28,9 @@
   let t=0,h=0,d=0,high=true,seed=false,speed=0,tilt=0;
   const goal=[17,23,26][level],gust=x=>3.8+2.7*Math.sin(x*1.1)+level*.6*Math.sin(x*2.3);
   $('aside p').textContent='Nå minst '+goal+' meter. Välj starthöjd och följ vindmätaren. I modellen kan du styra vingen. En öppen vinge bromsar fallet. Fäll in den när du vill falla snabbare.';
-  scene('<div class="pine">▲<br>▲<br>▲</div><div class="wing">◒</div><div class="windhud"></div><div class="jgoal" style="left:'+ (10+goal*1.65)+'%">⚑</div><div class="measure"></div>');
+  stage.style.backgroundImage='url('+img('i3')+')';
+  const spruce='<svg class="spruce" viewBox="0 0 120 300" preserveAspectRatio="none" aria-hidden="true"><path stroke="#76533c" stroke-width="9" d="M56 26v274"/>'+[5,4,3,2,1,0].map(i=>'<g transform="translate(56 '+(8+i*32)+') scale('+(0.4+.12*i)+')"><path fill="#1e4847" d="M0 -6Q-16 42 -55 90L-21 82L-35 97L0 85L27 96L19 82L60 91Q14 42 0-6"/><path fill="#397061" d="M0 -6Q-9 29 -47 77L-20 68L-25 80L0 67Z"/><path fill="#ecf6f8" d="M0 -6Q-8 22 -33 54L-8 40L0 47L8 42L31 55Q9 27 0 -6"/></g>').join('')+'</svg>';
+  scene(spruce+(level?'<div class="gust45">←　←　←　←　←</div>':'')+'<svg viewBox="0 0 64 64" class="wing" aria-hidden="true"><path d="M13 54Q12 9 59 4C62 35 36 55 13 54Z" fill="#f3cf7b" stroke="#854527" stroke-width="2.8"/><path d="M14 50Q30 23 59 4M17 48Q42 33 56 12M16 49Q23 18 53 7" stroke="#af7641" stroke-width="1.4" fill="none"/><path fill="#56362b" stroke="#f9de98" d="M24 39C34 50 17 66 7 57Q0 43 24 39Z"/></svg><div class="windhud"></div><div class="jgoal" style="left:'+ (10+goal*1.65)+'%">⚑</div><div class="measure"></div>');
   const wing=$('.wing'),hud=$('.windhud');
   const choice=button('Hög kotte · 12 m',()=>{high=!high;choice.textContent=high?'Hög kotte · 12 m':'Låg kotte · 8 m'});
   const launch=button('Släpp fröet',()=>{if(!seed){seed=true;choice.disabled=true;launch.textContent='Fäll in vingen';message("Tryck igen för att växla mellan öppen och infälld vinge.")}else{tilt=1-tilt;launch.textContent=tilt?'Öppna vingen':'Fäll in vingen'}});
@@ -39,7 +41,7 @@
    wing.style.left=10+d*1.65+'%';wing.style.bottom=10+h*5+'%';wing.style.transform='rotate('+(seed?t*310:0)+'deg) scaleX('+(tilt?.45:1)+')';
    hud.textContent=(speed<0?'← Motvind ':'→ Medvind ')+Math.abs(speed).toFixed(1)+' m/s · '+d.toFixed(1)+' m';
    $('.measure').textContent='Marken     ·     '+Math.max(0,h).toFixed(1)+' m kvar till landning';
-   if(level&&!seed)message("Motvind mellan 7 och 4 meters höjd. Försök passera snabbt.");
+   if(level&&!seed&&!note.textContent)message("Motvind mellan 7 och 4 meters höjd. Försök passera snabbt.");
    if(h<=0)finish(d>=goal,'Du nådde '+d.toFixed(1)+' m. '+(d<goal?'Prova en hög kotte och öppna vingen i medvind.':'Ett långsamt fall i medvind ger lång spridning.'))
   })
  }
@@ -54,7 +56,7 @@
    row.className='lane';
    for(let j=0;j<2;j++){const car=document.createElement('i');row.append(car);car.style.backgroundColor=['#aa4939','#f2c163','#48849a'][(i+j)%3];rows.push({i,car,offset:(i*3+j*7)%14,v:(i%2===0?-1:1)*(1.6+.48*level+.24*(i%4))})}
   }
-  let ot=document.createElement('div');ot.className='ot';road.append(ot);
+  let ot=document.createElement('div');ot.className='ot';ot.innerHTML='<svg viewBox="0 0 64 82" height="100%" width="100%" aria-hidden="true"><g fill="#764329" stroke="#432b23" stroke-width="2.3"><path d="M22 25Q10 10 8 20L16 35L12 55L19 56L25 50Q40 63 18 79Q44 75 40 52L52 57L48 33Q63 12 51 17L43 24Q32 15 22 25Z"/><ellipse cx="32" cy="18" rx="18" ry="15"/><circle cx="15" cy="19" r="4"/><circle cx="49" cy="19" r="4"/></g><path d="M24 36Q19 47 33 50Q43 47 40 32" fill="#935937"/><g fill="#261e1e"><ellipse cx="32" cy="10" rx="10" ry="6" fill="#edce99"/><ellipse cx="32" cy="6" rx="5" ry="3"/><circle cx="23" cy="15" r="3"/><circle cx="41" cy="15" r="3"/></g><path d="M26 9L9 4M26 11L8 10M38 9L55 4M38 11L56 10" stroke="#f6eada" fill="none"/></svg>';road.append(ot);
   function place(){ot.style.left=(x+.5)*100/11+'%';ot.style.bottom=(y+.5)*100/(top+1)+'%';ot.style.opacity=shield>0?.6:1}
   function draw(){
    place();for(const {i,car,offset,v} of rows){

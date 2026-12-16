@@ -6,15 +6,18 @@
  const elapsed=()=>position+context.currentTime-began;
  const musicTime=()=>{const t=elapsed();return t<buffer.duration?t:loopStart+(t-loopStart)%(buffer.duration-loopStart)};
  let context,gain,reading=null,running=null,buffer=null,musicWanted=false,position=0,began=0,generation=0,staged=null,requestedAt=0;
- let theme=0,mix=0;
+ let theme=0,mix=0,pending=-1;
  const selected=()=>Math.min(3,Math.floor(Number(q("progress").value)/20));
  async function loadTheme(n){
   const get=async url=>{const response=await fetch(url);if(!response.ok)throw Error();return response.arrayBuffer()};
   return context.decodeAudioData(n===0?await get(src):await new Blob(await Promise.all(["aa","ab"].map(s=>get("assets/r45/part"+(n-1)+s)))).arrayBuffer());
  }
  async function crossfade(){
-  const n=selected(),token=++mix;
-  if(!musicWanted||!running||n===theme)return;
+  const n=selected();
+  if(!musicWanted||!running||pending===n)return;
+  const token=++mix;pending=-1;
+  if(n===theme)return;
+  pending=n;
   try{
    const b=await loadTheme(n);
    if(token!==mix||!musicWanted||!running)return;
@@ -23,7 +26,7 @@
    out.level.gain.linearRampToValueAtTime(0,now+5);out.stop(now+5.05);
    out.onended=()=>{out.disconnect();out.level.disconnect()};
    buffer=b;theme=n;running=null;position=0;resumeMusic(true);
-  }catch{btn.title="Den tidigare melodin fortsätter tills nästa musikstycke är laddat."}
+  }catch{btn.title="Den tidigare melodin fortsätter tills nästa musikstycke är laddat."}finally{if(token===mix)pending=-1}
  }
  new MutationObserver(crossfade).observe(q('progress'),{attributes:true,attributeFilter:['value']});
  const installed=new WeakSet();
@@ -43,7 +46,7 @@
   if(!musicWanted||!buffer||running)return;const loop=context.createBufferSource();
   loop.buffer=buffer;loop.loop=true;loop.loopStart=theme?0:loopStart;loop.level=context.createGain();loop.connect(loop.level);loop.level.connect(gain);
   if(blend){loop.level.gain.setValueAtTime(0,context.currentTime);loop.level.gain.linearRampToValueAtTime(1,context.currentTime+5)}
-  const offset=position<loopStart?position:loopStart+(position-loopStart)%(buffer.duration-loopStart);
+  const offset=theme?position%buffer.duration:position<loopStart?position:loopStart+(position-loopStart)%(buffer.duration-loopStart);
   began=context.currentTime;loop.start(began,offset);running=[loop];
  }
  function settle(){
