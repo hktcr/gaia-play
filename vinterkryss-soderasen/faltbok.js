@@ -3,14 +3,14 @@
 const Faltbok=(()=>{
  const guides=new Map();
  function guide(word,prompt,...entries){guides.set(word,{prompt,examples:entries})}
- guide("ÖGONSTRECK","Vilken fågel liknar din teckning? Välj en bild för att se vad mönstret heter.",
-  ["Koltrast","Ögonring","Den gula ringen följer ögats kant hela varvet runt. Var skulle strecket i din teckning fortsätta?","Svart huvud med en smal gul ring runt ögat."],
+ guide("ÖGONSTRECK","Vilken fågel har ett svart band genom ögat? Välj en bild för att se vad mönstret heter.",
+  ["Koltrast","Ögonring","Den gula ringen följer ögats kant hela varvet runt. Leta efter ett band som fortsätter bakåt mot nacken.","Svart huvud med en smal gul ring runt ögat."],
   ["Nötväcka","Ögonstreck","Det svarta bandet börjar vid näbben, går genom ögat och fortsätter mot nacken. Jämför med det ljusa bandet hos rödvingetrasten.","Blågrå hjässa. Ett svart band går från näbben genom ögat och bakåt."],
-  ["Rödvingetrast","Ögonbrynsstreck","Det ljusa bandet går ovanför ögat, på samma ställe som i din kompis teckning. Var går det mörka bandet hos fågeln i mitten?","Brunt huvud med ett brett ljust band ovanför ögat."]);
+  ["Rödvingetrast","Ögonbrynsstreck","Det ljusa bandet går ovanför ögat. Jämför med det mörka bandet hos fågeln i mitten.","Brunt huvud med ett brett ljust band ovanför ögat."]);
  guide("BOK","Vilka två kännetecken ser du på samma träd?",
   ["Grov bark och knoppar i grupp","Ek","På äldre ekar är barken ofta grov. Flera knoppar sitter tätt tillsammans längst ut på kvisten."],
   ["Slät bark och smala spetsar","Bok","En grå, slät stam och långa, spetsiga knoppar är typiska för det här trädet."]);
- guide("KNOPPFJÄLL","Vilken del av knoppen ligger som takpannor?",
+ guide("KNOPPFJÄLL","Vilken del av knoppen består av överlappande lager?",
   ["Det bruna skyddet","Knoppfjäll","De här delarna ligger omlott kring knoppen. Följ en ljus kant tills den försvinner under nästa del."],
   ["De små bladen inuti","Bladanlag","De kan växa ut till blad på våren. Vilka delar måste öppna sig först?"]);
  guide("LÅGA","Vilken stam skulle du markera på kartan där mossan växer?",
