@@ -2,7 +2,7 @@
 const Burrows=(()=>{
  // Odd coordinates between junctions are plugs of soil. The original passages always stay open.
  const levels=[
- ["Första spåren","Samla alla daggmaskar och återvänd till boet. Den röda rivalen följer efter dig.",[
+ ["Första spåren","Samla maskarna, undvik den röda rivalen och ta dig hem.",[
  "....#......",
  ".##.#.###.#",
  ".w..+...w..",
@@ -10,32 +10,32 @@ const Burrows=(()=>{
  "...w..+....",
  ".####.###.w",
  "B.....#...."]],
- ["Under rötterna","Gräv genom gul jord för att ta en genväg. När jorden blir blå är den för hård.",[
- "....+...#...w",
- ".##.###.#.##.",
- ".w..#...+....",
- "#.#.#.#####.#",
- "..#...w.....w",
- ".###.##.###.#",
- ".w...+..#...B"]],
+ ["Under rötterna","Hinner du öppna båda sidogångarna? Vägen genom mitten är alltid öppen.",[
+ ".w....#....w.",
+ ".####.#.####.",
+ "....#...#....",
+ "###+##.##+###",
+ "..w.....#..w.",
+ ".####.#.####.",
+ "......#.....B"]],
  ["Två revir","Den orange rivalen försöker genskjuta dig. Byt håll vid nästa korsning.",[
  "...w....#.w..",
  ".##.###.#.##.",
- ".#..+...#..w.",
- ".#.##.####.#.",
+ ".#..#...+..w.",
+ ".#.##.#+##.#.",
  "..w.#..B...#.",
  "###.#.####.#.",
- "....+....#...",
+ "....#....#...",
  ".####.##.###.",
  ".w....#..+..w"]],
  ["Köldknäppen","Kylan går djupare. Välj vilka genvägar du vill hinna öppna först.",[
- ".w..#.....+..w.",
+ ".w..+.....#..w.",
  ".##.#.###.###.#",
  "...w..#...#....",
- "##.##.#.###.##.",
+ "+#.##.#.###.##.",
  "...#..+..w..#..",
  ".###.#####.##.#",
- "....w..#...+..w",
+ "....w..#...#..w",
  ".##.##.#.####..",
  "B..#...w......#"]],
  ["Djupfryst","Tre rivaler rör sig i gångarna. Den lila vaktar maskarna. Hitta en väg runt den.",[
@@ -43,8 +43,8 @@ const Burrows=(()=>{
  ".##.#.#.#.###..",
  ".#..#...#...#..",
  ".#.####.###.#.#",
- "w..+..#B..#..w.",
- "##.##.###.###..",
+ "w..#..#B..#..w.",
+ "##.##.#+#.###..",
  "...#.w.w..+....",
  ".###.#.##.####.",
  ".w...#....#..w."]]
@@ -66,7 +66,8 @@ const Burrows=(()=>{
   }
   return s
  }
- const frost=s=>Math.min([1.7,3.8,4.7,6.6,7.7][s.level],Math.max(0,s.t-4)*[.065,.115,.14,.18,.22][s.level]);
+ // Seconds are compressed. A thawed shortcut can be opened until the frost reaches its centre.
+ const frost=s=>Math.min(s.h,Math.max(0,s.t-[3,2,2,4,2.5][s.level])*[.33,.43,.50,.55,.60][s.level]);
  const cold=(s,i)=>Math.floor(i/s.w)+.5<frost(s);
  function neighbor(s,i,d){
   const [dx,dy]=dirs[d],x=i%s.w+dx,y=Math.floor(i/s.w)+dy;
@@ -84,20 +85,41 @@ const Burrows=(()=>{
   }
   return []
  }
+ function alertPlayer(s,message,delay=2.4){
+  s.notice=message;s.messageUntil=s.t+delay
+ }
+ // Plan from the next junction, on existing paths only. Recheck the soil on arrival.
+ function nearest(s){
+  let best=null;
+  for(const i of s.soil){
+   if(cold(s,i))continue;
+   const r=path(s,s.hero.to,i,true);
+   if(r.length&&(!best||r.length<best.length))best=r
+  }
+  return best?.at(-1)??-1
+ }
+ function dig(s){
+  if(s.done)return;
+  const i=nearest(s);
+  if(i<0){alertPlayer(s,s.soil.size?"Marken har frusit. Följ de öppna gångarna.":"Alla genvägar är öppna.");return}
+  aim(s,i)
+ }
  function aim(s,i){
   if(s.done)return;
-  if(s.soil.has(i)&&cold(s,i)){s.notice="Marken har frusit här. Välj en annan väg.";return}
+  if(s.soil.has(i)&&cold(s,i)){alertPlayer(s,"Här har vattnet i jorden frusit. Välj en öppen gång.");return}
   const route=path(s,s.hero.to,i,true);
   if(!route.length&&i!==s.hero.to)return;
   s.queued=s.auto=null;s.route=route;s.notice="";
-  if(route.length)s.active=true
+  if(route.length)s.active=true;
+  if(s.soil.has(i))alertPlayer(s,"På väg till den gula jorden. Hinner du fram innan vattnet fryser?",route.length*.28+.4)
  }
  function turn(s,d){
   if(!dirs[d]||s.done)return;
   s.route=[];s.queued=d;s.notice="";
   const a=s.hero;
   if(a.to!==a.i&&neighbor(s,a.to,d)===a.i){[a.i,a.to]=[a.to,a.i];a.dir=s.auto=d;s.queued=null}
-  if(clear(s,neighbor(s,a.to,d))||s.soil.has(neighbor(s,a.to,d)))s.active=true
+  if(clear(s,neighbor(s,a.to,d)))s.active=true;
+  else if(a.i===a.to&&s.soil.has(neighbor(s,a.to,d)))aim(s,neighbor(s,a.to,d))
  }
  function stepHero(s){
   const a=s.hero;
@@ -112,8 +134,8 @@ const Burrows=(()=>{
    if(next<0&&s.auto){const i=neighbor(s,a.i,s.auto);if(clear(s,i))next=i;else s.auto=null}
   }
   if(s.soil.has(next)){
-   if(cold(s,next)){s.notice="Frusen jord. Följ en öppen gång.";s.auto=null;s.route=[];return}
-   s.soil.delete(next);s.dug++;s.notice="Ny genväg!";s.messageUntil=s.t+1.6
+   if(cold(s,next)){alertPlayer(s,"För sent! Vattnet har frusit här. Ta en omväg.");s.auto=null;s.route=[];return}
+   s.soil.delete(next);s.dug++;alertPlayer(s,"Ny genväg! Gången förblir öppen när jorden fryser.")
   }
   if(clear(s,next)){a.dir=keys.find(d=>neighbor(s,a.i,d)===next);a.to=next}
  }
@@ -137,7 +159,13 @@ const Burrows=(()=>{
  }
  function tick(s,dt){
   if(!s.active||s.done)return;
-  s.t+=dt;s.shield=Math.max(0,s.shield-dt);
+  const before=frost(s);
+  s.t+=dt;
+  for(const i of s.soil)if(Math.floor(i/s.w)+.5>=before&&cold(s,i)){
+   if(!s.notice)alertPlayer(s,"Jorden vid snöflingan har frusit. Välj en annan väg.",2);
+   break
+  }
+  s.shield=Math.max(0,s.shield-dt);
   if(s.messageUntil&&s.t>s.messageUntil){s.notice="";s.messageUntil=0}
   stepHero(s);const a=s.hero;
   move(s,a,3.85,dt);
@@ -154,7 +182,7 @@ const Burrows=(()=>{
    }
   }
  }
- return {levels,make,dirs,clear,neighbor,path,turn,aim,tick,frost,cold}
+ return {levels,make,dirs,clear,neighbor,path,turn,aim,dig,nearest,tick,frost,cold}
 })();
 if(typeof document==="undefined")module.exports=Burrows;
 if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
@@ -171,10 +199,23 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
  #burrow #burText{text-align:center;margin:8px auto;font:500 clamp(14px,1.65vw,17px)/1.32 system-ui;color:#fff9e9;max-width:79ch}
  #burrow #burStats{font:bold clamp(13px,1.5vw,16px) system-ui;color:#a6e2d2}
  #burrow #burKeys button{font-size:23px}
+ #burrow #burKeys #burDig{font-size:16px;min-width:80px;background:#ffce73;color:#172e34;box-shadow:inset 0 -3px #ce8932}
+ #burrow #burKeys #burDig:disabled{color:#e3f4f6;background:#355865;box-shadow:none}
+ #burrow #burKeys #burDig:active{transform:translateY(1px)}
+ #burrow button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+ #burrow #burText{white-space:pre-line}
+ #burrow[data-phase="intro"] canvas{max-height:40dvh}
+ #burrow[data-phase="intro"] #burText{text-align:left;margin:10px auto 14px;max-width:68ch}
+ #burrow[data-phase="intro"] #burGo{padding:10px 32px}
+ #burrow[data-phase="play"] #burText{min-height:2.65em;margin:5px auto}
+ @media(max-height:520px){#burrow[data-phase="intro"] canvas{display:none}}
+ #burrow #burKeys{gap:5px}
+ @media(max-width:390px){#burrow #burKeys button{padding:4px 8px;min-width:42px}}
+ @media(max-height:540px){#burrow canvas{max-height:calc(100dvh - 185px)}}
  @media(max-width:600px){#burrow #burStats{order:4;width:100%;text-align:center}}
- @media(max-height:500px){#burrow canvas{max-height:52dvh;margin:3px auto}#burrow #burText{font-size:13px;margin:3px auto}#burrow button{min-height:34px;padding:3px 8px}#burrow #burKeys button{font-size:19px}}
+ @media(max-height:500px){#burrow canvas{max-height:min(52dvh,calc(100dvh - 168px));margin:3px auto}#burrow #burText{font-size:13px;margin:3px auto}#burrow button{min-height:34px;padding:3px 8px}#burrow #burKeys button{font-size:19px}}
  </style><div class="burRow"><strong id="burName">Mullvadens rike</strong><span id="burStats"></span><button id="burPause">Paus</button><button id="burClose" aria-label="Stäng spelet">✕</button></div>
- <canvas tabindex="-1" aria-label="Gångar i marken. Tryck på ett mål eller använd pilarna."></canvas>
+ <canvas tabindex="-1" aria-label="Gångar i marken. Tryck på ett mål eller använd pilarna. Gräv med G eller tryck på gul jord."></canvas>
  <p id="burText" role="status"></p><div class="burRow" id="burKeys"></div>
  <div class="burRow"><button id="burGo"></button></div>`;
  document.body.append(dialog);
@@ -247,6 +288,18 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
     c.save();c.translate(x,y);for(let n=0;n<6;n++){c.rotate(Math.PI/3);stroke(c,"M0 0 L0 16 M-4 9L0 12 4 9","#ecffff",2.5)}c.restore()
    }
   }
+  const key=s.hero.to+":"+s.dug+":"+Math.ceil(B.frost(s)-.5);
+  if(key!==s.planKey){s.planKey=key;s.target=B.nearest(s)}
+  const target=s.target,digButton=el("Dig");
+  if(digButton){
+   const label=target>=0?"Gräv":s.soil.size?"Fruset":"Klart";
+   if(digButton.textContent!==label)digButton.textContent=label;
+   if(digButton.disabled!==(target<0))digButton.disabled=target<0;
+  }
+  if(target>=0&&phase==="play"&&!s.soil.has(s.route.at(-1))){
+   const [x,y]=pos(target);c.save();c.beginPath();c.arc(x,y,24,0,Math.PI*2);
+   c.setLineDash([7,5]);c.strokeStyle="#fff2af";c.lineWidth=3;c.stroke();c.restore()
+  }
   const [hx,hy]=pos(s.home);
   oval(c,hx,hy,23,22,s.worms.size?"#a37047":"#39b793");
   stroke(c,"M"+(hx-15)+" "+hy+"l15 -13 15 13m-25 -4v15h20v-15","#fff2b7",4);
@@ -262,7 +315,7 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
    if(a===s.hero){c.beginPath();c.arc(x,y,23,0,7);c.strokeStyle=s.shield?"#fff":"#98f8da";c.lineWidth=s.shield?5:2;c.stroke()}
    mole(c,x,y,a.dir,a.role??-1,a.i!==a.to)
   }
-  const stats="Bana "+(s.level+1)+"/5  ·  Maskar "+(s.total-s.worms.size)+"/"+s.total+"  ·  Liv "+s.lives;
+  const stats="Bana "+(s.level+1)+"/5  ·  Maskar "+(s.total-s.worms.size)+"/"+s.total+"  ·  Liv "+s.lives+"  ·  Genvägar "+s.dug+"/"+(s.soil.size+s.dug);
   if(el("Stats").textContent!==stats)el("Stats").textContent=stats
  }
  function init(n){
@@ -272,11 +325,12 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
  }
  function say(str){if(el("Text").textContent!==str)el("Text").textContent=str}
  function panel(k,msg,label){
-  phase=k;const live=k==="play";
+  phase=k;const live=k==="play";dialog.dataset.phase=k;
   el("Pause").hidden=el("Keys").hidden=!live;el("Go").hidden=live;
+  dialog.scrollTop=0;
   say(msg);el("Go").textContent=label||"";(live?cv:el("Go")).focus({preventScroll:true})
  }
- function hint(){return s.notice||(!s.worms.size?"Alla maskar hittade! Tillbaka till huset.":!s.active?"Du har en grön ring. Tryck på en mask eller välj riktning.":"Gult går att gräva i. Blått är fruset. Öppna gångar går alltid att använda.")}
+ function hint(){return !s.worms.size?"Alla maskar hittade! Följ gångarna hem till huset.":s.notice||(!s.soil.size?"Alla genvägar är öppna. Hitta maskarna och ta dig hem.":el("Dig").disabled?"Marken är för hård att gräva i. Alla öppna gångar går att använda.":"Tryck på Gräv för att öppna gången vid den streckade ringen, eller välj gul jord själv.")}
  function loop(now){
   if(!dialog.open)return;
   if(phase==="play"){
@@ -285,7 +339,7 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
    paint();say(hint());
    if(s.done==="lost")panel("lost","Rivalerna hann ikapp. Prova en annan väg på samma bana.","Försök igen");
    if(s.done==="won"){
-    if(s.level===4){callback();panel("won","Du har klarat alla fem banorna! När vattnet i marken fryser bildas TJÄLE. Skriv ordet i krysset.","Till krysset")}
+    if(s.level===4){callback();panel("won","Du har klarat alla fem banorna! Frusen mark kallas TJÄLE. Skriv ordet i krysset.","Till krysset")}
     else{remember(s.level+1);panel("next","Hemma med alla maskar! "+B.levels[s.level+1][1],"Till bana "+(s.level+2))}
    }
   }
@@ -312,11 +366,15 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
   const b=document.createElement("button");b.textContent=arrow;b.setAttribute("aria-label",name);
   b.onclick=()=>{if(phase==="play"){B.turn(s,d);cv.focus({preventScroll:true})}};el("Keys").append(b)
  }
+ const button=document.createElement("button");button.id="burDig";button.type="button";button.textContent="Gräv";
+ button.title="Gräv en genväg vid den streckade ringen (G)";button.setAttribute("aria-keyshortcuts","G");
+ button.onclick=()=>{if(phase==="play"){B.dig(s);cv.focus({preventScroll:true})}};el("Keys").append(button);
  dialog.onkeydown=e=>{
+  if(phase==="play"&&e.key.toLowerCase()==="g"&&!e.metaKey&&!e.ctrlKey&&!e.altKey){e.preventDefault();if(!e.repeat)B.dig(s)}
   if(e.key.toLowerCase()==="p"&&!e.repeat){if(phase==="paused")el("Go").click();else pause()}
   if(phase==="play"&&B.dirs[e.key]){e.preventDefault();if(!e.repeat)B.turn(s,e.key)}
  };
- const storyText="En jordhög sticker upp genom snön. Långt där nere känner en mullvad hur något rör sig i gången. En daggmask! Den närmaste vägen dit går genom mjuk jord. Men kylan tränger allt djupare ner. Hinner du gräva innan marken fryser?";
+ const storyText="En daggmask rör sig på andra sidan en tunn vägg av jord. Mullvaden kan följa den gamla gången runt väggen eller gräva rakt igenom med sina breda framtassar.\n\nKylan tränger ner från markytan. När vattnet i jorden fryser blir marken hård. Där marken har frusit kan du i spelet bara använda gångar som redan är öppna. Var vill du gräva först?";
  init(0);
  const pic=document.createElement("canvas");pic.width=960;pic.height=600;
  const g=pic.getContext("2d");g.drawImage(layer,0,0,960,600);g.fillStyle="#10273399";g.fillRect(0,0,960,600);g.translate(426,320);g.scale(10,10);mole(g,0,0,null,-1,false);stroke(g,"M29 4q4 -15 9 -3t10 -7","#ff997e",5);
@@ -325,7 +383,7 @@ if(typeof document!=="undefined")globalThis.MoleGame=(()=>{
  return {open(k,n,save,win,returnTo){
   remember=save;callback=win;back=returnTo;window.dispatchEvent(new Event("winter-arcade-open"));
   init(Math.min(4,n||0));dialog.showModal();
-  panel("intro",s.help+" Tryck på en plats eller välj nästa sväng i förväg med pilarna. Din mullvad har en grön ring. Gräv genom att trycka på gul jord.","Starta bana "+(s.level+1));
+  panel("intro",storyText+"\n\n"+(s.level?"Samla maskarna och ta dig hem. ":"")+s.help+" Du har en grön ring. Styr med pilarna eller tryck i gångarna. Gräv (G) öppnar närmaste genväg. Du kan också trycka på gul jord. En snöflinga betyder frusen mark.","Starta bana "+(s.level+1));
   cancelAnimationFrame(frame);frame=requestAnimationFrame(loop)
  },close(){if(dialog.open){back=null;dialog.close()}}}
 })();
