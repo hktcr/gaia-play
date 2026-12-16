@@ -312,7 +312,7 @@ try {
  const newest=read(key), beforeLayout=!newest&&read(beforeLayoutKey), imported=!newest&&!beforeLayout&&read(r10Key), old=newest??(beforeLayout||imported);
  const oldCoords=(i)=>{if(!DATA.r13_positions[i]||[0,19,30].includes(i))return [];const [r,c,d]=DATA.r13_positions[i];return coords({...clues[i],r,c,d});};
  if(old && typeof old==="object") {
-   st.route="";st.filter="";
+   st.route="";st.filter="";st.rewardRevision=old.rewardRevision;
    st.math=old.math&&typeof old.math==="object"?old.math:{};st.arcadeVersion=old.arcadeVersion;st.best=old.best??{};st.games=old.games??{};st.values=old.values??{}; st.drafts=old.drafts??{};st.hints=old.hints??{};st.firstName=typeof old.firstName==="string"?old.firstName.slice(0,24):"";
    st.solved=Array.isArray(old.solved)?old.solved:[];
    st.mazeStage=[1,2].includes(old.mazeStage)?old.mazeStage:0;
@@ -401,6 +401,34 @@ try {
    for(const [k,v] of force)st.values[k]=v;
  }
 }catch{}
+// The old answer grid used number words. Read it in those original coordinates
+// before moving letters to the new grid. Shared letters belong to both clues.
+const rewardWords={"1":["KORN","Ett sädeskorn innehåller ett frö."],"14":["TID","För att få antalet frön per minut behöver du veta hur lång tid du räknade."],"16":["TALGOXEN","Talgoxen kan äta solrosfrön vid en fågelmatning."],"29":["TASS","Varje avtryck i snön visar var räven satte ner en tass."],"54":["IDE","Ett bohål är ett skydd i ett träd. Björnens plats för vintervilan kallas ide."],"55":["GRANEN","I granens kottar finns frön som korsnäbben kan få loss."],"56":["NÅL","På en karta kan du markera starten med en knappnål i stället för en pinne."],"57":["FLIS","En liten bit som lossnar från veden kallas en flis."],"58":["UTTER","En utter kan också dyka efter mat i bäcken."],"59":["FÖTTER","Rävens fötter kallas tassar. De kan lämna spår på både ditvägen och hemvägen."]};
+const oldLayout=clues.map(x=>({a:x.a,r:x.r,c:x.c,d:x.d}));
+for(const [i,[a,note]] of Object.entries(rewardWords)){
+ const x=clues[i];x.a=a;x.rewardNote=note;
+}
+clues[29].c=1;
+clues[50].c=9;
+clues[55].r=7;
+clues[55].title="Kottarna i snön";
+if(st.rewardRevision!==42){
+ const previous=st.values, kept={}, solvedBefore=new Set(st.solved);
+ const changed=new Set([...Object.keys(rewardWords).map(Number),50]);
+ for(let [i,x] of clues.entries()){
+   const old=oldLayout[i],keys=coords(old),newKeys=coords(x);
+   const checked=solvedBefore.has(i)&&keys.every((k,j)=>previous[k]===old.a[j]);
+   if(changed.has(i)){
+     delete st.drafts[i];
+     if(!checked)st.solved=st.solved.filter(n=>n!==i);
+     if(i!==50)continue;
+   }
+   keys.forEach((k,j)=>{if(previous[k])kept[newKeys[j]]=previous[k]});
+ }
+ for(const i of changed)if(st.solved.includes(i))coords(clues[i]).forEach((k,j)=>kept[k]=clues[i].a[j]);
+ st.values=kept;
+}
+st.rewardRevision=42;
 st.memoryReward="LUND";st.mazeRevision=32;
 let winterPilotSnapshot=null;
 const save=()=>{if(tryout||winterPilotSnapshot)return;try{localStorage.setItem(key,JSON.stringify(st))}catch{}};
@@ -438,11 +466,10 @@ function prepareMath(i){
  if(!isMath(x))return;
  let m=st.math[i];
  if(!m||!Number.isInteger(m.v)||m.v<0||m.v>=96||![0,1,2].includes(m.streak)||![0,1].includes(m.misses)){
-   if(solved(x))return;
-   m=st.math[i]={v:WinterMath.next(i).v,streak:0,misses:0};
+   m=st.math[i]={v:WinterMath.next(i).v,streak:solved(x)?2:0,misses:0};
  }
  const ex=WinterMath.make(i,m.v);
- Object.assign(x,{reading:ex.reading,q:ex.q,img:ex.img,alt:ex.alt,why:ex.why,follow:ex.follow,lead:"",hints:[],frost:true,narrationClip:null,storyClip:null});
+ Object.assign(x,{reading:ex.reading,q:ex.q,img:ex.img,alt:ex.alt,why:ex.why+" "+x.rewardNote,follow:ex.follow,lead:"",hints:[],frost:true,narrationClip:null,storyClip:null});
 }
 function mathView(x){
  const is=isMath(x),i=mathIndex(x),m=st.math[i];
@@ -455,7 +482,7 @@ function mathView(x){
  q("arithScore").textContent=done?"Två rätt i följd!":m.streak+" av 2 rätt i följd";
  q("arithAttempt").textContent=done?"":"Försök "+(m.misses+1)+" av 2";
  q("arithUnit").textContent=ex.unit;
- q("arithNote").textContent=done?"Rätt räknat! "+ex.why+" Nu får du ett fast ord till krysset.":m.misses?"Inte riktigt. "+ex.hint:m.streak?"Rätt! Räkna nu på de nya talen.":m.changed?"Nytt exempel. Bilden och talen har ändrats.":"Svara med siffror. Två rätt i följd ger dig ett ord till krysset.";
+ q("arithNote").textContent=done?"Rätt räknat! "+ex.why+" "+x.rewardNote:m.misses?"Inte riktigt. "+ex.hint:m.streak?"Rätt! Räkna nu på de nya talen.":m.changed?"Nytt exempel. Bilden och talen har ändrats.":"Svara med siffror. Två rätt i följd ger dig ett ord till krysset.";
  q("arithClaim").textContent=done?"Fyll i "+x.a+" i krysset":"";
  q("writegrid").textContent=done?"Visa kryssordet":"Till räkneuppgiften";
 }
@@ -643,7 +670,6 @@ function cellFeedback(v, type=""){
 function clearGridFeedback(){for(const k of feedbackKeys){const v=cells.get(k);if(v)cellFeedback(v);}feedbackKeys.clear();}
 function focusCurrent(){showBoard(true);if(currentTile()<30){zoomCentered(38);revealWord()}const ks=coords(clues[st.active]), k=ks.find(z=>!locked(cells.get(z))&&!st.values[z])??ks[0];cells.get(k)?.input.focus();cells.get(k)?.input.select();}
 const alternatives={
- TOLV:{"TRETTIOSEX":"Din kompis tog 36 frön. Hur många lämnade ni kvar?"},
  RAVIN:{SPRICKDAL:"Ja, det är en sprickdal. Vilket kortare ord ingår i platsens namn?"},
  FUKT:{VÄTA:"Väta beskriver också ytan. Här behöver vi substantivet som hör ihop med fuktig."},
  MILDVÄDER:{TÖVÄDER:"Töväder är en bra tanke. Här söker vi ett ord på nio bokstäver som slutar på väder."},
@@ -652,8 +678,6 @@ const alternatives={
  BETARE:{VÄXTÄTARE:"Ja, det är en växtätare. Sök det kortare ordet som hör ihop med att beta.",KONSUMENT:"Konsument stämmer, men beskriver också rovdjur. Vilket ord hör ihop med att beta?"},
  KONDENSATION:{KONDENSERING:"Du har rätt om processen! Kondensering är också korrekt. I krysset behövs ordet som slutar på tion."},
  LÖSNING:{BLANDNING:"Ja, det är en blandning. Vad heter den sort där saltet är jämnt fördelat?"},
- FEMTON:{ETT:"En meter från start är rätt. Nu söker vi hela sträckan som räven har gått.",EN:"En meter från start är rätt. Hur lång är hela vägen?"},
- NIO:{TOLV:"Räkna sträckorna mellan pinnarna. Vid den första pinnen har du ännu inte hoppat."},
  LARVER:{LARV:"Du har hittat rätt stadium. Skriv ordet i plural."},
  KLÖVAR:{KLÖV:"Det stämmer för en tå. Skriv ordet i plural."}
 };
