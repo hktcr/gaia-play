@@ -37,7 +37,7 @@
  dlg.innerHTML='<header><h2 id="jname"></h2><strong id="jround"></strong><button class="exit">Tillbaka till krysset</button></header><div class="jbody"><section></section><aside><p></p><div class="jcontrols"></div><output aria-live="polite"></output></aside></div>';
  const $=s=>dlg.querySelector(s),stage=$('section'),pad=$('.jcontrols'),note=$('output');
  let key,level,award,dispose,over,anim,act,run;
- const levelCount=()=>key==='UTTER'?roadLevels.length:key==='VÄRMEFÖRLUST'?1:3;
+ const levelCount=()=>key==='UTTER'?roadLevels.length:key==='VÄRMEFÖRLUST'?1:key==='ENERGIBUDGET'?5:3;
  const names=Object.keys(games),img=id=>'assets/r45/'+id+'.jpg';
  const button=(s,f)=>{let b=document.createElement('button');b.textContent=s;b.onclick=f;pad.append(b);return b};
  function cancel(){document.querySelector('#birdView47[open]')?.close();cancelAnimationFrame(anim);dispose?.();act=run=dispose=null}
@@ -135,15 +135,14 @@
   function round(){
    let target=queue[score];$('aside p').textContent=(score+1)+' av '+total+' · '+(level===2?['Körsbärsstenar ligger under ett träd. Vem kan krossa dem?','En insekt gömmer sig i en liten spricka. Vem når den utan att hacka?','Det vimlar av smådjur i det grunda vattnet. Vem kan sila fram dem?','Granens frön ligger bakom sega fjäll. Vem kan bända isär dem?','En larv finns djupt inne i träet. Vem kan hacka sig fram?','En fågel har fångat ett byte. Vem kan riva loss kött?'][target]:foods[target][2]+'. Vilken fågel är bäst rustad för det?');
    stage.replaceChildren();pad.replaceChildren();
-   const positions=['33% 20%','59% 0%','64% 50%','73% 50%','55% 0%','67% 0%'];
    stage.dataset.size=pool.length;
    message('Välj en fågel genom att trycka på bilden. Med förstoringsglaset kan du titta närmare först.');
    for(let i of shuffle(pool)){
     const letter=String.fromCharCode(65+stage.childElementCount),card=document.createElement('div'),b=document.createElement('button'),zoom=document.createElement('button');
-    const src=img(foods[i][0]);
+    const id=foods[i][0],src=['j2','d1','j3','h2'].includes(id)?'assets/r49/'+id+'.jpg':img(id);
     card.className='birdCard';card.append(b,zoom);stage.append(card);
     b.className='birdPick';b.setAttribute('aria-label','Välj fågel '+letter);
-    b.innerHTML='<img src="'+src+'" style="object-position:'+positions[i]+'" alt="Fågel '+letter+'"><span>'+letter+'</span>';
+    b.innerHTML='<img src="'+src+'" alt="Fågel '+letter+'"><span>'+letter+'</span>';
     zoom.className='birdZoom';zoom.setAttribute('aria-label','Förstora fågel '+letter);zoom.title='Förstora fågel '+letter;
     zoom.innerHTML='<svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M17 17L25 25M7 11H15M11 7V15"/></svg>';
     zoom.onclick=()=>{

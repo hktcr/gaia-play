@@ -362,13 +362,12 @@ function openGame(key,level,save,win,returnTo){
   }turn()
  }
  function spring(){
-  const [goal,wind,safe]=[[7,[0,0,0],[0,2,5,7]],[10,[1,-1,0,1],[0,3,4,5,7,10]],[13,[-1,1,-1,1,0],[0,1,2,4,6,7,8,10,13]]][level];
+  const [goal,wind,safe]=[[7,[0,0,0],[0,2,5,7]],[10,[1,-1,0,1],[0,3,4,5,7,10]],[13,[-1,1,-2,1,0],[0,1,2,4,6,7,8,10,13]]][level];
   let pos=0,t=0;
-  const label=w=>w>0?"→ +1":w<0?"← −1":"0";
-  const effect=w=>w>0?"Medvind → Du flyttas ett steg extra åt höger.":w<0?"Motvind ← Du flyttas ett steg tillbaka åt vänster.":"Vindstilla. Du landar precis där hoppet slutar.";
+  const label=w=>w>0?'+'+w:w<0?'−'+Math.abs(w):'0';
   function jump(n){
    pos+=n+wind[t++];
-   if(!safe.includes(pos))return end(false,"Du hamnade på "+pos+". Sikta på en vit snöbrygga. "+effect(wind[t-1]));
+   if(!safe.includes(pos))return end(false,"Du missade snöbryggan. Prova en annan hopplängd.");
    if(pos===goal||t===wind.length)return end(pos===goal,pos===goal?"Du nådde andra sidan på "+t+" språng.":"Sprången tog slut. Titta på vindarna för hela vägen.");
    draw();
   }
@@ -376,7 +375,7 @@ function openGame(key,level,save,win,returnTo){
    const dx=496/goal;
    paint('<p>Nå ruta '+goal+' på högst '+wind.length+' hopp. Landa på vita snöbryggor. Välj hopplängd och räkna med vinden.</p>'+
     svg('<defs><linearGradient id="frostshine" x2="0" y2="1"><stop stop-color="#18647c"/><stop offset="1" stop-color="#11324c"/></linearGradient></defs><rect width="540" height="155" rx="13" fill="url(#frostshine)"/><path d="M0 62L70 21 109 51 216 12 350 82 465 42 540 68V107H0Z" fill="#8dcfe0" opacity=".23"/>'+repeat(goal+1,j=>{let a=22+dx*j;return (safe.includes(j)?path("M"+(a-dx*.43)+" 84h"+dx*.86+"l-6 21h-"+dx*.57+"Z","#edffff"):"")+'<text x="'+a+'" y="139" fill="white" text-anchor="middle" font-size="21">'+j+'</text>'})+'<g transform="translate('+(22+dx*pos)+' 63) scale(.22)">'+art[1]+'</g>')+
-    '<div class="jumpInfo" aria-live="polite"><div>Du står på <b>ruta '+pos+'</b>.</div><div><b>Vind just nu</b> · '+effect(wind[t])+'</div></div><div class="forecast jumpWind">'+wind.map((w,j)=>'<span class="'+(j===t?"now":j<t?"past":"")+'"><small>'+(j===t?'Nu':'Hopp '+(j+1))+'</small><b>'+label(w)+'</b></span>').join("")+'</div>',[1,2,3].map(n=>["Hoppa "+n,()=>jump(n)]));
+    '<div class="jumpInfo" aria-live="polite"><div>Du står på <b>ruta '+pos+'</b>.</div><div><b>Vind just nu</b>　<strong>'+label(wind[t])+'</strong></div></div><div class="forecast jumpWind">'+wind.map((w,j)=>'<span class="'+(j===t?"now":j<t?"past":"")+'"><small>'+(j===t?'Nu':'Hopp '+(j+1))+'</small><b>'+label(w)+'</b></span>').join("")+'</div>',[1,2,3].map(n=>["Hoppa "+n,()=>jump(n)]));
   }draw()
  }
  function bird(){

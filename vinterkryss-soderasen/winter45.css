@@ -153,3 +153,58 @@
  #journey[data-mode="strategy"] .jcontrols button:only-child,#journey[data-mode="strategy"] .jcontrols button:nth-child(3){grid-column:1/-1}
  #journey[data-mode="strategy"] aside{font-size:15px}
 }
+
+/* Each photo has its own uninterrupted area. Controls stay outside it. */
+#journey .bills .birdPick{display:flex;flex-direction:column;justify-content:space-between;align-items:stretch;min-width:0;gap:3px;background:#dceae5;color:#133f40;overflow:hidden;padding:3px 3px 0}
+#journey .bills .birdPick img{display:block;min-height:0;flex:1 1 0%;width:100%;height:0;object-fit:contain;object-position:center center;border-radius:0}
+#journey .bills .birdPick span{position:static;flex:none;min-height:42px;min-width:0;padding:0 46px;border:0;box-shadow:none;background:transparent;color:#154746;font-size:19px}
+#journey .bills .birdPick.picked span{background:#14543f;color:#fff}
+#journey .bills button.birdZoom{bottom:1px;right:2px;width:44px;height:42px;box-shadow:none;border:none;border-radius:11px;background:#185257}
+#journey .bills .birdPick:hover:not(:disabled){background:#bed8cc}
+#frost .jumpInfo strong{font-size:1.28em;font-variant-numeric:tabular-nums}
+@media (min-aspect-ratio:17/10){
+ #journey[data-mode="beaks"] .bills[data-size="3"]{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+
+#journey section.hedge49{display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:#173f3d;color:#fff;container-type:inline-size}
+.hedge49 .h49hud,.hedge49 .h49key{display:flex;justify-content:space-evenly;gap:6px;align-items:center;padding:7px 5px;font-weight:600;font-size:clamp(13px,2cqw,22px);font-variant-numeric:tabular-nums}
+.hedge49 .h49hud span,.hedge49 .h49key span{display:flex;gap:.32em;align-items:center}
+.hedge49 .h49hud b{color:#ffdf86;font-size:1.12em}
+.hedge49 .h49key{background:#fff2d3;color:#324439;font-size:clamp(13px,1.85cqw,20px);padding:4px}
+.hedge49 .h49key svg{width:1.75em;height:1.75em}
+.hedge49 .h49land{position:relative;min-height:0;display:grid;place-items:center;background:#526354;overflow:hidden}
+.hedge49 .h49map{position:absolute;inset:0;height:100%;width:100%;user-select:none;touch-action:manipulation}
+.hedge49 .h49pet{pointer-events:none;transition:transform .115s linear;filter:drop-shadow(0 4px 3px #192b2977)}
+.hedge49 .h49halos g{cursor:pointer;filter:drop-shadow(0 0 5px #ffe846)}
+.hedge49 .h49halos g:hover circle:last-child,.hedge49 .h49halos .lit circle:last-child{stroke:#fff;stroke-width:9}
+.hedge49 .h49land:after{content:"";position:absolute;inset:0;pointer-events:none;transition:background 1.1s}
+.hedge49.h49dark .h49land:after{background:#0a213c9c}
+#journey .jbody:has(.hedge49) aside{font-size:clamp(15px,min(1.36vw,2.65dvh),20px);gap:8px}
+#journey .jbody:has(.hedge49) output{padding:10px;font-size:1em}
+#journey .jbody:has(.hedge49) .jcontrols{gap:6px}
+#journey .h49die,#journey .h49roll{display:flex;align-items:center;justify-content:center;gap:12px}
+#journey .h49roll{font-size:18px;padding:7px 10px}
+#journey .h49roll svg,#journey .h49die svg{width:42px;height:42px}
+#journey .h49go{display:flex;align-items:center;justify-content:space-between;gap:3px;padding:6px 10px;font-size:16px}
+#journey .h49go span{display:flex;align-items:center;gap:7px}
+#journey .h49go b{border-radius:50%;background:#fff2c2;color:#153940;min-width:30px;height:30px;line-height:30px}
+#journey .h49go small{font-size:14px;color:#fff2be}
+#journey .h49undo{background:#dce8e1;color:#1c4948;font-size:15px;min-height:36px;padding:6px}
+@media(max-height:620px){
+ #journey .jbody:has(.hedge49) aside{font-size:14px;gap:5px}
+ #journey .jbody:has(.hedge49) .jcontrols{gap:4px}
+ #journey .h49go{min-height:35px;padding:4px 9px}
+}
+@media(orientation:portrait),(max-width:740px){
+ #journey[data-mode="strategy"] .jbody:has(.hedge49){grid-template-rows:minmax(min(75vw,360px),1fr) auto}
+ #journey .jbody:has(.hedge49) .jcontrols{grid-auto-flow:row;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #journey .jbody:has(.hedge49) .jcontrols :is(.h49roll,.h49die,button:only-child){grid-column:1/-1}
+ #journey .h49go{padding:5px;font-size:14px}
+ #journey .h49go small{font-size:12px}
+}
+@container(max-width:600px){
+ .hedge49 .h49hud,.hedge49 .h49key{font-size:clamp(10px,2.9cqw,14px);gap:1px}
+ .hedge49 .h49hud span{flex-direction:column;gap:0}
+ .hedge49 .h49key span{gap:2px}
+}
+@media(prefers-reduced-motion:reduce){.hedge49 .h49pet,.hedge49 .h49land:after{transition:none}}

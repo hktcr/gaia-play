@@ -672,8 +672,8 @@ const content=[
  },
  {
   "h": [
-   "Var på vägen till boet kan du hitta både maskar och löv?",
-   "Varje steg kostar en poäng. Jämför hur mycket energi en omväg kostar med vad maten ger eller vad löven sparar under natten. Ha minst en poäng kvar i gryningen."
+   "Vilka rutor hjälper dig fram till nästa väderomslag? Vilka gör att du klarar natten i boet?",
+   "Mat ger energi nu. Ett skydd gäller vid nästa utropstecken. Löv sparar energi i boet, men du kan också använda dem när vädret slår om."
   ],
   "t": 28.069,
   "s": [
@@ -683,7 +683,7 @@ const content=[
  },
  {
   "h": [
-   "Följ vindpilen. Flyttar vinden dig mot nästa vita brygga eller bort från den?",
+   "Titta på tecknet framför vindens tal. Hjälper vinden dig framåt eller håller den dig tillbaka?",
    "Prova att räkna baklänges från bryggan. Om vinden flyttar dig ett steg framåt ska själva hoppet sluta ett steg före bryggan. Vid motvind behöver hoppet bli längre."
   ],
   "t": 26.723,
@@ -738,8 +738,8 @@ const content=[
  },
  {
   "h": [
-   "Jämför grenarna på båda sidor om stammen. Var blåser det minst just nu?",
-   "Stanna tills kungsfågeln har ätit flera småkryp. När energin räcker för natten, flyg till månens kvist mitt i granen och välj Sov nu. Vinden kan vända."
+   "Håll ner piltangenterna eller dra med fingret. Flyg genom de lysande småkrypen för att fylla på energi.",
+   "Jämför siffrorna vid månarna. När en måne blir grön kan du landa där. Håll dig vid månen en sekund. Vid stammen är det lä och natten kostar minst."
   ],
   "t": 33.234,
   "s": [
