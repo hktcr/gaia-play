@@ -35,10 +35,19 @@ window.zoom46=function(art){
  tools.innerHTML='<div><button type="button">Pausa</button><button type="button">Visa snitt</button><button type="button">Börja om</button></div><p>Modell av gasutbytet genom huden. Molekylerna rör sig åt båda hållen. Pilarna visar åt vilket håll flest passerar. Storlekarna är förenklade.</p>';
  art.append(tools);
  const svg=box.firstElementChild,[pause,show,restart]=tools.querySelectorAll('button');
+ let desired=null;
+ const seek=seconds=>{
+  desired=seconds;
+  svg.setCurrentTime?.(seconds);
+  // A freshly inserted SVG acquires its time origin when the document paints.
+  if(svg.getCurrentTime&&Math.abs(svg.getCurrentTime()-seconds)>.1){
+   requestAnimationFrame(()=>{if(svg.isConnected&&desired===seconds)svg.setCurrentTime(seconds)})
+  }
+ };
  const stop=()=>{svg.pauseAnimations?.();pause.textContent='Spela'};
- const run=()=>{svg.unpauseAnimations?.();pause.textContent='Pausa'};
+ const run=()=>{desired=null;svg.unpauseAnimations?.();pause.textContent='Pausa'};
  pause.onclick=()=>svg.animationsPaused?.()?run():stop();
- show.onclick=()=>{stop();svg.setCurrentTime?.(9)};
- restart.onclick=()=>{svg.setCurrentTime?.(0);run()};
+ show.onclick=()=>{stop();seek(9)};
+ restart.onclick=()=>{run();seek(0)};
  if(matchMedia('(prefers-reduced-motion: reduce)').matches)show.click();
 };

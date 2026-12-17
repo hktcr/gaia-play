@@ -24,7 +24,8 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
     if(i===55)check(!q('extra').hidden&&q('detail').src.includes('r46/korsnabb'),'20L fågel');
     if(i===72){
      const layer=q('panel').querySelector('.scope46 svg'),btns=q('panel').querySelectorAll('.scopeTools46 button');
-     btns[1].click();check(layer.animationsPaused()&&Math.abs(layer.getCurrentTime()-9)<.1,'69V snitt');
+     const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+     await painted();btns[1].click();await painted();check(layer.animationsPaused()&&Math.abs(layer.getCurrentTime()-9)<.1,'69V snitt vid '+layer.getCurrentTime().toFixed(2)+' s');
      btns[2].click();check(!layer.animationsPaused(),'69V start');btns[0].click();check(layer.animationsPaused(),'69V paus')
     }
     if(isMath(x)){
@@ -64,7 +65,7 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
    check(engine.touchHawk(flight,h,0,0)&&engine.touchHawk(flight,h,45,0)&&!engine.touchHawk(flight,h,0,124),'36V bildkontakt');
    engine.step(flight,{},0);engine.step(flight,{},0);check(flight.life===2&&flight.inv>0,'36V träff och skydd');
    let cleared=0;
-   for(const [mode,level,path] of [["water",0,"uuuudddduuuuuuudddd.uuuuuuuuuuddduuuuuuuuudddduuuuuuuuuudddduuuuuuuuuudddduuuuuuudddddduuuuuuddddddd.duduuu"],["water",1,"uuuuudddduuuuuuuuddddduuuuuuuuuuddd.uuuuuuuuuuudddddudddduu.uuuuuuuuuuuuuuddddududdu.uuuuuuuuddd..uuuuuuuuddddduuuuuuuuuuuddddududduuuduudddduudd.duuuddddu.uu"],["water",2,"uudddduuuuuuuuuddddddudduuuuuuuuuuuuuudddduudddduuuuuuuuuuddduuuuuuuddd.udddduuuuuuuuuuuuddduuuuuuuddduuuuuddddduuuuddduuuuuuuuuuuuddd.uddd...uuuuuuuuddduuudddduuduuuuuudddduu"],["water",3,"uuuuuddduuuuddddddduuuuuuuuuuuuuuuddd.uddd.u.uuudd.uuuuuuuuuuuddduuddddduuuuddu.uuuuuuuuuuudddduudddduuuuudduuuuuuuuuuuddd.ddudduuuudd.uuuuuuuuuuddduuuuuuuuuudddduu.uuuudddd.uu"],["water",4,"uuuuudddudddudduuuududuuuuuuuuddduuddddduuuuduuuuuuuuuudd.dddudduuudduuuuuuuuuuuuddddududduuududuuuuuuuuuudddduddudduuuduuuuuuuuuuuddduuuuuuuuuuuuddduuddd.uuu"],["forest",0,"rrrrrur..lllllllrrurr...l.r......u....lr......rur.....u..............u...................ur"],["forest",1,"rrrrrru..............lllllllr....rur..rrr.......u.............u..............u.........lll...urrr................u......u.........u................ur"],["forest",2,"rrrrrur........u......u..lllurrr.....u..........u...lru....lllurrr.........llu.......urr..lul......u..rr.....u.........u...........lull.rrr...llulrr.r"]]){
+   for(const [mode,level,path] of [["water",0,"uuuudddduuuuuuudddd.uuuuuuuuuuddduuuuuuuuudddduuuuuuuuuudddduuuuuuuuuudddduuuuuuudddddduuuuuuddddddd.duduuu"],["water",1,"uuuuudddduuuuuuuuddddduuuuuuuuuuddd.uuuuuuuuuuudddddudddduu.uuuuuuuuuuuuuuddddududdu.uuuuuuuuddd..uuuuuuuuddddduuuuuuuuuuuddddududduuuduudddduudd.duuuddddu.uu"],["water",2,"uudddduuuuuuuuuddddddudduuuuuuuuuuuuuudddduudddduuuuuuuuuuddduuuuuuuddd.udddduuuuuuuuuuuuddduuuuuuuddduuuuuddddduuuuddduuuuuuuuuuuuddd.uddd...uuuuuuuuddduuudddduuduuuuuudddduu"],["water",3,"uuuuuddduuuuddddddduuuuuuuuuuuuuuuddd.uddd.u.uuudd.uuuuuuuuuuuddduuddddduuuuddu.uuuuuuuuuuudddduudddduuuuudduuuuuuuuuuuddd.ddudduuuudd.uuuuuuuuuuddduuuuuuuuuudddduu.uuuudddd.uu"],["water",4,"uuuuudddudddudduuuududuuuuuuuuddduuddddduuuuduuuuuuuuuudd.dddudduuudduuuuuuuuuuuuddddududduuududuuuuuuuuuudddduddudduuuduuuuuuuuuuuddduuuuuuuuuuuuddduuddd.uuu"],["forest",0,"rrrrrur..lllllllrrurr...l.r......u....lr......rur.....u..............u...................ur"],["forest",1,"rrrrrru........lll.rrr...u......u..............lllllllrrurrrlrur.............u.............llurr...........ll.l.rrr.....u.........u................ur"],["forest",2,"rrrrrur........u.......u.............u........lllllullr.rur.rrru..........ul..r..........u...........u.................ul..r........lur.........lulllrrr"]]){
      const run=engine.make(mode,level);
      for(const letter of path){
       const key=({r:'right',l:'left',u:'up',d:'down'})[letter];
@@ -83,6 +84,6 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
    line(decoded+' uppläsningar och '+images+' bilder avkodade. Fyra musikstycken och prasselljud testade.');
   }catch(e){errors.push(e.message)}
   line(errors.length?'Avvikelser '+errors.length:'Alla kontroller godkända');errors.forEach(line);
-  const link=document.createElement('a');link.href='./?v=46a';link.textContent='Öppna krysset';log.append(link)
+  const link=document.createElement('a');link.href='./?v=46b';link.textContent='Öppna krysset';log.append(link)
  })()
 }

@@ -163,7 +163,7 @@
   for(const item of s.p.hawks){
    const [hx,hy]=engine.hawk(item,s.t),x=hx-s.cam;
    if(x<-95||x>W+95)continue;
-   ctx.save();ctx.translate(x,hy);ctx.scale(.84,.84);art.hawk(ctx,0,0,s.t+item[0]*.002,reduce.matches);ctx.restore();
+   ctx.save();ctx.translate(x,hy);ctx.scale(.73,.73);art.hawk(ctx,0,0,s.t+item[0]*.002,reduce.matches);ctx.restore();
   }
  }
  function river(s){

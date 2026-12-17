@@ -21,7 +21,7 @@
    {name:"Gren för gren",length:4360,speed:133,ground:367,target:7,special:2,
     items:[[365,340],[560,250],[795,340],[1050,240],[1250,196],[1510,340],[1730,252],[1910,205],[2220,340],[2410,245],[2610,201],[2920,340],[3110,248],[3370,195],[3600,245],[3900,340],[4130,195]],
     obstacles:[[540,67,48],[805,47,45],[1025,66,55],[1450,63,44],[1715,64,50],[2110,49,44],[2395,70,56],[2790,66,43],[3095,62,54],[3595,68,58],[3890,58,44]],
-    hawks:[[685,235],[1175,235],[2010,265],[2620,232],[3060,200],[3915,195]],
+    hawks:[[685,204],[1245,185],[1910,216],[2630,197],[3350,198],[4090,188]],
     help:"Minst två av nötterna ska ha en stjärna. Hoppa efter dem mellan grenarna när höken är på avstånd."}
   ],
   water:[
@@ -73,7 +73,7 @@
   if(!a||!b)return approx();
   for(const g of masks){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,160,160)}
   WinterArt.nuthatch(a,80,80,still?0:s.t,!s.grounded);
-  b.translate(80+dx,80+dy);b.scale(.84,.84);
+  b.translate(80+dx,80+dy);b.scale(.73,.73);
   WinterArt.hawk(b,0,0,s.t+h[0]*.002,still);
   a.save();a.globalCompositeOperation="destination-in";a.drawImage(b.canvas,0,0);a.restore();
   const data=a.getImageData(0,0,160,160)?.data;
