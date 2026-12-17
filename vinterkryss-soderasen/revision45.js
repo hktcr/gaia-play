@@ -823,8 +823,9 @@ function apply(clues,p,lead,sources){
  clues[43].why='När isbiten är helt under vatten väger det undanträngda vattnet mer än isbiten. Lyftkraften är då större än isbitens tyngd. Vid ytan flyter isen med en del ovanför vattnet.';
  main(46,'assets/r46/stromstare.jpg','Strömstaren har nyss kommit upp ur forsen med en larv i näbben.');
  main(19,'assets/r46/notvacka.jpg','En nötväcka klättrar med huvudet nedåt. Klorna tar stöd i barken.');
- main(77,'assets/r46/skott.jpg','Tre skott sitter på samma vågräta växtdel i marken. Under den växer smala rötter och i spetsen finns en knopp.');
+ main(77,'assets/r46/skott.jpg','Tre skott sitter på samma vågräta växtdel i marken. En knopp sitter mellan det vänstra och det mittersta skottet. Tunna rötter växer nedåt.');
  detail(55,'assets/r46/korsnabb.jpg','Mindre korsnäbb · räkna bara i bilden ovan','En mindre korsnäbb använder näbbens korsade spetsar för att komma åt granens frön. Kotten i den här närbilden ingår inte i räkneuppgiften.');
+ clues[28].alt='En strömstare under vattnet. Fötterna pekar bakåt och fjädrarna på båda sidor om kroppen är utbredda.';
  detail(28,assets('a1'),'Före dyket','En strömstare står på stenen med vingarna hopfällda.');
  detail(4,assets('d1'),'Näbbspetsarna från sidan','De båda spetsarna på fågelns näbb går förbi varandra.');
  detail(14,assets('d2'),'Mindre korsnäbb vid kotten','Fågeln håller fast kotten med foten.');

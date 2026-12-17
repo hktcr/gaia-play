@@ -277,7 +277,7 @@ const Snow=(()=>{
      R45.loss(dialog);if(--lives===0)return panel("lost","När nedslaget markeras är siktet låst. Ta dig undan eller sök skydd under en rot.","Försök igen");
      manual();release();history=[];grace=1.6;x=home;y=377;moving=false;
      for(const other of threats){other.locked=false;other.wait=2.8+threats.indexOf(other)*1.17}
-     info("Undvik hela det röda fältet. Ringen skyddar dig en kort stund. Fröna är kvar.");
+     info("Undvik hela den markerade zonen. Ringen skyddar dig en kort stund. Du behåller fröna du redan har samlat.");
      break
     }
    }
