@@ -1,11 +1,43 @@
 "use strict";
 (()=>{
+ // Road model: cells and fixed 60 Hz ticks, independent of display size/frame rate.
+ const roadLevels=[
+  {name:'Skogsvägen',bands:[1,1],rate:1.9,cars:2,width:1.38,lives:3,exit:[0,10]},
+  {name:'Vägen vid åkern',bands:[2,2],rate:2.55,cars:2,width:1.48,lives:3,exit:[0,10]},
+  {name:'Kvällstrafiken',bands:[2,3],rate:3.05,cars:3,width:1.43,lives:3,exit:[0,10]},
+  {name:'Den stora vägen',bands:[3,3,2],rate:3.65,cars:3,width:1.51,lives:2,exit:[6,9]},
+  {name:'Sista luckan',bands:[5,4],rate:4.25,cars:3,width:1.61,lives:2,exit:[1,3]}
+ ];
+ function roadPlan(level){
+  const spec=roadLevels[level],lanes=[], track=14;
+  let row=1;
+  spec.bands.forEach((count,j)=>{
+   for(let k=0;k<count;k++,row++){
+    const velocity=(row%2?-1:1)*(spec.rate+.12*((row*7)%5));
+    const cars=Array.from({length:spec.cars},(_,i)=>({offset:(row*2.37 + i*track/spec.cars+(i===1&&level>=3?.59:0))%track,v:velocity}));
+    lanes[row]={width:spec.width,cars};
+   }
+   if(j<spec.bands.length-1)row++;
+  });
+  return {lanes,top:row,spec};
+ }
+ const carX=(car,t)=>((car.offset+t*car.v/60)%14+14)%14-1.5;
+ const collides=(plan,x,y,t,margin=0)=>Boolean(plan.lanes[y]?.cars.some(c=>Math.abs(carX(c,t)-(x+.5))<plan.lanes[y].width/2+.29+margin));
+ const directions={'↑':[0,1],'↓':[0,-1],'←':[-1,0],'→':[1,0]};
+ const isExit=(plan,x,y)=>y===plan.top&&x>=plan.spec.exit[0]&&x<=plan.spec.exit[1];
+ function roadStep(plan,x,y,k){
+  const [dx,dy]=directions[k]??[0,0];
+  const nx=Math.min(10,Math.max(0,x+dx)),ny=Math.min(plan.top,Math.max(0,y+dy));
+  return ny===plan.top&&!isExit(plan,nx,ny)?[x,y]:[nx,ny];
+ }
+ if(typeof module==='object'&&module.exports){module.exports={roadPlan,carX,collides,roadStep,isExit};return}
  const games={GRANFRÖ:["Följ vinden","e3"],UTTER:["Mellan två bäckar","e0"],NÄBB:["Sex sätt att äta","j1"],ENERGIBUDGET:["Före frosten","e1"],VÄRMEFÖRLUST:["Nattkvisten","a3"]};
  const old=window.WinterPuzzles,dlg=document.createElement('dialog');
  dlg.id='journey';dlg.setAttribute('aria-labelledby','jname');document.body.append(dlg);
  dlg.innerHTML='<header><h2 id="jname"></h2><strong id="jround"></strong><button class="exit">Tillbaka till krysset</button></header><div class="jbody"><section></section><aside><p></p><div class="jcontrols"></div><output aria-live="polite"></output></aside></div>';
  const $=s=>dlg.querySelector(s),stage=$('section'),pad=$('.jcontrols'),note=$('output');
  let key,level,award,dispose,over,anim,act,run;
+ const levelCount=()=>key==='UTTER'?roadLevels.length:3;
  const names=Object.keys(games),img=id=>'assets/r45/'+id+'.jpg';
  const button=(s,f)=>{let b=document.createElement('button');b.textContent=s;b.onclick=f;pad.append(b);return b};
  function cancel(){cancelAnimationFrame(anim);dispose?.();act=run=dispose=null}
@@ -13,13 +45,13 @@
  function finish(ok,text){
   cancel();pad.replaceChildren();message(text);
   if(!ok){button('Försök igen',start).focus();return}
-  if(level<2){button('Till bana '+(level+2),()=>{level++;start()}).focus();return}
+  if(level+1<levelCount()){button('Till bana '+(level+2),()=>{level++;start()}).focus();return}
   over=true;award?.(key);
   message(text+' Ditt ord är '+key+'.');button('Tillbaka till krysset',()=>dlg.close()).focus()
  }
  function start(){
   cancel();over=false;pad.replaceChildren();stage.replaceChildren();message('');dlg.scrollTop=0;
-  $('#jname').textContent=games[key][0];$('#jround').textContent='Bana '+(level+1)+' av 3';stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
+  $('#jname').textContent=games[key][0];$('#jround').textContent='Bana '+(level+1)+' av '+levelCount();stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
   [wind,river,bills,nest,branch][names.indexOf(key)]()
  }
  function tick(frame){let last=0;const next=t=>{const dt=last?Math.min(.045,(t-last)/1000):0;last=t;if(!dlg.open)return;anim=requestAnimationFrame(next);if(!document.hidden)frame(dt)};anim=requestAnimationFrame(next)}
@@ -46,27 +78,47 @@
   })
  }
  function river(){
-  let x=5,y=0,t=0,hits=0,shield=0,started=false;const top=5+2*level,rows=[];
-  $('aside p').textContent='Ta dig till bäcken högst upp. Vänta på gräset mellan körfälten. Pilarna flyttar dig ett steg. Tre krockar ger ett nytt försök.';
-  scene('<div class="road"></div>');let road=$('.road');
+  const plan=roadPlan(level),{top,spec,lanes}=plan,rows=[];
+  let x=5,y=0,t=0,hits=0,credit=0,lastMove=-10,started=false;
+  $('#jround').textContent+=' · '+spec.name;
+  $('aside p').textContent='Nå bäcken högst upp. Flytta ett steg med piltangenterna, WASD eller knapparna. Vänta på gräsremsan och läs av luckorna mellan bilarna.'+(level>=3?' Sikta på den ljusa strandöppningen.':'');
+  scene('<div class="road"></div>');const road=$('.road');
+  stage.tabIndex=0;stage.setAttribute('aria-label','Utterspelets bana. Använd piltangenterna eller WASD.');
   for(let i=0;i<=top;i++){
-   let row=document.createElement('div');road.append(row);row.style.bottom=(i*100/(top+1))+'%';row.style.height=(100/(top+1))+'%';
-   if(i===0||i===top){row.className="creek";continue}
-   if(i%3===0){row.className="bank";continue}
+   const row=document.createElement('div');road.append(row);row.style.bottom=(i*100/(top+1))+'%';row.style.height=(100/(top+1))+'%';
+   if(i===0||i===top){
+    row.className='creek';
+    if(i===top&&level>=3){const gap=document.createElement('span');gap.textContent='MÅL';gap.style.cssText='position:absolute;display:grid;place-items:center;top:0;height:100%;background:#c2ecdb;color:#173932;font-weight:800;letter-spacing:.06em;left:'+spec.exit[0]/11*100+'%;width:'+(spec.exit[1]-spec.exit[0]+1)/11*100+'%';row.append(gap)}
+    continue
+   }
+   if(!lanes[i]){row.className='bank';continue}
    row.className='lane';
-   for(let j=0;j<2;j++){const car=document.createElement('i');row.append(car);car.style.backgroundColor=['#aa4939','#f2c163','#48849a'][(i+j)%3];rows.push({i,car,offset:(i*3+j*7)%14,v:(i%2===0?-1:1)*(1.6+.48*level+.24*(i%4))})}
+   lanes[i].cars.forEach((vehicle,j)=>{const car=document.createElement('i');row.append(car);car.style.width=lanes[i].width/11*100+'%';car.style.backgroundColor=['#aa4939','#f2c163','#48849a'][(i+j)%3];rows.push({car,vehicle})})
   }
   let ot=document.createElement('div');ot.className='ot';ot.innerHTML='<svg viewBox="0 0 64 82" height="100%" width="100%" aria-hidden="true"><g fill="#764329" stroke="#432b23" stroke-width="2.3"><path d="M22 25Q10 10 8 20L16 35L12 55L19 56L25 50Q40 63 18 79Q44 75 40 52L52 57L48 33Q63 12 51 17L43 24Q32 15 22 25Z"/><ellipse cx="32" cy="18" rx="18" ry="15"/><circle cx="15" cy="19" r="4"/><circle cx="49" cy="19" r="4"/></g><path d="M24 36Q19 47 33 50Q43 47 40 32" fill="#935937"/><g fill="#261e1e"><ellipse cx="32" cy="10" rx="10" ry="6" fill="#edce99"/><ellipse cx="32" cy="6" rx="5" ry="3"/><circle cx="23" cy="15" r="3"/><circle cx="41" cy="15" r="3"/></g><path d="M26 9L9 4M26 11L8 10M38 9L55 4M38 11L56 10" stroke="#f6eada" fill="none"/></svg>';road.append(ot);
-  function place(){ot.style.left=(x+.5)*100/11+'%';ot.style.bottom=(y+.5)*100/(top+1)+'%';ot.style.opacity=shield>0?.6:1}
+  ot.style.height=94/(top+1)+'%';
+  function place(){ot.style.left=(x+.5)*100/11+'%';ot.style.bottom=(y+.5)*100/(top+1)+'%'}
   function draw(){
-   place();for(const {i,car,offset,v} of rows){
-    const a=((offset+t*v)%14+14)%14-1.5;car.style.left=a/11*100+'%';car.style.transform=v>0?'':'scaleX(-1)';
-    if(i===y&&Math.abs(a-x-.5)<1.16&&!shield){hits++;x=5;y=0;shield=1;place();message('Tillbaka vid bäcken. '+(3-hits)+' liv kvar.');if(hits>=3){finish(false,'Följ en lucka och vänta på gräsremsan.');return}}
-   }
+   place();for(const {car,vehicle} of rows){car.style.left=carX(vehicle,t)/11*100+'%';car.style.transform=vehicle.v>0?'':'scaleX(-1)'}
   }
-  act=k=>{if(!['↑','↓','←','→'].includes(k))return;started=true;x=Math.min(10,Math.max(0,x+(k==='→')-(k==='←')));y=Math.max(0,y+(k==='↑')-(k==='↓'));shield=0;draw();if(y===top)finish(true,'Framme! En strandremsa under en bro kan låta en utter följa vattnet förbi vägen.')};
+  function crash(){
+   hits++;x=5;y=0;lastMove=t;place();
+   if(hits>=spec.lives){finish(false,'Följ en lucka och använd gräsremsan. Du får försöka igen på samma bana.');return true}
+   message('Tillbaka vid bäcken. '+(spec.lives-hits)+' liv kvar.');return false
+  }
+  act=k=>{
+   if(!directions[k]||t-lastMove<10)return;
+   started=true;const priorY=y;[x,y]=roadStep(plan,x,y,k);lastMove=t;
+   if(k==='↑'&&priorY===top-1&&y===priorY&&level>=3)message('Gå i sidled till den ljusa strandöppningen.');
+   if(isExit(plan,x,y)){draw();finish(true,level+1===levelCount()?'Framme! En strandremsa under en bro kan låta en utter följa vattnet förbi vägen.':'Framme vid nästa bäck!');return}
+   if(collides(plan,x,y,t)&&crash())return;draw()
+  };
   for(const k of ['↑','←','↓','→'])button(k,()=>act?.(k)).setAttribute('aria-label',({'↑':'Framåt','↓':'Backa','←':'Vänster','→':'Höger'})[k]);
-  pad.classList.add('arrows');dispose=()=>pad.classList.remove('arrows');message('3 liv · Använd knapparna eller piltangenterna.');tick(dt=>{t+=dt;shield=Math.max(0,shield-dt);draw()})
+  pad.classList.add('arrows');dispose=()=>{pad.classList.remove('arrows');stage.removeAttribute('tabindex');stage.removeAttribute('aria-label')};
+  message(spec.lives+' liv · Starta med en pil eller en knapp.');
+  draw();stage.focus({preventScroll:true});
+  tick(dt=>{if(!started)return;credit+=dt*60;while(credit>=1){credit--;t++;if(collides(plan,x,y,t)&&crash())return}draw()});
+
  }
  const foods=[
  ['j1','Stenknäck','Knäcka en hård kärna','Den korta, grova näbben tål högt tryck.'],
@@ -110,7 +162,11 @@
    for(const outside of [false,true])button(outside?'Yttergren · 3 kryp':'I lä · 1 kryp',()=>{let n=outside?3:1;e+=n-(outside?wind[i]:1)-1;food+=n;i++;show()})
   }show()
  }
- dlg.addEventListener('keydown',e=>{let k={ArrowRight:'→',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓'}[e.key];if(k&&act){e.preventDefault();if(!e.repeat)act(k)}});
+ window.addEventListener('keydown',e=>{
+  if(!dlg.open||!act||key!=='UTTER'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
+  const k={ArrowRight:'→',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',d:'→',w:'↑',a:'←',s:'↓'}[e.key?.length===1?e.key.toLowerCase():e.key];
+  if(!k)return;e.preventDefault();e.stopPropagation();act(k);
+ },true);
  $('.exit').onclick=()=>dlg.close();dlg.onclose=cancel;
  window.WinterPuzzles=Object.freeze({has:k=>names.includes(k)||old.has(k),name:k=>games[k]?.[0]||old.name(k),open(k,f){if(!names.includes(k))return old.open(k,f);if(dlg.open)return;key=k;award=f;level=0;window.dispatchEvent(new Event('winter-arcade-open'));dlg.showModal();start()},hide(){cancel();if(dlg.open)dlg.close();old.hide()},clear(){this.hide();old.clear()}})
 })();

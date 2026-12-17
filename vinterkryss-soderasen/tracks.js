@@ -77,10 +77,12 @@ const groups=[["hare","squirrel","fox","mallard"],["roe","boar","moose","badger"
 const random=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const node=(tag,id)=>{const n=document.createElement(tag);if(id)n.id=id;return n};
 const css=node("style");css.textContent=`
-#tracks-game{color:#203d37;background:#f8f6ed;width:min(940px,calc(100% - 1rem));max-width:none;max-height:calc(100dvh - 1rem);padding:clamp(.65rem,2.2vw,1.5rem);border:1px solid #9db8a9;border-radius:22px;overscroll-behavior:contain}
-#tracks-game::backdrop{background:#0b211c9e;backdrop-filter:blur(4px)}
-#tracks-game h2{color:#154a42;font-family:Georgia,serif;font-weight:600;font-size:clamp(1.7rem,5vw,2.6rem);margin:.1rem 0}#tracks-game h3{margin:.25rem 0 .45rem;font-size:1rem}
-#tracks-game .tg-head{display:flex;justify-content:space-between;align-items:center;gap:.45rem;flex-wrap:wrap}
+#tracks-game{box-sizing:border-box;color:#203d37;background:#f8f6ed;width:calc(100% - clamp(.65rem,2vw,2rem));max-width:1480px;height:calc(100dvh - clamp(.65rem,2vw,2rem));max-height:none;margin:auto;padding:clamp(.7rem,2vw,1.5rem);border:1px solid #9db8a9;border-radius:18px;overscroll-behavior:contain;overflow:auto}
+#tracks-game.tg-wide{max-width:none;width:calc(100% - 4px);height:calc(100dvh - 4px);border-radius:10px}
+#tracks-game::backdrop{background:#0b211cb0;backdrop-filter:blur(5px)}
+#tracks-game .tg-head{display:flex;justify-content:space-between;align-items:center;gap:.55rem;flex-wrap:wrap;position:static;background:none;color:#154a42;padding:0 0 .6rem;border-bottom:1px solid #a9beae;box-shadow:none}
+#tracks-game .tg-head h2{color:inherit;font-family:Georgia,serif;font-weight:600;font-size:clamp(1.65rem,3.5vw,2.65rem);margin:.1rem 0}#tracks-game h3{margin:.2rem 0 .45rem;font-size:1rem}
+#tracks-game .tg-head-actions{display:flex;gap:.45rem;flex-wrap:wrap}
 #tracks-game .tg-note{margin:.4rem 0;font-size:.95rem;line-height:1.39}
 #tracks-game .tg-controls{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.55rem 0}
 #tracks-game button{border:1px solid #9db8a9;border-radius:11px;background:#fffdf6;color:#173b34;padding:.45rem .7rem;font:inherit;cursor:pointer;min-height:44px}
@@ -88,23 +90,28 @@ const css=node("style");css.textContent=`
 #tracks-game .tg-primary{background:#12574c;color:#fff}
 #tracks-game .tg-board{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.3rem,2vw,1.1rem)}
 #tracks-game .tg-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.2rem,1.5vw,.7rem)}
-#tracks-game .tg-card{padding:.1rem .1rem .29rem;overflow:hidden;text-align:center;font-size:clamp(.75rem,2.5vw,.98rem);font-weight:650;line-height:1.2}
-#tracks-game .tg-card svg{display:block;width:100%;height:auto;border-radius:8px;margin-bottom:.23rem}
+#tracks-game .tg-card{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:1fr auto;align-items:center;gap:.32rem;min-width:0;width:100%;padding:.28rem;text-align:center;font-size:clamp(.8rem,1.75vw,1.02rem);font-weight:650;line-height:1.2}
+#tracks-game .tg-visual{display:block;position:relative;min-width:0;aspect-ratio:1.65;overflow:hidden;border-radius:8px;background:#eaf0e8}
+#tracks-game .tg-card svg,#tracks-game .tg-card img.tg-wild{display:block;position:absolute;inset:0;width:100%;height:100%;max-height:none;margin:0;object-fit:contain}
+#tracks-game .tg-card svg{overflow:hidden}
+#tracks-game .tg-caption{display:block;padding:.15rem .1rem;overflow-wrap:anywhere}
 #tracks-game .tg-card[aria-pressed=true]{background:#e2eddf;outline:2px solid #246c58;outline-offset:0}
 #tracks-game .tg-card:disabled{opacity:.68;cursor:default}
 #tracks-game .tg-status{min-height:2.6em;margin:.55rem 0;padding:.48rem .7rem;background:#e4ede3;border-radius:10px;font-size:.9rem;line-height:1.36}
 #tracks-game .tg-key{padding:.55rem .65rem;background:#edf0e7;border-radius:9px;margin:.45rem 0}#tracks-game .tg-key summary{cursor:pointer;font-weight:650}#tracks-game .tg-key ul{padding-left:1.15rem}#tracks-game .tg-key li{padding:.2rem 0}
 #tracks-game .tg-word{font-family:Georgia,serif;font-size:clamp(1.6rem,6vw,2.6rem);color:#144d43}
 #tracks-game .tg-source{font-size:.77rem;line-height:1.3}
-@media(max-width:520px){#tracks-game .tg-cards{grid-template-columns:minmax(0,1fr)}#tracks-game .tg-card svg{max-height:73px;background:#eef5f1}}
+@media(max-width:620px){#tracks-game .tg-board{grid-template-columns:1fr}#tracks-game .tg-card{min-height:0}#tracks-game .tg-visual{aspect-ratio:1.9}}
 `;
 document.head.append(css);
 const dialog=node("dialog","tracks-game");dialog.setAttribute("aria-labelledby","tg-title");
-dialog.innerHTML='<header class="tg-head"><div><small>Spårsnö vid Skärån</small><h2 id="tg-title" tabindex="-1">Vem gick här?</h2></div><button type="button" data-close>Stäng</button></header><div id="tg-body"></div><p class="tg-source">Spårbilderna är schematiska exempel. Underlag: <a target="_blank" rel="noopener" href="'+source+'">Naturhistoriska riksmuseet</a> · <a target="_blank" rel="noopener" href="'+sheets+'">museets spårbilder med skala</a>.</p>';
+dialog.innerHTML='<header class="tg-head"><div><small>Spårsnö vid Skärån</small><h2 id="tg-title" tabindex="-1">Vem gick här?</h2></div><div class="tg-head-actions"><button type="button" data-wide aria-pressed="false">Större vy</button><button type="button" data-close>Stäng</button></div></header><div id="tg-body"></div><p class="tg-source">Spårbilderna är schematiska exempel. Underlag: <a target="_blank" rel="noopener" href="'+source+'">Naturhistoriska riksmuseet</a> · <a target="_blank" rel="noopener" href="'+sheets+'">museets spårbilder med skala</a>.</p>';
 document.body.append(dialog);
 const body=dialog.querySelector("#tg-body");
 let phase=0,picked=null,matched=new Map(),sample=[],attempt=0,award=null,done=false,keyOpen=false,previous=null;
 dialog.querySelector("[data-close]").onclick=()=>dialog.close();
+const wide=dialog.querySelector("[data-wide]");
+wide.onclick=()=>{const on=dialog.classList.toggle("tg-wide");wide.setAttribute("aria-pressed",String(on));wide.textContent=on?"Normal vy":"Större vy"};
 dialog.addEventListener("close",()=>{const p=previous;previous=null;if(p?.isConnected&&!p.hidden)p.focus({preventScroll:true});});
 function begin(n){phase=n;picked=null;matched=new Map();sample=random(groups[n]);keyOpen=false;render();body.querySelector("button")?.focus({preventScroll:true});}
 function render(message="",focus=""){
@@ -113,8 +120,8 @@ function render(message="",focus=""){
   body.querySelector("[data-back]").onclick=()=>dialog.close();body.querySelector("[data-again]").onclick=()=>{done=false;attempt=0;begin(0)};body.querySelector("[data-back]").focus({preventScroll:true});return;
  }
  const complete=matched.size===4;
- const animalButtons=groups[phase].map(k=>'<button type="button" class="tg-card" data-animal="'+k+'" '+(matched.has(k)?"disabled ":"")+'aria-pressed="'+(picked===k)+'">'+'<img class="tg-wild" alt="" src="'+(['crow','otter'].includes(k)?'assets/r46/'+k:'assets/r45/g'+['hare','squirrel','fox','badger','roe','boar','moose','mallard'].indexOf(k))+'.jpg">'+tracks[k][0]+(matched.has(k)?" ✓":"")+'</button>').join("");
- const trackButtons=sample.map((k,i)=>'<button type="button" class="tg-card" data-track="'+k+'" '+(matched.has(k)?"disabled ":"")+' aria-label="Spår '+(i+1)+'. '+tracks[k][1]+'">'+print(k)+'Spår '+(i+1)+(matched.has(k)?" ✓":"")+'</button>').join("");
+ const animalButtons=groups[phase].map(k=>'<button type="button" class="tg-card" data-animal="'+k+'" '+(matched.has(k)?"disabled ":"")+'aria-pressed="'+(picked===k)+'">'+'<span class="tg-visual"><img class="tg-wild" alt="" src="'+(['crow','otter'].includes(k)?'assets/r46/'+k:'assets/r45/g'+['hare','squirrel','fox','badger','roe','boar','moose','mallard'].indexOf(k))+'.jpg"></span><span class="tg-caption">'+tracks[k][0]+(matched.has(k)?" ✓":"")+'</span></button>').join("");
+ const trackButtons=sample.map((k,i)=>'<button type="button" class="tg-card" data-track="'+k+'" '+(matched.has(k)?"disabled ":"")+' aria-label="Spår '+(i+1)+'. '+tracks[k][1]+'"><span class="tg-visual">'+print(k)+'</span><span class="tg-caption">Spår '+(i+1)+(matched.has(k)?" ✓":"")+'</span></button>').join("");
  body.innerHTML='<p class="tg-note" id="tg-help">Tryck på ett djur och sedan på dess spår. Ta hjälp av spårnyckeln om du vill. Alla spårbilder har samma skala. Små detaljer syns bäst om du förstorar sidan.</p><p class="tg-note"><strong>Omgång '+(phase+1)+' av 3 · '+['Tassar och simhud','Klövar och långa klor','Vid bäcken'][phase]+'</strong> · '+(phase*4+matched.size)+' av '+groups.flat().length+' par</p><div class="tg-board"><section aria-label="Djur"><h3>Djur</h3><div class="tg-cards">'+animalButtons+'</div></section><section aria-label="Spår i snö"><h3>Spår i snö</h3><div class="tg-cards">'+trackButtons+'</div></section></div><p class="tg-status" role="status">'+(message||"Börja med ett djur. Titta sedan efter ett kännetecken som passar.")+'</p>'+(complete?'<button type="button" class="tg-primary" data-next>'+(phase===2?"Ett sista spår":"Nästa fyra spår")+'</button>':'')+'<details class="tg-key" '+(keyOpen?'open':'')+'><summary>Spårnyckel: vad ska jag titta efter?</summary><ul>'+groups[phase].map(k=>'<li><strong>'+tracks[k][0]+':</strong> '+tracks[k][2]+'</li>').join("")+'</ul></details>';
  body.querySelector("details").ontoggle=e=>{keyOpen=e.currentTarget.open};
  if(complete)body.querySelector("[data-next]").focus({preventScroll:true});
