@@ -12,7 +12,7 @@
  const puzzles=globalThis.WinterPuzzles;
  const games={...Frost.games,...Snow.games,TJÄLE:{name:"Mullvadens rike"},
   "NÖTFÖRRÅD":{mode:"maze",name:"Tillbaka till tallen",scene:"Vinterarkad · Tallskogen",intro:"På varje bana ska du samla alla nötter och nå tallen med gul vimpel. Om en mård tar dig förlorar du ett liv och börjar vid senaste gömman.",how:"Tryck på en stig för att springa dit. Du kan också använda pilarna. Tiden startar vid första steget.",action:"Upp",unit:"Nötter"},
-  "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med alla fyra tassarna mellan vimplarna. Prova fem sträckor på grus, is och packad snö.",how:"Tryck på spelplanen för att starta och en gång till för att bromsa. Du kan också använda knappen eller mellanslag.",action:"Kör",unit:"Stopp"},
+  "FRIKTION":{mode:"ice",name:"Rävens fäste",title:"Hinner du stanna?",scene:"Vinterarkad · Skogsstigen",intro:"Rävspåren övergår i långa glidmärken. Stanna med alla fyra tassarna mellan vimplarna. Prova fem sträckor på grus, is och packad snö. Mätaren för fäste går från 1 (mycket halt) till 5 (mycket bra fäste). Den visar underlaget, inte när du ska bromsa.",how:"Tryck på spelplanen för att starta och en gång till för att bromsa. Du kan också använda knappen eller mellanslag.",action:"Kör",unit:"Stopp"},
   "NÖTKÄRNA":{mode:"forest",name:"Nötväckans vinterförråd",scene:"Vinterarkad · Bokskogen",intro:"Samla nötter och ta dig till målet.",how:"Tryck på spelplanen för att hoppa. Du kan också använda uppåtpilen eller mellanslag. Styr i sidled med pilarna.",unit:"Nötter",action:"Hoppa"},
   "STRÖMMANDE":{mode:"water",name:"Strömstaren i forsen",scene:"Vinterarkad · Vinterbäcken",intro:"Dyk efter larver och ta dig till målet.",how:"Tryck där du vill simma. Tryck vid ytan för att hämta luft. Du kan också styra med pilarna.",unit:"Larver",action:"Ytan"}
  };
@@ -324,6 +324,15 @@
   ctx.setTransform(cw/W,0,0,ch/sceneH,0,-top*ch/sceneH);draw();
  }
  new ResizeObserver(resize).observe(canvas.parentElement);
+ const foxGripReadout=(()=>{
+  const friktionsvarden=trails.stops.map(bana=>bana.decel);
+  const min=Math.min(...friktionsvarden),max=Math.max(...friktionsvarden);
+  return n=>{
+   const f=trails.stops[n].decel;
+   const steg=max===min?3:Math.round(1+4*(f-min)/(max-min));
+   return "Fäste "+steg+"/5 · "+["","mycket halt","halt","medel","bra fäste","mycket bra fäste"][steg];
+  };
+ })();
  function updateHud(){
   const st=state,g=games[key];
   if(trails.isTrail(st.mode)){
@@ -332,7 +341,7 @@
    if(mark!==hud){
     q("arcade-score").textContent=g.unit+" "+n+"/"+st.p.target;
     q("arcade-life").textContent=maze?"Liv "+st.life+" · "+seconds+" s":"Liv "+st.life;
-    q("arcade-distance").textContent=maze?(st.shield>0?"Skyddad!":n===st.p.target?"Till vimpeln!":"Hitta nötterna"):trails.stops[st.level].label;
+    q("arcade-distance").textContent=maze?(st.shield>0?"Skyddad!":n===st.p.target?"Till vimpeln!":"Hitta nötterna"):trails.stops[st.level].label+" · "+foxGripReadout(st.level);
     if(!maze)q("arcade-up").textContent=st.run==="ready"?"Kör":st.run==="dash"?"Bromsa":st.run==="brake"?"Bromsar…":"Vänta…";
     q("arcade-live").textContent=st.cue;hud=mark;
    }

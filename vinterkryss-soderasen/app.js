@@ -522,7 +522,13 @@ q("arithClaim").onclick=()=>{
 };
 
 const blocked=x=>isMath(x)?!earnedMath(x):threeStages(x)||x.snow?!won(x):gates.has(x)&&!known(x)&&!(gates.get(x).length&&gates.get(x).every(i=>solved(clues[i])));
-const gateMessage=x=>isMath(x)?'Klara två räkneexempel i följd för att få ordet.':x.snow?gameLead[x.a]:threeStages(x)?"Klara alla banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const gateMessage=x=>isMath(x)?'Klara två räkneexempel i följd för att få ordet.':x.a==="FRIKTION"?"Klara alla fem banor för att kunna skriva svaret.":x.snow?gameLead[x.a]:threeStages(x)?"Klara alla banorna för att få ordet.":puzzles.has(x.a)?"Klara klurigheten för att få ordet.":"Klara banan för att få ordet.";
+const signalFoxLock=(x,grid)=>{
+ if(!x||x.a!=="FRIKTION"||!blocked(x))return;
+ const id=grid?"gridnote":"game-note";
+ say(q(id),gateMessage(x));
+};
+const foxTyping=e=>!e.ctrlKey&&!e.metaKey&&!e.altKey&&(e.key.length===1||e.key==="Backspace"||e.key==="Delete");
 const gameLead={...Frost.lead,
  TJÄLE:"Samla daggmaskarna och hitta tillbaka till boet på alla fem banor.",
  BYTESDJUR:"Samla frön och återvänd till boet på alla fyra banorna.",
@@ -622,10 +628,11 @@ for(let r=0;r<height;r++)for(let c=0;c<width;c++){
   let repeat=false;
   t.addEventListener("pointerdown",()=>{repeat=v.members.includes(st.active)&&document.activeElement===t});
 
-  t.addEventListener("click",()=>{lastClueControl=t;if(!clueOpened){pick(v.starts.length?v.starts:v.members);return}choose(v.members,repeat);t.select()});
+  t.addEventListener("click",()=>{lastClueControl=t;if(!clueOpened){pick(v.starts.length?v.starts:v.members);return}choose(v.members,repeat);t.select();if(v.members.includes(st.active))signalFoxLock(clues[st.active],true)});
   t.addEventListener("focus",()=>{if(clueOpened&&!v.members.includes(st.active))choose(v.starts.length?v.starts:v.members,false)});
-  t.addEventListener("input",()=>{if(!clueOpened){lastClueControl=t;open((v.starts.length?v.starts:v.members)[0],false)}if(!v.members.includes(st.active)||blocked(clues[st.active])){t.value=st.values[k]??"";return}clearGridFeedback();if(locked(v)){t.value=st.values[k];step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
+  t.addEventListener("input",()=>{if(!clueOpened){lastClueControl=t;open((v.starts.length?v.starts:v.members)[0],false)}if(!v.members.includes(st.active)||blocked(clues[st.active])){if(v.members.includes(st.active))signalFoxLock(clues[st.active],true);t.value=st.values[k]??"";return}clearGridFeedback();if(locked(v)){t.value=st.values[k];step(k,1);return}delete st.drafts[st.active];t.value=letter(t.value).slice(-1);v.el.classList.remove("err");say(q("feedback"),"");say(q("gridnote"),"");st.values[k]=t.value;refresh(true);if(t.value)step(k,1)});
   t.addEventListener("keydown",ev=>{
+   if(clueOpened&&v.members.includes(st.active)&&foxTyping(ev))signalFoxLock(clues[st.active],true);
    if(!clueOpened&&(ev.key==="Enter"||ev.key===" ")){ev.preventDefault();lastClueControl=t;pick(v.starts.length?v.starts:v.members);return;}
    if((ev.key===" ")&&v.members.length>1&&!ev.ctrlKey&&!ev.metaKey){ev.preventDefault();choose(v.members,true);return}
    if(ev.key==="Enter"){ev.preventDefault();checkGridWord();return;}
@@ -748,13 +755,15 @@ function wordView(x){
    const el=document.createElement("input");el.type="text";el.setAttribute("autocorrect","off");el.inputMode="text";el.autocomplete="off";el.autocapitalize="characters";el.spellcheck=false;el.dataset.key=k;
    const move=delta=>{let at=i+delta;while(ids[at]&&locked(cells.get(ids[at])))at+=delta;const next=pattern.children[at];next?.focus();next?.select();};
    el.addEventListener("focus",()=>el.select());
+   el.addEventListener("click",()=>signalFoxLock(x,false));
    el.addEventListener("input",()=>{
-    if(blocked(x)||locked(cells.get(k))){el.value=st.values[k]??"";return;}
+    if(blocked(x)||locked(cells.get(k))){signalFoxLock(x,false);el.value=st.values[k]??"";return;}
     const c=letter(el.value).slice(-1);st.values[k]=c;el.value=c;
     clearGridFeedback();result("");refresh(true);if(c)move(1);
    });
    el.addEventListener("paste",e=>pasteWord(e,i,false));
    el.addEventListener("keydown",e=>{
+    if(foxTyping(e))signalFoxLock(x,false);
     if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(e.key)){e.preventDefault();move(["ArrowLeft","ArrowUp"].includes(e.key)?-1:1)}
     if(e.key==="Backspace"&&!el.value){e.preventDefault();move(-1);}
    });
@@ -920,7 +929,7 @@ function showBoard(on){
 }
 q("jump").onclick=()=>{if(!clueOpened)return;showBoard(false);q("question-title").focus({preventScroll:true});};
 q("backgrid").onclick=focusCurrent;
-q("writegrid").onclick=()=>{if(isMath(clues[st.active])&&!solved(clues[st.active])){showBoard(false);q(earnedMath(clues[st.active])?"arithClaim":"arithNumber").focus();return;}if(blocked(clues[st.active])){q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
+q("writegrid").onclick=()=>{if(isMath(clues[st.active])&&!solved(clues[st.active])){showBoard(false);q(earnedMath(clues[st.active])?"arithClaim":"arithNumber").focus();return;}if(blocked(clues[st.active])){signalFoxLock(clues[st.active],false);q("game-start").focus();q("winter-game").scrollIntoView({block:"center"});return;}const el=pattern.querySelector("input:not([readonly])")??pattern.firstElementChild;el?.scrollIntoView({block:"center"});el?.focus({preventScroll:true});};
 const boardView=board.parentElement, zoomRange=q("grid-size"), zoomMax=76;
 const fitTile=()=>Math.max(1,Math.floor(Math.min((boardView.clientWidth-16-(width-1))/width,(boardView.clientHeight-16-(height-1))/height)*10)/10);
 const currentTile=()=>parseFloat(board.style.getPropertyValue("--tile"))||fitTile();
