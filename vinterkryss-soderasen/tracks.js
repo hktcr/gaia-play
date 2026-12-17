@@ -26,37 +26,54 @@ const critter={
 };
 function animal(k){return '<svg viewBox="0 0 180 96" aria-hidden="true"><rect width="180" height="96" fill="'+back+'"/><path d="M0 57L20 34L43 57L55 41L76 59L102 41L124 55L148 31L180 55V82H0Z" fill="'+ground+'"/>'+snow+critter[k]+'</svg>'}
 const tracks={
+ crow:["Kråka","Tre långa tår pekar framåt och en bakåt. Mellan tårna syns snö.","Leta efter en lång baktå och tre smala framtår utan simhud. Flera kråkfåglar kan lämna liknande spår."],
+ otter:["Utter","Fem tår i en båge med korta klomärken och svaga avtryck efter simhud.","Titta efter en bred tass med fem tår i båge. Ibland syns också simhuden i snön. Jämför med grävlingens långa klor."],
  hare:["Fälthare","Fyra i varje hopp. Två långa bakfotsavtryck ligger bredvid varandra framför de mindre, som ofta hamnar snett bakom varandra. Pilen visar djurets riktning.","Bakfötter ungefär 8 cm i exemplet. Jämför deras storlek och de mindre framtassarnas läge med ekorren."],
- squirrel:["Ekorre","Fyra tydliga avtryck per hopp. De två större bakfötterna har långa tår. De små framtassarna hamnar bakom och ganska nära varandra.","Bakfötterna är ungefär 5 cm i exemplet; tydliga tår kan synas. Såväl hare som ekorre kan lämna fyrgrupper."],
- fox:["Rödräv","Ett avlångt tassavtryck med fyra tår, en trampdyna och små klomärken. I trav kan avtrycken bilda en smal rad.","Avtrycket är ungefär 5–7 cm här. Ett enstaka avtryck kan likna en hunds; spårlöpan ger mer att jämföra."],
+ squirrel:["Ekorre","Fyra tydliga avtryck per hopp. De två större bakfötterna har långa tår. De små framtassarna hamnar bakom och ganska nära varandra.","Bakfötterna är ungefär 5 cm i exemplet. Tydliga tår kan synas. Såväl hare som ekorre kan lämna fyrgrupper."],
+ fox:["Rödräv","Ett avlångt tassavtryck med fyra tår, en trampdyna och små klomärken. I trav kan avtrycken bilda en smal rad.","Avtrycket är ungefär 5 till 7 cm här. Ett enstaka avtryck kan likna en hunds. Spårlöpan ger mer att jämföra."],
  badger:["Grävling","En bred framtass med fem tår i en rad och klomärken en bit framför tårna.","De långa märkena framför fem tår är viktiga. Grävlingen kan gå ut under milda perioder på vintern."],
- roe:["Rådjur","Ett litet, smalt, spetsigt klövavtryck. Två huvudhalvor syns. Inga tydliga märken från lättklövarna i detta exempel.","Avtrycket är ungefär 4–5 cm här. I djup snö kan även lättklövarna lämna märken. Rådjur och små hjortar kan vara svåra att skilja åt."],
- boar:["Vildsvin","Två ganska breda klövhalvor och två mindre avtryck bakom. De mindre sitter brett isär, utanför huvudavtryckets sidor.","Titta särskilt på hur de bakre lättklövarna sitter. De syns bättre i mjukt underlag; ett ofullständigt spår kan vara svårt att bestämma."],
+ roe:["Rådjur","Ett litet, smalt, spetsigt klövavtryck. Två huvudhalvor syns. Inga tydliga märken från lättklövarna i detta exempel.","Avtrycket är ungefär 4 till 5 cm här. I djup snö kan även lättklövarna lämna märken. Rådjur och små hjortar kan vara svåra att skilja åt."],
+ boar:["Vildsvin","Två ganska breda klövhalvor och två mindre avtryck bakom. De mindre sitter brett isär, utanför huvudavtryckets sidor.","Titta särskilt på hur de bakre lättklövarna sitter. De syns bättre i mjukt underlag. Ett ofullständigt spår kan vara svårt att bestämma."],
  moose:["Älg","Två stora klövhalvor. I exemplet är avtrycket ungefär 14 cm långt och 12 cm brett.","Jämför med rådjur med linjalen, inte bara formen. En vuxen älg lämnar i regel mycket större avtryck än ett rådjur."],
  mallard:["Gräsand","Tre långa tår pekar framåt och simhuden syns som en sammanhängande yta mellan dem.","Simhuden skiljer det här från tass- och klövspår. Liknande spår förekommer hos andra änder."]
 };
-const paws=(c=4,claw=0)=>{const a=c===5?[-13,-6,1,8,15]:[-11,-4,4,11];return P("M-12 8Q-15 2 -8 0L-3 -5Q0 -7 4 -5L12 0Q15 4 11 8Q3 13 0 10Q-6 13 -12 8Z")+a.map((x,i)=>{const y=-13+(c===5?Math.abs(i-2)*.7:Math.abs(i-1.5)*3);return E(x,y,3.2,4.7)+(claw?E(x,y-5-claw,1.05,claw>3?2.5:1.55):"")}).join("")+(c===5?E(-4,15,2.1,1.5)+E(3,15,2.1,1.5):"")};
 const hoof=(spread=0,dew=false)=>P("M-2 -18Q-13 -13 -14 5Q-13 15 -6 15Q-2 14 -2 6Z")+P("M2 -18Q13 -13 14 5Q13 15 6 15Q2 14 2 6Z")+(dew?E(-16-spread,18,3.8,4.6)+E(16+spread,18,3.8,4.6):"");
-const web=P("M0 9L-4 4L-19 -15L-7 -9L0 -20L8 -9L19 -15L4 5L3 10Z")+L("M0 6L0 -20M0 6L-19 -15M0 6L19 -15",pine,1.4);
-const hand=(rear)=> E(0,5,rear?3.5:4,rear?6:3)+[[-6,-4],[-3,-7],[0,-8],[3,-7],...(rear?[[6,-4]]:[])].map(([x,y])=>E(x,y,1.45,3)).join("");
-const hop=(hare)=>[[77,25,1],[103,25,1],[84,53,0],[95,hare?62:55,0]].map(([x,y,r])=>'<g transform="translate('+x+' '+y+')">'+(hare?(r?E(0,0,5,16):E(0,0,3.1,8.5)):('<g transform="scale('+(r?.91:.76)+')">'+hand(r)+'</g>'))+'</g>').join("")+L("M129 53V23M125 28L129 23L133 28",pine,1.3);
+const at=(x,y,r,p,s=1)=>'<g transform="translate('+x+' '+y+') rotate('+r+') scale('+s+')">'+p+'</g>';
+const pair=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+const toes=(n,spread,curve,claw)=>pair(n,i=>{
+ const j=i-(n-1)/2;
+ return at(j*spread,Math.abs(j)**2*curve,j*10,E(0,0,spread*.41,spread*.62)+P('M-.85 -3Q-.6 -'+(4+claw)+' .5 -'+(4.5+claw)+'L.9 -3Z'))
+});
+const hop=hare=>[[74,24,1],[106,24,1],[82,51,0],[97,hare?63:51,0]].map(([x,y,r])=>
+ at(x,y,(x<90?-1:1)*(r?9:5),hare?
+ P('M-4 -9Q-3 -14 2 -12Q6 -8 5 1L4 10Q3 16 -1 16Q-5 15 -5 5Z')+at(0,-12,0,toes(4,2.7,.8,0)):
+ E(0,4,4,r?7:4)+at(0,-5,0,toes(r?5:4,3.55,.65,.5)),r?1:hare?.57:.77)
+).join('')+L('M136 53V21M132 26L136 21L140 26',pine,1.5);
+const foxPrint=P('M-8 9Q-8 5 -4 3Q0 -2 4 3Q10 6 8 10Q5 12 0 10Q-5 12 -8 9Z')+at(0,-7,0,toes(4,5.6,2.6,.6));
 const style={
  hare:hop(true),squirrel:hop(false),
- fox:'<g transform="translate(86 23) scale(.79)">'+paws(4,1)+'</g><g transform="translate(94 54) scale(.79)">'+paws(4,1)+'</g>',
- badger:'<g transform="translate(90 34) scale(.65)">'+paws(5,5)+'</g>',
- roe:'<g transform="translate(90 31) scale(.48 .55)">'+hoof()+'</g>',
- boar:'<g transform="translate(90 28) scale(.68 .74)">'+hoof(1,true)+'</g>',
- moose:'<g transform="translate(90 34)">'+P("M-3 -27C-12 -26 -21 -16 -22 -5C-25 2 -24 14 -19 20C-15 26 -9 28 -6 27C-4 26 -3 22 -3 16Z")+P("M3 -27C12 -26 21 -16 22 -5C25 2 24 14 19 20C15 26 9 28 6 27C4 26 3 22 3 16Z")+'</g>',
- mallard:'<g transform="translate(90 33) scale(.74 .9)">'+web+'</g>'
+ fox:at(86,19,4,foxPrint)+at(94,53,-3,foxPrint),
+ badger:at(90,35,-6,P('M-14 3Q-7 -1 5 0Q15 0 14 6Q10 11 1 11Q-12 11 -14 3Z')+E(-6,13,3,2)+at(0,-6,0,toes(5,6.1,.48,6))),
+ roe:at(90,34,4,hoof(),.55),boar:at(90,30,-5,hoof(1,true),.78),
+ moose:at(90,35,3,hoof(),1.7),
+ mallard:at(90,36,-9,P('M-2 12L-17 -12Q-6 -4 0 -19Q5 -6 15 -13L2 12Z','#739599')+L('M1 12L0 -19M1 10L-17 -13M1 10L16 -14M1 10L-2 15',ink,2.1)),
+ crow:at(90,37,8,L('M-1 1L-14 -10M0 1L0 -16M1 0L12 -11M0 1L-3 11',ink,2.15)+E(0,1,2.6,2.8)+L('M-14 -10l-2 -2M0 -16v-2M12 -11l2 -2M-3 11l-1 2',ink,1)),
+ otter:at(90,34,-8,P('M-13 0Q-8 -2 -6 -9Q0 -7 5 -10L14 -2L9 6L-7 7Z','#71979c')+at(0,-9,0,toes(5,6.4,1.9,.4))+P('M-11 5Q-5 0 2 0Q13 1 11 8Q6 13 -4 11Q-12 10 -11 5Z')+E(-6,13,3,2))
 };
-function print(k){return '<svg viewBox="0 0 180 90" role="img" aria-label="'+tracks[k][1]+'"><rect width="180" height="90" fill="'+light+'"/>'+style[k]+'<path d="M14 77H54M14 73V81M34 74V80M54 73V81" stroke="'+pine+'" stroke-width="1.5"/><text x="60" y="80" font-size="8" fill="'+pine+'">10 cm</text></svg>'}
+function print(k){
+ const stamp=style[k].replaceAll(ink,'#294559');
+ return '<svg viewBox="0 0 180 90" role="img" aria-label="'+tracks[k][1]+'"><rect width="180" height="90" rx="8" fill="#e1eff4"/><path d="M0 13Q60 30 180 4V0H0M0 70Q100 56 180 71V90H0" fill="#f3f9f9"/>'+
+ pair(60,i=>E((i*73)%180,(i*31)%89,.4+i%3*.38,.7,i%3?'#fff':'#c6dde6'))+
+ '<g transform="translate(.5 1.4)">'+stamp.replaceAll('#294559','#fff')+'</g><g transform="translate(-.6 -.8)">'+stamp.replaceAll('#294559','#809faf')+'</g>'+stamp+
+ '<path d="M12 78H52M12 74V82M32 75V81M52 74V82" stroke="'+pine+'" stroke-width="1.5"/><text x="58" y="81" font-size="9" font-family="system-ui" fill="'+pine+'">10 cm</text></svg>';
+}
 def.img="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(print("hare").replace("<svg ","<svg xmlns=\"http://www.w3.org/2000/svg\" "));
 def.alt="En schematisk bild av en grupp med fyra avtryck efter ett djur som skuttat i snön. Längst fram ligger två långa avtryck bredvid varandra. En pil visar riktningen och en skalstreckslinje visar tio centimeter.";
 const application=DATA.clues.find(x=>x.i===56&&x.d===1&&x.a==="HARE");
 if(application)application.follow="Jämför fyrgrupperna i Vem gick här? (41 lodrätt). Vilken detalj i dina avtryck talar mest för hare, och varför är spåret inte ett säkert artbevis?";
 const deer=DATA.clues.find(x=>x.i===16&&x.d===0&&x.a==="RÅDJUR");
 if(deer)deer.follow="I 41 lodrätt fick du jämföra klövspår med hjälp av en skala. Här ser du båda djuren. Vilket kännetecken på bakdelen hjälper dig att skilja dem åt, men syns inte i ett klövspår?";
-const groups=[["hare","squirrel","fox","mallard"],["roe","boar","moose","badger"]];
+const groups=[["hare","squirrel","fox","mallard"],["roe","boar","moose","badger"],["otter","mallard","crow","badger"]];
 const random=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const node=(tag,id)=>{const n=document.createElement(tag);if(id)n.id=id;return n};
 const css=node("style");css.textContent=`
@@ -92,13 +109,13 @@ dialog.addEventListener("close",()=>{const p=previous;previous=null;if(p?.isConn
 function begin(n){phase=n;picked=null;matched=new Map();sample=random(groups[n]);keyOpen=false;render();body.querySelector("button")?.focus({preventScroll:true});}
 function render(message="",focus=""){
  if(done){
-  body.innerHTML='<p class="tg-note">Du parade ihop alla åtta djur med deras spår. I spelet visste du vilka djur som kunde ha gått här. I verklig snö kan flera arter passa, särskilt om du bara har ett avtryck utan skala. Därför är det bra att följa fotspåren en bit.</p><p>Ditt korsordsord: <strong class="tg-word">'+key+'</strong></p><div class="tg-controls"><button type="button" class="tg-primary" data-back>Tillbaka till korsordet</button><button type="button" data-again>Spela igen</button></div>';
+  body.innerHTML='<p class="tg-note">Du parade ihop alla tio djur med deras spår. I spelet visste du vilka djur som kunde ha gått här. I verklig snö kan flera arter passa, särskilt om du bara har ett avtryck utan skala. Därför är det bra att följa fotspåren en bit.</p><p>Ditt korsordsord: <strong class="tg-word">'+key+'</strong></p><div class="tg-controls"><button type="button" class="tg-primary" data-back>Tillbaka till korsordet</button><button type="button" data-again>Spela igen</button></div>';
   body.querySelector("[data-back]").onclick=()=>dialog.close();body.querySelector("[data-again]").onclick=()=>{done=false;attempt=0;begin(0)};body.querySelector("[data-back]").focus({preventScroll:true});return;
  }
  const complete=matched.size===4;
- const animalButtons=groups[phase].map(k=>'<button type="button" class="tg-card" data-animal="'+k+'" '+(matched.has(k)?"disabled ":"")+'aria-pressed="'+(picked===k)+'">'+'<img class="tg-wild" alt="" src="assets/r45/g'+['hare','squirrel','fox','badger','roe','boar','moose','mallard'].indexOf(k)+'.jpg">'+tracks[k][0]+(matched.has(k)?" ✓":"")+'</button>').join("");
+ const animalButtons=groups[phase].map(k=>'<button type="button" class="tg-card" data-animal="'+k+'" '+(matched.has(k)?"disabled ":"")+'aria-pressed="'+(picked===k)+'">'+'<img class="tg-wild" alt="" src="'+(['crow','otter'].includes(k)?'assets/r46/'+k:'assets/r45/g'+['hare','squirrel','fox','badger','roe','boar','moose','mallard'].indexOf(k))+'.jpg">'+tracks[k][0]+(matched.has(k)?" ✓":"")+'</button>').join("");
  const trackButtons=sample.map((k,i)=>'<button type="button" class="tg-card" data-track="'+k+'" '+(matched.has(k)?"disabled ":"")+' aria-label="Spår '+(i+1)+'. '+tracks[k][1]+'">'+print(k)+'Spår '+(i+1)+(matched.has(k)?" ✓":"")+'</button>').join("");
- body.innerHTML='<p class="tg-note" id="tg-help">Tryck på ett djur och sedan på dess spår. Ta hjälp av spårnyckeln om du vill. Alla spårbilder har samma skala. Små detaljer syns bäst om du förstorar sidan.</p><p class="tg-note"><strong>Omgång '+(phase+1)+' av 2 · '+(phase===0?'Tassar och simhud':'Klövar och långa klor')+'</strong> · '+(phase*4+matched.size)+'/8 par</p><div class="tg-board"><section aria-label="Djur"><h3>Djur</h3><div class="tg-cards">'+animalButtons+'</div></section><section aria-label="Spår i snö"><h3>Spår i snö</h3><div class="tg-cards">'+trackButtons+'</div></section></div><p class="tg-status" role="status">'+(message||"Börja med ett djur. Titta sedan efter ett kännetecken som passar.")+'</p>'+(complete?'<button type="button" class="tg-primary" data-next>'+(phase?"Ett sista spår":"Nästa fyra djur")+'</button>':'')+'<details class="tg-key" '+(keyOpen?'open':'')+'><summary>Spårnyckel: vad ska jag titta efter?</summary><ul>'+groups[phase].map(k=>'<li><strong>'+tracks[k][0]+':</strong> '+tracks[k][2]+'</li>').join("")+'</ul></details>';
+ body.innerHTML='<p class="tg-note" id="tg-help">Tryck på ett djur och sedan på dess spår. Ta hjälp av spårnyckeln om du vill. Alla spårbilder har samma skala. Små detaljer syns bäst om du förstorar sidan.</p><p class="tg-note"><strong>Omgång '+(phase+1)+' av 3 · '+['Tassar och simhud','Klövar och långa klor','Vid bäcken'][phase]+'</strong> · '+(phase*4+matched.size)+'/8 par</p><div class="tg-board"><section aria-label="Djur"><h3>Djur</h3><div class="tg-cards">'+animalButtons+'</div></section><section aria-label="Spår i snö"><h3>Spår i snö</h3><div class="tg-cards">'+trackButtons+'</div></section></div><p class="tg-status" role="status">'+(message||"Börja med ett djur. Titta sedan efter ett kännetecken som passar.")+'</p>'+(complete?'<button type="button" class="tg-primary" data-next>'+(phase===2?"Ett sista spår":"Nästa fyra spår")+'</button>':'')+'<details class="tg-key" '+(keyOpen?'open':'')+'><summary>Spårnyckel: vad ska jag titta efter?</summary><ul>'+groups[phase].map(k=>'<li><strong>'+tracks[k][0]+':</strong> '+tracks[k][2]+'</li>').join("")+'</ul></details>';
  body.querySelector("details").ontoggle=e=>{keyOpen=e.currentTarget.open};
  if(complete)body.querySelector("[data-next]").focus({preventScroll:true});
  else if(focus)body.querySelector(focus)?.focus({preventScroll:true});
@@ -106,7 +123,7 @@ function render(message="",focus=""){
 body.onclick=e=>{if(e.target.closest("[data-right],[data-guess]"))return;
  const b=e.target.closest("button");if(!b||b.disabled)return;
  if(b.hasAttribute("data-next")){
-   if(phase===0)begin(1);else{
+   if(phase<2)begin(phase+1);else{
  body.innerHTML='<h3>Fotot utan linjal</h3><svg style="display:block;width:min(95%,380px);margin:auto" viewBox="0 0 180 90" role="img" aria-label="Två spetsiga klövhalvor utan skala"><g transform="translate(90 45) scale(2)">'+hoof()+'</g></svg><p>Du ser ett enda avtryck utan skala. Vad kan du säga säkert?</p><div class="tg-controls"><button data-guess>Det måste vara ett rådjur.</button><button data-right>Det är ett klövspår. Flera arter är möjliga.</button><button data-guess>Det måste vara en älg.</button></div><p class="tg-status" role="status">Tänk på vad som saknas i fotot.</p>';
  body.querySelector("button").focus();
  body.querySelectorAll("[data-guess]").forEach(b=>b.onclick=()=>body.querySelector(".tg-status").textContent="Utan en skala vet du inte hur långt avtrycket är. Hur mycket kan formen ensam avslöja?");

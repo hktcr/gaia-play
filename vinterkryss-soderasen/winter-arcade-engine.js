@@ -59,6 +59,28 @@
   if(s.life===0){s.reason=why;s.finished=true;}
   else if(s.mode==="water"){s.y=waterY(s.p);s.vy=0;s.air=Math.max(s.air,46);}
  }
+ // Test the opaque overlap of the two rendered birds in the current pose.
+ let masks,lowMotion;
+ function touchHawk(s,h,dx,dy){
+  if(Math.abs(dx)>145||Math.abs(dy)>143)return false;
+  const approx=()=>((dx/82)**2+(dy/58)**2<1);
+  if(!globalThis.WinterArt||!globalThis.document)return approx();
+  if(!masks){
+   lowMotion=matchMedia('(prefers-reduced-motion: reduce)');
+   masks=[0,1].map(()=>{let cv=document.createElement('canvas');cv.width=160;cv.height=160;return cv.getContext('2d',{willReadFrequently:true})});
+  }
+  const [a,b]=masks,still=lowMotion.matches;
+  if(!a||!b)return approx();
+  for(const g of masks){g.setTransform(1,0,0,1,0,0);g.clearRect(0,0,160,160)}
+  WinterArt.nuthatch(a,80,80,still?0:s.t,!s.grounded);
+  b.translate(80+dx,80+dy);b.scale(.84,.84);
+  WinterArt.hawk(b,0,0,s.t+h[0]*.002,still);
+  a.save();a.globalCompositeOperation="destination-in";a.drawImage(b.canvas,0,0);a.restore();
+  const data=a.getImageData(0,0,160,160)?.data;
+  if(!data)return approx();
+  for(let i=3;i<data.length;i+=4)if(data[i]>64)return true;
+  return false
+ }
  function step(s,a,dt){
   if(s.finished)return s;
   const p=s.p;
@@ -73,7 +95,7 @@
    s.y+=s.vy*dt;
    if(s.y>=p.ground-18){s.y=p.ground-18;s.vy=0;s.grounded=true;}
    for(const [ox,w,h] of p.obstacles)if(x+13>ox+4&&x-11<ox+w-5&&s.y+12>p.ground-h+4&&s.y<p.ground)hit(s,s.vy>0?"Du landade på en gren. Vänta lite längre med hoppet.":"En gren tog emot. Hoppa lite tidigare nästa gång.");
-   for(const h of p.hawks){const [hx,hy]=hawk(h,s.t);if(((x-hx)/54)**2+((s.y-hy)/36)**2<1)hit(s,"Sparvhöken strök förbi. Håll dig lågt när den är nära.");}
+   for(const h of p.hawks){const [hx,hy]=hawk(h,s.t);if(!s.inv&&touchHawk(s,h,hx-x,hy-s.y))hit(s,"Sparvhöken träffade dig. Håll dig lågt när den är nära.");}
   }else{
    const surface=waterY(p),bed=440;
    if(a.down)s.vy+=510*dt;else if(a.up)s.vy-=580*dt;else s.vy-=29*dt;
@@ -96,5 +118,5 @@
   }
   return s;
  }
- globalThis.WinterArcadeEngine=Object.freeze({make,step,hawk,marked,courses});
+ globalThis.WinterArcadeEngine=Object.freeze({make,step,hawk,marked,courses,touchHawk});
 })();

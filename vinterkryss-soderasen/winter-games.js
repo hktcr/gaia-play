@@ -301,6 +301,7 @@
    for(let i=0;i<3;i++){const bx=s.x+32-i*4,by=s.y-11-f-i*7;if(by>s.p.surface+3)ellipse(bx,by,1.3+i*.55,1.3+i*.55,"#d4f1e978");}
   }
   if(depth!==null&&s.mode==="water")line([[s.x+35,depth],[s.x+58,depth]],"#ffe588",4);
+  if(s.inv>0){ctx.save();ctx.strokeStyle="#affde5";ctx.lineWidth=5;ctx.beginPath();ctx.arc(s.x,s.y,44,-Math.PI/2,Math.PI*(s.inv-.5));ctx.stroke();ctx.restore()}
   if(s.inv<=0||reduce.matches||Math.floor(s.t*8)%2===0)bird(s);
  }
  function resize(){

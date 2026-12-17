@@ -24,8 +24,8 @@ const content=[
  },
  {
   "h": [
-   "Börja med att skilja mellan klövar, tassar och simhud.",
-   "Jämför storleken med skalan. Räkna tårna och leta efter klomärken. Spårnyckeln visar vad som skiljer arterna åt."
+   "Börja med fotens form. Ser du klövar, en trampdyna eller långa fågeltår?",
+   "Jämför avtryckens längd med måttstrecket. Titta särskilt på bakfötterna hos djur som skuttar. Räkna tår, leta efter simhud och jämför med spårnyckeln."
   ],
   "t": 27.542,
   "s": [
@@ -59,7 +59,7 @@ const content=[
  {
   "h": [
    "Hur påverkar vinden fröets färd medan det faller långsamt?",
-   "Välj den höga kotten. Släpp när medvinden ökar. Fäll in vingen i motvind så att fröet faller snabbare. Öppna den igen så snart du får medvind."
+   "Välj den höga kotten och släpp fröet när medvinden ökar. I spelet kan du fälla in vingen för att falla snabbare genom motvinden. Öppna den igen i medvind."
   ],
   "t": 25.579,
   "s": [
@@ -86,8 +86,8 @@ const content=[
  },
  {
   "h": [
-   "Tänk på det stadium då insekten växer och äter innan den blir en puppa.",
-   "En fjäril har också ett sådant stadium. Ett enda djur i det stadiet är en larv. Vad kallar du flera?"
+   "Tänk på vilket djur som kan äta hål i ett kålblad innan det blir en fjäril.",
+   "En fjäril går också igenom det här stadiet före puppan. Namnet börjar på larv. Hur säger man det om flera?"
   ],
   "t": 31.651,
   "s": [
@@ -115,7 +115,7 @@ const content=[
  {
   "h": [
    "Tänk på vilken gas växter tar upp ur luften vid fotosyntesen.",
-   "Formeln är CO₂. C står för kol och två syreatomer ger slutet dioxid. Sätt ihop delarna."
+   "Formeln är CO₂. C står för kol och O för syre. Tvåan visar att varje molekyl har två syreatomer. Gasens namn slutar på dioxid."
   ],
   "t": 17.392,
   "s": [
@@ -125,8 +125,8 @@ const content=[
  },
  {
   "h": [
-   "Tänk på x i en formel. Vilket ord för något som kan ändras används både i matematiken och i naturvetenskapliga försök?",
-   "Snötäckets tjocklek kan variera. Ordet du söker har samma fyra första bokstäver som variera och slutar med bel."
+   "Tänk dig en tabell med en rad för varje kärl. Vilken rubrik passar över kolumnen med 5 cm och 15 cm? Vad kallas en egenskap som kan ha olika värden?",
+   "Här varierar snötäckets tjocklek. Samma ord används i matematiken för en bokstav som kan stå för olika tal. Ordet börjar på vari."
   ],
   "t": 28.571,
   "s": [
@@ -201,7 +201,7 @@ const content=[
  },
  {
   "h": [
-   "Vad kallas det som gör att en bit papper kan kännas lite våt utan att det droppar från den?",
+   "Tänk på hur en handduk känns när den har hängt på tork en stund men ännu inte har torkat helt.",
    "En handduk som är lite våt kan beskrivas som fuktig. Ta bort de två sista bokstäverna för att få ordet du söker."
   ],
   "t": 16.476,
@@ -262,7 +262,7 @@ const content=[
  },
  {
   "h": [
-   "Om du värmer isen smälter den. Vad är motsatsen när vattnet kyls ner?",
+   "Tänk på en isbit som smälter i ett glas. Vad händer med samma vatten när du ställer tillbaka det i frysen?",
    "Vattnet fryser. Behåll frys och lägg till samma fyra sista bokstäver som i ordet smältning."
   ]
  },
@@ -271,10 +271,10 @@ const content=[
    "Jämför vad fågeln håller intill kroppen på stenen med vad den breder ut under vattnet.",
    "Fötterna pekar bakåt i bilden. Strömstaren tar hjälp av samma kroppsdelar som den slår med när den flyger i luften."
   ],
-  "t": 26.461,
+  "t": 26.71,
   "s": [
-   "En strömstare knixar på en sten i Skärån. Plötsligt dyker den efter en nattsländelarv. En stund går den på botten. Sedan släpper den taget och tar sig genom vattnet till nästa sten.\n\nPå bilden från dyket ser du att fötterna är riktade bakåt. Jämför med bilden där fågeln står på stenen. Vilka delar av kroppen har den fällt ut?",
-   "Vilka kroppsdelar använder strömstaren för att driva sig fram när den simmar under vattnet?"
+   "En strömstare står på en sten i Skärån. Den böjer på benen och försvinner ner i forsen. På en film under vattnet ser det nästan ut som om fågeln flyger mellan stenarna.\n\nDu pausar filmen mitt i ett simtag. Fötterna pekar bakåt. Jämför fågeln under vattnet med den som står på stenen. Titta efter vad den har fällt ut på båda sidor om kroppen.",
+   "Vilka kroppsdelar använder strömstaren för att ta sig fram i just det här simtaget?"
   ]
  },
  {
@@ -328,7 +328,7 @@ const content=[
  },
  {
   "h": [
-   "Försök minnas ett blad och var det låg innan du börjar leta efter motsvarande frukt.",
+   "Vänd ett bladkort. Kom ihåg både var kortet ligger och hur bladets kant ser ut.",
    "Vänd ett bladkort och läs trädets namn. Leta efter samma namn på ett fruktkort. Lägg båda platserna på minnet om du får olika namn."
   ],
   "t": 27.721,
@@ -350,7 +350,7 @@ const content=[
  },
  {
   "h": [
-   "Torkningen är en process. Vad finns kvar av vattnet i luften när vantarna har torkat?",
+   "Avdunstning är namnet på själva förändringen. Vi söker namnet på det osynliga vatten som nu finns i luften.",
    "Första delen är vatten. Andra delen börjar på å och är vad som driver en gammaldags ångmaskin."
   ],
   "t": 28.306,
@@ -384,7 +384,7 @@ const content=[
  {
   "h": [
    "Vilken form skulle du välja för att knäcka en hård kärna, sila vatten eller peta i en springa?",
-   "En bred och platt form passar för att sila. En smal, böjd spets når in i springor. Korsade spetsar bänder isär kottfjäll."
+   "En kraftig näbb kan knäcka kärnor. En bred, platt näbb kan sila vatten. En smal, böjd spets når in i springor. Korsade spetsar bänder isär kottfjäll."
   ],
   "t": 24.877,
   "s": [
@@ -405,14 +405,14 @@ const content=[
  },
  {
   "h": [
-   "En ledtråd är platsen. Trädet med de små bruna kottarna växer gärna där marken är blöt.",
+   "Tänk på var trädet växer. Trädet med de små bruna ”kottarna” trivs ofta på blöt mark.",
    "De små kottarna kallas alkottar. Början av ordet avslöjar vilket träd de sitter på. Namnet har två bokstäver."
   ]
  },
  {
   "h": [
    "Båda djuren skuttar. Titta på längden på de största avtrycken för att skilja dem åt.",
-   "Båda djuren kan lämna fyra avtryck per skutt. En ekorre har oftast kortare bakfötter än vad de långa avtrycken här tyder på. Vilket av djuren passar då bäst?"
+   "De långa märkena är avtryck efter bakfötterna. Här är de sju till åtta centimeter långa. En ekorres bakfötter brukar vara kortare. Vilket av djuren passar bäst?"
   ],
   "t": 27.859,
   "s": [
@@ -422,13 +422,13 @@ const content=[
  },
  {
   "h": [
-   "Tänk på var ett löv hamnar om det faller ner i en stilla sjö och flyter kvar.",
-   "Man kan säga att en sjö har en spegelblank … Ordet har tre bokstäver och börjar på y."
+   "Vilken kraft är störst medan hela isbiten är under vattnet? Tänk på åt vilket håll den kraften verkar.",
+   "Isbiten stiger tills den når gränsen mellan vatten och luft. Vilket ord står efter vatten i det sammansatta ordet för den gränsen?"
   ],
-  "t": 27.79,
+  "t": 35.303,
   "s": [
-   "Där Skärån flyter långsamt har en tunn isskorpa bildats. En bit lossnar. Nästan hela isbiten är under vattnet, men en liten del sticker upp i luften.\n\nPå botten ligger stenar som är mindre än isbiten. Ändå har de sjunkit. Is har lägre densitet än flytande vatten. Det betyder att en viss volym is har mindre massa än samma volym vatten.",
-   "Vad kallas gränsen mellan vattnet och luften? Skriv det korta ordet på tre bokstäver."
+   "Under en bro över Skärån har en bit is fastnat mellan två stenar, en bra bit under vattnet. Plötsligt lossnar den. Vattnet är nästan stilla. Åt vilket håll rör sig isen?\n\nTänk dig två lika stora kuber. Den ena är av is. Den andra består av precis lika stor volym flytande vatten. Isen väger mindre. När något har lägre densitet än vätskan runt omkring är lyftkraften större än tyngdkraften så länge hela föremålet är under vätskan.",
+   "Vilken del av ån når isbiten först när den lossnar? Skriv ordet i obestämd form."
   ]
  },
  {
@@ -450,8 +450,8 @@ const content=[
  },
  {
   "h": [
-   "Tänk på vad som finns lagrat i maten och som fågeln behöver för att hålla värmen.",
-   "På ett paket havregryn anges mängden av det här i kilojoule och kalorier. Ordet börjar på ener."
+   "Vad kan en mätt fågel omvandla till rörelse och värme när den dyker?",
+   "På ett paket havregryn anges mängden av det här i kilojoule och kilokalorier. Ordet börjar på ener."
   ],
   "t": 19.814,
   "s": [
@@ -461,7 +461,7 @@ const content=[
  },
  {
   "h": [
-   "Följ värmens väg precis där foten nuddar stenen. Tänk på hur en metallsked blir varm i en kopp te.",
+   "Tänk på en metallsked i hett te. Hur kan skaftet bli varmt även där det sticker upp ur koppen?",
    "Stenen leder bort värme från foten. Börja med värme och lägg till samma sista del som i ordet elledning."
   ],
   "t": 31.483,
@@ -473,7 +473,7 @@ const content=[
  {
   "h": [
    "Vilken gas från luften tar dina lungor upp när du andas in?",
-   "Larven tar upp gas som finns löst i vattnet. Gasens formel är O₂. Vad kallar vi den på svenska?"
+   "Gasens formel är O₂. Den finns både i luften och löst i vattnet. Här söker vi det korta namnet på fyra bokstäver."
   ],
   "t": 32.37,
   "s": [
@@ -574,7 +574,7 @@ const content=[
  {
   "h": [
    "Följ en lucka med blicken innan du går ut på vägen.",
-   "Stanna på en säker remsa. Titta åt det håll bilarna kommer från i nästa fil. Backa om luckan blir för liten."
+   "Vänta på gräset mellan körfälten. Titta åt det håll bilarna kommer från i nästa fil. Om du behöver backa, kontrollera först att rutan bakom dig är fri."
   ],
   "t": 29.495,
   "s": [
@@ -639,18 +639,23 @@ const content=[
  },
  {
   "h": [
-   "Vad gör rovdjuret ovanför dig när du springer åt samma håll flera steg i rad?",
-   "Rovdjuret siktar en bit framför dig. Stanna eller vänd när det gör sig redo att slå till. Under en rot kan du vänta tills faran är över."
-  ]
+   "Titta på var rovdjuret siktar när du rör dig längs en gång.",
+   "När du springer rakt fram siktar rovdjuret ofta framför dig. Stanna före nedslagsplatsen eller vänd. Är du redan där, ta dig undan. Rötterna ger skydd. Vid en sten får du välja en annan gång."
+  ],
+  "s": [
+   "Ett grässtrå darrar. Under snön kilar en sork fram för att hämta frön. Snön döljer den för räven, men stegen kan höras ändå. Från ett träd spanar också en uggla.\n\nNågra gångar slutar vid stenar som sorken måste ta sig runt. På andra ställen ger en kraftig rot skydd. Om du springer rakt fram blir det lättare för rovdjuret att förutse vart du är på väg. När ska du stanna och när ska du vända?",
+   "Samla frön och återvänd till boet på alla fyra banorna."
+  ],
+  "t": 32.202
  },
  {
   "h": [
-   "Titta på de två senaste ringarna. Åt vilket håll har sorken rört sig?",
-   "Den tjockaste ringen är den nyaste. Om sorken fortsätter åt samma håll, sikta en bit framför den. Den hinner röra sig medan räven är i luften."
+   "Jämför de senaste ringarna. Åt vilket håll rör sig sorken?",
+   "Den tjockaste ringen är nyast. Om sorken fortsätter åt samma håll, sikta en bit framför den. Ju längre språnget tar, desto längre hinner sorken om den håller samma fart."
   ],
-  "t": 18.157,
+  "t": 26.556,
   "s": [
-   "Räven lyfter ena framtassen och står alldeles stilla. Ett prassel. Så ett till, lite längre bort. När räven landar kommer sorken redan att ha hunnit en bit. Var ska räven sätta ner tassarna?",
+   "Räven lyfter ena framtassen och står alldeles stilla. Ett prassel. Så ett till, lite längre bort.\n\nSorken rör sig under snön. Räven måste förutse var den kommer att vara när tassarna landar. Ett långt språng tar längre tid än ett kort. Om räven går för nära kan sorken höra stegen och vända.",
    "Lyssna, sikta och fånga tre sorkar."
   ]
  },
@@ -668,7 +673,7 @@ const content=[
  {
   "h": [
    "Vad ger mat just nu, och hur länge hjälper ett nytt lager löv?",
-   "Räkna hur många poäng ett lager löv sparar under hela natten. Jämför med hur många poäng maten ger just den här gången. Du behöver ha energi kvar i gryningen."
+   "Räkna hur mycket ett lövlager sparar under hela natten. Varje timme kostar minst en poäng. Jämför besparingen med maten. Du måste ha energi kvar i gryningen."
   ],
   "t": 28.069,
   "s": [
@@ -689,7 +694,7 @@ const content=[
  },
  {
   "h": [
-   "När har fjärilen fått vingar som den kan fälla ihop?",
+   "Följ utvecklingen från ägget. Vilket stadium är det sista som beskrivs?",
    "Det är den vuxna fjärilen som har vingar. Leta efter namnet på det stadium som följer efter puppan. Det börjar med i."
   ],
   "t": 32.083,
@@ -700,7 +705,7 @@ const content=[
  },
  {
   "h": [
-   "Vilket av de två förråden kan djuret bära med sig in i jordkällaren?",
+   "Vilket förråd kan fladdermusen använda utan att först tugga eller svälja något?",
    "Ekorren gömmer mat utanför kroppen. Fladdermusen lagrar energi i kroppen som fett. Leta efter ett sammansatt ord i berättelsen som börjar med fett."
   ],
   "t": 31.178,
@@ -712,7 +717,7 @@ const content=[
  {
   "h": [
    "Fundera på varför fler syremolekyler passerar in genom huden än ut, fast molekylerna rör sig åt båda hållen.",
-   "Leta efter namnet på spridningen som uppstår när molekyler rör sig slumpmässigt. Ordet börjar med diff."
+   "Molekyler rör sig slumpmässigt åt båda hållen. Sammantaget sprids syre från högre till lägre koncentration. Leta efter ordet som börjar på diff."
   ],
   "t": 34.618,
   "s": [
@@ -783,7 +788,7 @@ const svg=s=>'data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns=
 const lab=(x,y,t,n=24)=>'<text x="'+x+'" y="'+y+'" font-size="'+n+'">'+t+'</text>';
 const pair=(a,b,draw)=>[a,b].map((v,i)=>'<g transform="translate('+(182+356*i)+',192)">'+draw(v,i)+'</g>').join('');
 const info={
- 11:'De två stora avtrycken på varje sida kommer från samma fot. Små märken längre bak kan finnas i djup snö.',
+ 11:'Två tår på en och samma fot har lämnat de stora märkena. I djup snö kan två mindre tår högre upp på benet också lämna avtryck längre bak.',
  23:'Mellan barken och veden finns det både mat och skydd för smådjur. Svampens tunna trådar kan växa långt in i stammen.',
  24:'Ett lövträd kan kännas igen även på vintern. Leta efter blad som sitter kvar, knopparnas form och hur barken ser ut.',
  34:'Lindens ljusa stödblad fungerar som en vinge när frukterna faller. Ekens frukt är ett ollon som sitter i en liten skål.',
@@ -796,7 +801,7 @@ function apply(clues,p,lead,sources){
   const x=clues[i],entry=content[i];
   x.hints=entry.h;x.hint=x.hints[0];x.lead='';
   if(entry.s){
-   const [story,ask]=entry.s,track='assets/r45/'+([10,18,38,46,58].includes(i)?'q':'p')+i+'.mp3';
+   const [story,ask]=entry.s,track=[28,43,65,66].includes(i)?'assets/r46/p'+i+'.mp3':'assets/r45/'+([10,18,38,46,58].includes(i)?'q':'p')+i+'.mp3';
    Object.assign(x,{reading:story,storyText:story,narrationClip:track,storyClip:null,questionAt:entry.t,q:ask||'',ask:ask||'',short:ask||'',constraint:''});
    if(window.winterGames.has(x.a)){x.storyClip=track;lead[x.a]=ask}
   }
@@ -813,6 +818,13 @@ function apply(clues,p,lead,sources){
  const main=(i,url,alt)=>Object.assign(clues[i],{img:url,alt});
  const detail=(i,url,label,alt)=>{p[i+1]={url,label,alt:alt||info[i]||label}};
  for(const i of [6,10,28,34,37,38,39,43,51,53,54,57,59,60,61,69])delete p[i+1];
+ main(43,'assets/r46/is.jpg','Under bron sitter en isbit fast mellan två stenar nere i ån.');
+ clues[43].title='Isen under bron';
+ clues[43].why='När isbiten är helt under vatten väger det undanträngda vattnet mer än isbiten. Lyftkraften är då större än isbitens tyngd. Vid ytan flyter isen med en del ovanför vattnet.';
+ main(46,'assets/r46/stromstare.jpg','Strömstaren har nyss kommit upp ur forsen med en larv i näbben.');
+ main(19,'assets/r46/notvacka.jpg','En nötväcka klättrar med huvudet nedåt. Klorna tar stöd i barken.');
+ main(77,'assets/r46/skott.jpg','Tre skott sitter på samma vågräta växtdel i marken. Under den växer smala rötter och i spetsen finns en knopp.');
+ detail(55,'assets/r46/korsnabb.jpg','Mindre korsnäbb · räkna bara i bilden ovan','En mindre korsnäbb använder näbbens korsade spetsar för att komma åt granens frön. Kotten i den här närbilden ingår inte i räkneuppgiften.');
  detail(28,assets('a1'),'Före dyket','En strömstare står på stenen med vingarna hopfällda.');
  detail(4,assets('d1'),'Näbbspetsarna från sidan','De båda spetsarna på fågelns näbb går förbi varandra.');
  detail(14,assets('d2'),'Mindre korsnäbb vid kotten','Fågeln håller fast kotten med foten.');
@@ -820,16 +832,15 @@ function apply(clues,p,lead,sources){
  detail(53,assets('h2'),'Den som hackar ut boet');
  main(8,svg(lab(360,49,'Samma volym i båda kärlen',29)+pair('Is','Vatten',(v,i)=>'<rect x="-113" y="-63" width="226" height="142" fill="'+(i?'#6fbdcc':'#c4e5f0')+'"/><path d="M-116 -100V80H116V-100" stroke="#326170" stroke-width="7" fill="none"/><path d="M-115 -63H115" stroke="#367180" stroke-width="3" stroke-dasharray="7 6"/>'+lab(0,16,v+' · 1 dl',26)+lab(0,135,i?'ca 100 g':'ca 92 g',29))+lab(360,390,'Utan kärlens massa · nära 0 °C',21)),'En deciliter is väger cirka 92 gram och samma volym vatten cirka 100 gram.');
  main(13,svg(lab(360,42,'Samma vattenmängd och starttemperatur',24)+pair(5,15,(v,i)=>{let d=v*5;return '<rect x="'+(-58-d)+'" y="'+(-65-d)+'" width="'+(116+2*d)+'" height="'+(130+2*d)+'" rx="15" fill="white" stroke="#a9c5cf" stroke-width="2"/><rect x="-58" y="-65" width="116" height="130" rx="9" fill="#78bdcd" stroke="#185560" stroke-width="5"/><path d="M-61 -62H61" stroke="#174753" stroke-width="14"/>'+lab(0,9,'Vatten',21)+lab(0,182,v+' cm snö runt om',24)})),'Två likadana kärl i genomskärning. Även lock och bottnar täcks av fem respektive femton centimeter snö.');
- detail(11,svg(lab(360,48,'Ett avtryck i djup snö',29)+'<g fill="#335c68">'+[-1,1].map(v=>'<g transform="translate(360 191) scale('+v+' 1)"><path d="M12 34Q0 -28 44 -102Q104 -29 89 40Q67 100 12 34Z"/><ellipse cx="85" cy="110" rx="14" ry="19"/></g>').join('')+'</g>'+lab(360,371,'Två större märken och två mindre längre bak',23)),'Spåret i närbild');info[11]='De två stora märkena kommer från en och samma fot. De mindre, längre bak, syns ibland i djup snö.';
+ detail(11,svg(lab(360,48,'Ett avtryck i djup snö',29)+'<g fill="#335c68">'+[-1,1].map(v=>'<g transform="translate(360 191) scale('+v+' 1)"><path d="M12 34Q0 -28 44 -102Q104 -29 89 40Q67 100 12 34Z"/><ellipse cx="85" cy="110" rx="14" ry="19"/></g>').join('')+'</g>'+lab(360,371,'Två större märken och två mindre längre bak',23)),'Spåret i närbild');
  detail(47,svg(lab(360,42,'Värme på väg tillbaka',30)+'<path d="M302 80V340" stroke="#b95635" stroke-width="33"/><path d="M423 80V340" stroke="#36769b" stroke-width="33"/>'+lab(302,363,'▼',38)+lab(423,100,'▲',38)+lab(156,180,'Till foten ↓')+lab(570,180,'↑ Till kroppen')+[153,217,281].map(y=>lab(361,y,'→',38)).join('')+lab(360,401,'Pilarna i mitten visar hur värme överförs.',21)),'Blodet i fågelns ben');
  detail(49,svg(lab(360,51,'Inuti en kloroplast',29)+'<ellipse cx="360" cy="208" rx="276" ry="127" fill="#bbd798" stroke="#387550" stroke-width="12"/>'+[208,359,510].map(x=>[0,1,2,3,4].map(n=>'<ellipse cx="'+x+'" cy="'+(239-n*20)+'" rx="52" ry="13" fill="#489066" stroke="#234d43" stroke-width="3"/>').join('')).join('')+lab(360,385,'I membranen finns det gröna färgämnet klorofyll.',22)),'Från bakterie till kloroplast');
 }
 function decorate(i){
  const art=document.querySelector('.art');art.querySelectorAll('.context45,.gas45').forEach(el=>el.remove());
- if(i===72){
- const box=document.createElement('div');box.className='gas45';box.innerHTML='<div><b>Vatten</b><b>Hud</b><b>Blod</b></div><span>Syre →</span><span>← Koldioxid</span><small>Förstoring av grodans hud. Pilarna visar åt vilket håll det går mest av varje gas.</small><button type="button">Pausa förstoring</button>';
- box.querySelector('button').onclick=e=>{art.classList.toggle('still');e.target.textContent=art.classList.contains('still')?'Visa rörelsen':'Pausa förstoring'};art.append(box)}
- art.classList.toggle('frog45',i===72);art.classList.remove('still');
+ art.classList.toggle('cones46',i===55);
+ art.querySelectorAll('.scope46,.scopeTools46').forEach(el=>el.remove());
+ if(i===72)window.zoom46(art);
  const note=document.createElement('p');note.className='context45';
  if(info[i]){note.textContent=info[i];art.append(note)}
 }

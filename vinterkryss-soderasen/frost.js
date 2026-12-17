@@ -367,7 +367,7 @@ function openGame(key,level,save,win,returnTo){
   const label=w=>w>0?"→ 1":w<0?"← 1":"0";
   function jump(n){
    pos+=n+wind[t++];
-   if(!safe.includes(pos))return end(false,"Du hamnade på "+pos+". Sikta på en vit snöbrygga. Lägg till ett steg i medvind och dra bort ett i motvind.");
+   if(!safe.includes(pos))return end(false,"Du hamnade på "+pos+". Sikta på en vit snöbrygga. Vinden flyttar dig efter hoppet. Med ett steg i medvind når du tre steg om du väljer Hoppa 2.");
    if(pos===goal||t===wind.length)return end(pos===goal,pos===goal?"Du nådde andra sidan på "+t+" språng.":"Sprången tog slut. Titta på vindarna för hela vägen.");
    draw();
   }

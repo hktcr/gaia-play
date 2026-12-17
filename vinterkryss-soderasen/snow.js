@@ -54,6 +54,10 @@ const Snow=(()=>{
  const el=id=>dialog.querySelector("#sn"+id),cv=dialog.querySelector("canvas"),c=cv.getContext("2d"),abs=Math.abs,clamp=(n,a,b)=>Math.max(a,Math.min(n,b)),keys=new Set();
  c.scale(2,2);
  let hunt,level,phase,word,win,save,back,frame,last,t,x,y,dir,food,lives,threats,roots,prey,jump,range,timer,pings,spray,trace,noise,ac,sound=true,moving;
+ let rocks=[],blocked=0,tries=0;
+ const barriers=[[],[[311,302]],[[311,377],[489,227]],[[137,227],[311,302],[489,377],[663,302]]];
+ const margin=()=>[24,21,18][level];
+ const flightTime=d=>.41+d*.0015;
  let caught=0;let route=[],landing=null,walkTo=null,footsteps=0;
  const nearest=(values,v)=>values.reduce((a,b)=>abs(a-v)<=abs(b-v)?a:b);
  const rows=[227,302,377],links=[52,222,400,578,748],home=52;
@@ -102,8 +106,23 @@ const Snow=(()=>{
      oval(a,b,4+n%12,3+n%5,n%3?"#5f7981":"#4f6974")
     }
    }
+   // Cutaway of snow tunnels. The bright rim follows the walkable paths.
+   for(let i=0;i<80;i++)oval((i*179)%800,209+lift+(i*29)%(depth-210-lift),2+i%8,1+i%3,"#a5bac17a");
+   for(let j of links)line(j,topRow(),j,bottom,54*big,"#91aeb4");
+   for(let r of rows)line(34,tunnel(r),766,tunnel(r),56*big,"#91aeb4");
    for(let j of links)line(j,topRow(),j,bottom,46*big,"#253d45");
    for(let r of rows)line(34,tunnel(r),766,tunnel(r),49*big,"#253d45");
+   for(let r of rows)for(let i=0;i<34;i++){
+    const a=36+i*22,b=tunnel(r)+big*(18+Math.sin(i*12.7+r)*2);
+    if(links.every(j=>Math.abs(a-j)>27*big))line(a,b,a+10,b-1-i%5,2,"#577479")
+   }
+   for(let [a,b] of rocks){
+    c.save();c.translate(a,tunnel(b));c.scale(1,big);
+    path("M-26 20L-23 -9L-13 -23L6 -28L24 -12L27 12L15 25L-9 27Z","#647984");
+    path("M-26 19L-23 -9L-13 -23L6 -28L24 -12L6 -16L-13 -5Z","#c0d0d5");
+    path("M-26 20L-3 15L11 7L24 -12L27 12L15 25L-9 27Z","#485661");
+    line(-8,-9,4,-14,2,"#a4b8bf");line(-15,8,2,2,2,"#869ba4");c.restore()
+   }
    for(let [a,b] of roots){b=tunnel(b);c.save();c.translate(a,b);path("M-53 19Q-38 8 -34 -17Q-30 -30 -6 -32L-16 -60L7 -65L11 -38Q48 -35 43 2L57 24Q36 20 28 -4Q12 -36 -22 -14L-41 20Z","#a87649");path("M-38 7Q-21 -41 20 -25L5 -34L-5 -52Q-2 -32 -15 -30Q-33 -25 -38 7","#eaca94");c.restore()}
    oval(home,bottom,34,21,"#bd9062");oval(home,bottom,27,15,"#694535");label("BO",34,bottom+7,20);
    for(let [a,b] of food){b=tunnel(b);oval(a,b,13*big,9*big,"#f4af34");oval(a-3,b-3,8,4,"#ffe998");line(a+8,b-4,a+13,b-10,3,"#e3bf75")}
@@ -113,8 +132,10 @@ const Snow=(()=>{
     let u=clamp(1-z.wait/.54,0,1),a=z.start+(z.target-z.start)*u,b=lift+(z.owl?85:159);
     if(z.locked){
      const f=clamp(1-z.wait/z.warn,0,1);
-     box(z.target-34,165+lift,68,depth-165-lift,level<2?"#ff573d44":"#ff573d13");
-     for(const side of [-34,34])line(z.target+side,166+lift,z.target+side,depth-2,3,"#ff9477");
+     if(level<2)box(z.target-34,165+lift,68,depth-165-lift,"#ff573d44");
+     else {c.save();c.setLineDash([6,13]);oval(z.target,169+lift,34,11,"#ef8763")}
+     for(const side of [-34,34])line(z.target+side,166+lift,z.target+side,depth-2,level<2?3:2,"#ffad86");
+     if(level>=2)c.restore();
      box(z.target-34,166+lift,68,9,"#76241c");box(z.target-34,166+lift,68*f,9,"#fff1ad");
      label("!",z.target-6,201+lift,30,"#8a1915");
     }
@@ -122,25 +143,45 @@ const Snow=(()=>{
     if(z.owl){oval(a,159+lift,47,5,"#23354960");owl(a,h)}else fox(a,h,z.target>=z.start?1:-1,.63,u*1.1)
    }
   }else{
+   path("M0 308Q127 326 236 314T482 315T800 307L800 420H0Z","#a7cadb");
+   path("M0 330Q180 323 400 330T800 329V367Q550 362 349 367T0 364Z","#789eaf");
+   path("M0 337Q160 330 420 336T800 335V361Q540 357 317 362T0 357Z","#bedde3");
+   for(let j=0;j<68;j++){let a=j*47%800;oval(a,370+j%4,2+j%7,1+j%2,j%2?"#799ba2":"#63838c")}
+   if(level===2)for(let a of [145,655]){
+    c.save();c.translate(a,339);path("M-45 21Q-38 -34 -13 -30L-25 -50L-4 -46L6 -32Q35 -36 43 23L32 20Q27 -25 -5 -16Q-24 -12 -32 23Z","#714731");
+    path("M-38 4Q-31 -26 -7 -25L-17 -41L-8 -39L4 -28Q23 -29 34 -4Q18 -25 0 -21Q-24 -23 -38 4Z","#c79661");c.restore()
+   }
    let end=aim(),u=jump?clamp(jump.age/jump.duration,0,1):0;
    if(jump)end=jump.to;
    if(!jump){for(let j=1;j<=12;j++){let v=j/12;oval(x+(end-x)*v,275-450*v*(1-v),3,3,"#fff8cd")}}
-   oval(end,282,30,7,"#da632d");oval(end,281,21,4,"#fff");
+   oval(end,282,margin(),6,"#b24f28");oval(end,281,margin()-5,3,"#fff");
    if(jump){
-    animal(x+(end-x)*u,246-420*u*(1-u)+u**5*73,dir,.92,1.56*u-.75);
+    // Centre of both front paws in the rotated drawing is (38,16.5).
+    const rot=.81,px=.92*(38*Math.cos(rot)-16.5*Math.sin(rot)),py=.92*(38*Math.sin(rot)+16.5*Math.cos(rot));
+    animal(jump.from+(end-jump.from)*u-dir*px*u**4,246-420*u*(1-u)+u**5*(347-py-246),dir,.92,1.56*u-.75);
     path("M-10 0 Q-64 22 -93 -21 Q-48 -14 -12 -19Z","#bf5428");path("M-93 -21L-75 -17L-69 -6Z","#fff6e8");
     oval(-13,-4,36,17,"#c75723");oval(5,2,19,11,"#fcddb0");
     path("M2 -14L-5 -39L13 -25L23 -38L28 -15L46 -3L23 5L6 -1Z","#d76928");path("M12 -3L43 -3L21 6Z","#fff1d5");oval(44,-3,4,3,"#232231");oval(23,-12,3,3,"#182234");
     for(let n of [0,7]){line(3,n,29,n+12,6,"#bc5227");line(29,n+12,38,n+13,5,"#332726");line(-33,n,-57,n-9,6,"#793527")}c.restore()
    }else fox(x,275,dir,.85);
-   if(caught){oval(x,347,36,24,"#8fdfbc");vole(prey.x,347,prey.d);label("Träff!",x<400?x+38:x-114,355,23,"#173840")}
-   if(timer>0){for(let a of trace)oval(a,347,3,3,"#36596e");vole(prey.x,347,prey.d);line(jump.to,290,jump.to,365,3,"#c95036")}
-   if(level===2){for(let a of [145,655]){box(a-30,301,60,14,"#896148");line(a-26,305,a-40,340,9,"#896148")}}
-   label("Språng",22,400,21,"#244259");box(122,386,162,12,"#91b7c8");box(122,386,range/2,12,"#256771");
+   if(timer>0||caught){
+    for(let a of trace)oval(a,347,2,2,"#36596e");
+    const color=caught?"#1a8056":"#bb4929";
+    oval(end,347,margin(),18,caught?"#94e4b7":"#ffcaad");
+    line(end-margin(),330,end-margin(),363,2,color);line(end+margin(),330,end+margin(),363,2,color);
+    vole(prey.x,347,prey.d);oval(end,347,4,4,color);
+    label(caught?"Träff!":"Miss",end<400?end+44:end-111,351,22,"#15333e")
+   }
+   box(0,377,800,43,"#183c48");
+   label("Tid i luften",18,405,20,"#dbf2ed");
+   const d=jump?jump.duration:flightTime(abs(end-x));
+   box(147,390,150,12,"#537985");box(147,390,150*d/.9,12,"#ffdb8d");
+   label(d.toFixed(2).replace(".",",")+" s",315,405,21);
+   label(level?"Språng kvar  "+tries:"Öva fritt",554,405,21,"#ffdf95");
   }
   if(hunt&&walkTo!==null)oval(walkTo,272,11,5,"#246778");
-  if(hunt&&prey.alarm>0&&timer<=0){
-   box(322,360,464,48,"#153949");label("Sorken flyr! Följ de nya ringarna.",335,392,25,"#ffe5a0")
+  if(hunt&&prey.alarm>0&&timer<=0&&!caught){
+   box(322,65,464,48,"#153949");label("Sorken flyr! Följ de nya ringarna.",335,97,25,"#ffe5a0")
   }
   if(route.length||landing!==null){
    const [a,b]=hunt?[landing,282]:route[route.length-1];
@@ -173,10 +214,10 @@ const Snow=(()=>{
  }
  function burst(a,b){for(let i=0;i<30;i++)spray.push({x:a,y:b,vx:Math.random()*240-120,vy:-Math.random()*265,age:0})}
  function reset(){
-  caught=0;grace=0;history=[];manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
+  rocks=barriers[level];blocked=0;tries=[Infinity,4,3][level];caught=0;grace=0;history=[];manual();footsteps=0;t=0;x=hunt?180:home;y=377;dir=1;lives=3;moving=false;noise=0;range=200;jump=null;timer=0;pings=[];spray=[];trace=[];
   prey={x:hunt?[250,590,570][level]:330,d:level===1?-1:1,cool:0,flight:0,alarm:0};roots=[[222,302],[578,227],[400,377]].slice(0,level===3?1:3);
   food=[[400,302],[748,227],[52,227],[748,377],[578,302]].slice(0,2+level);
-  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.45+i*1.17,locked:false,warn:[1.18,1.05,.95,.87][level]}));
+  threats=Array.from({length:[1,1,2,3][level]},(_,i)=>({owl:level===1||i===1,start:170+i*210,target:400,row:302,wait:2.45+i*1.17,locked:false,warn:[1.18,1.02,.86,.78][level]}));
  }
  const aim=()=>clamp(x+dir*range,35,765);
  const sheltered=()=>roots.some(([a,b])=>abs(a-x)<32&&abs(b-y)<21);
@@ -206,11 +247,18 @@ const Snow=(()=>{
   }else if(dy&&j!=null){x=j;y=clamp(y+dy*dt*173,227,377)}
   else if(dx&&r!=null){dir=dx;y=r;x=clamp(x+dx*dt*183,35,765)}
   else if(dx&&j!=null){const dest=nearest(rows,y);y+=clamp(dest-y,-173*dt,173*dt)}
+  blocked=Math.max(0,blocked-dt);
+  // Apply the same wall to held keys, single taps and queued pointer routes.
+  for(const [a,b] of rocks){
+   if(abs(y-b)<23&&((ox<=a-42&&x>a-42)||(ox>=a+42&&x<a+42))){
+    x=a+42*Math.sign(ox-a);route=[];blocked=1.5;
+   }
+  }
   moving=x!==ox||y!==oy;
   listen(dt);
   food=food.filter(([a,b])=>abs(a-x)>22||abs(b-y)>22);
   if(!food.length&&abs(x-home)<23&&y>357)return success();
-  if(grace===0&&food.length)info("Rött visar nedslaget. Stanna före fältet, vänd eller sök skydd under en rot.");
+  if(grace===0&&food.length)info(blocked?"En sten spärrar vägen. Gå tillbaka till en korsning och byt gång.":level<2?"Stanna före det röda fältet, vänd eller sök skydd under en rot.":"Se upp mellan de streckade linjerna. Ta en sidogång förbi stenarna.");
   if(!food.length&&grace===0)info("Alla frön klara! Till boet nere till vänster.");
   if(moving&&noise<=0){noise=.26;rustle(x,y)}
   for(let z of threats){
@@ -226,7 +274,7 @@ const Snow=(()=>{
     burst(z.target,163);
     z.locked=false;z.wait=[3.85,3.55,3.25,2.98][level];
     if(abs(z.target-x)<34&&!sheltered()&&grace<=0){
-     R45.loss(dialog);if(--lives===0)return panel("lost","Siktet låses när det röda fältet syns. Stanna före det eller vänd. En rot skyddar dig.","Försök igen");
+     R45.loss(dialog);if(--lives===0)return panel("lost","När nedslaget markeras är siktet låst. Ta dig undan eller sök skydd under en rot.","Försök igen");
      manual();release();history=[];grace=1.6;x=home;y=377;moving=false;
      for(const other of threats){other.locked=false;other.wait=2.8+threats.indexOf(other)*1.17}
      info("Undvik hela det röda fältet. Ringen skyddar dig en kort stund. Fröna är kvar.");
@@ -242,7 +290,7 @@ const Snow=(()=>{
   noise=0
  }
  function huntStep(dt,dx,dy){
-  if(caught){caught-=dt;if(caught<=0){caught=0;return success()}return}if(timer>0){timer-=dt;if(timer<=0){jump=null;trace=[];info(help())}return}
+  if(caught){caught-=dt;if(caught<=0){caught=0;return success()}return}if(timer>0){timer-=dt;if(timer<=0){jump=null;trace=[];if(!tries)return panel("lost","Sprången tog slut. Följ två ringar och jämför med tiden i luften. Försök igen på samma bana.","Försök igen");info(help())}return}
   if(walkTo!==null&&!jump){
    const delta=walkTo-x;
    if(abs(delta)<7)walkTo=null;
@@ -256,6 +304,9 @@ const Snow=(()=>{
   const oldX=x;
   moving=!!dx&&!jump;
   if(!jump){if(dx){dir=dx;x=clamp(x+dx*dt*172,46,754)}range=clamp(range-dy*dt*150,75,324)}
+  if(jump&&dt>jump.duration-jump.age){
+   const excess=dt-(jump.duration-jump.age);dt-=excess;t-=excess;
+  }
   const p=prey;p.cool-=dt;p.flight-=dt;p.alarm-=dt;
   // A brief, nearby run can startle the vole. Aiming alone is silent.
   const distance=abs(p.x-x);
@@ -271,17 +322,17 @@ const Snow=(()=>{
   if(noise<=0&&speed){rustle(p.x,297);noise=.32}
   if(jump){
    jump.age+=dt;trace.push(p.x);
-   if(jump.age>=jump.duration){
-    x=jump.to;burst(x,275);
+   if(jump.age+1e-8>=jump.duration){
+    x=jump.to;burst(x,275);tries--;
     const covered=level===2&&[145,655].some(a=>abs(a-p.x)<32);
-    if(!covered&&abs(x-p.x)<24){caught=.94;info("Träff! Framtassarna landade över sorken.");return}
+    if(!covered&&abs(x-p.x)<=margin()){caught=1.12;info("Träff! Framtassarna landade över sorken.");return}
     if(level&&abs(x-p.x)<190)flee();
     timer=1.65;info(covered?"Sorken hann in under roten. Vänta tills den är ute igen.":"Sorken var "+(p.x>x?"till höger":"till vänster")+" om nedslaget. Prickarna visar vägen den tog.")
    }
   }
  }
  function info(s){if(el("Info").textContent!==s)el("Info").textContent=s}
- function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Följ prasslet eller ringarna. Den tjockaste är nyast. Sikta där sorken kommer att vara när du landar!"+(level?" Dina steg kan skrämma den. Stanna och följ ringarna.":" Använd också pilarna och Hoppa om du vill.") : "Samla fröna och ta dig hem. Tryck i en gång eller använd pilarna. Rovdjuren hör dina steg och siktar framför dig. När rött syns är målet låst. Stanna med Stopp eller mellanslag, vänd eller ta skydd under en rot."}
+ function help(){return hunt?"Tryck ovanför snön för att gå. Tryck i snön för att hoppa. Följ prasslet eller ringarna. Den tjockaste är nyast. Sikta där sorken kommer att vara när du landar!"+(level?" Dina steg kan skrämma den. Du har "+(level===1?"fyra":"tre")+" språng."+(level===2?" Under en rot sitter sorken säkert.":"")+"":" Använd också pilarna och Hoppa om du vill.") : "Samla fröna och ta dig hem. Tryck i en gång eller använd pilarna. Byt gång vid en korsning för att komma runt stenar. När rovdjuret siktat klart markeras platsen för nedslaget. Stanna med Stopp eller mellanslag, vänd eller ta skydd under en rot."}
  function release(){keys.clear();for(const b of dialog.querySelectorAll(".on"))b.classList.remove("on")}
  function panel(mode,s,title){
   phase=mode;release();info(s);el("Go").hidden=mode==="run";el("Pad").hidden=mode!=="run";el("Pause").hidden=mode!=="run";
@@ -289,14 +340,14 @@ const Snow=(()=>{
  }
  function success(){
   if(level===(hunt?2:3)){win();panel("won",(hunt?"Tre fångster!":"Alla fyra banor klara!")+" Skriv "+word+" i krysset.","Till krysset")}
-  else{save(level+1);panel("next",hunt?["Första fångsten! Nu stannar sorken ibland och kan vända om den hör dina steg.","Två fångster! Nu reagerar sorken på steg längre bort, flyr snabbare och kan ta skydd under rötterna."][level]:["Tillbaka i boet! Nu jagar en uggla.","Nu jagar både räven och ugglan.","Sista banan! Två rävar, en uggla och bara en skyddande rot."][level],"Fortsätt")}
+  else{save(level+1);panel("next",hunt?["Första fångsten! Nu stannar sorken ibland och kan vända om den hör dina steg.","Två fångster! Nu reagerar sorken på steg längre bort, flyr snabbare och kan ta skydd under rötterna."][level]:["Tillbaka i boet! Nu jagar en uggla. Byt gång vid en korsning för att komma runt stenen.","Nu jagar både räven och ugglan. Streckade linjer visar var de slår ner.","Sista banan! Två rävar, en uggla och bara en skyddande rot."][level],"Fortsätt")}
  }
  function start(){
   if(phase==="won")return dialog.close();
   if(hunt&&sound&&window.AudioContext){ac??=new AudioContext();ac.resume();loadRustle()}
   if(phase==="next")level++;
   if(phase!=="pause")reset();
-  panel("run",hunt?help():"Rött visar nedslaget. Stanna före fältet, vänd eller sök skydd under en rot.");last=performance.now()
+  panel("run",help());last=performance.now()
  }
  function pause(){if(phase==="run"){manual();panel("pause","Spelet är pausat.","Fortsätt")}}
  function tick(now){
@@ -309,7 +360,7 @@ const Snow=(()=>{
   }
   last=now;frame=requestAnimationFrame(tick)
  }
- function leap(){walkTo=null;if(hunt&&phase==="run"&&!jump&&timer<=0&&abs(aim()-x)>25)jump={to:aim(),age:0,duration:.41+abs(aim()-x)*.0015}}
+ function leap(){walkTo=null;if(hunt&&phase==="run"&&!jump&&timer<=0&&abs(aim()-x)>25)jump={from:x,to:aim(),age:0,duration:flightTime(abs(aim()-x))}}
  cv.style.cursor="pointer";
  cv.addEventListener("click",e=>{
   if(phase!=="run"||jump||timer>0)return;
