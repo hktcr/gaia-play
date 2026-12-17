@@ -1,13 +1,13 @@
 "use strict";
 // Run from the isolated trial view only. Neither a saved crossword nor a lesson code is used.
-if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
+if(tryout&&['46','47','48'].includes(new URLSearchParams(location.search).get('kontroll'))){
  (async()=>{
   const errors=[],jobs=[],sounds=new Set,assets=new Set;
   const log=document.createElement("section");
   log.setAttribute("style","position:fixed;inset:5%;background:#f7f6ef;padding:28px;z-index:10000;overflow:auto;font:18px/1.6 system-ui;color:#124849;border-radius:19px;box-shadow:0 0 0 120vh #0e3236dd");
   document.body.append(log);
   const line=s=>{let p=document.createElement("div");p.textContent=s;log.append(p)};
-  line("Vinterspår på Söderåsen · Kontroll 46d");
+  line("Vinterspår på Söderåsen · Kontroll 48a");
   addEventListener("error",e=>{if(e.message)errors.push(e.message)});
   const check=(v,s)=>{if(!v)errors.push(s)};
   let count=0,maths=0,games=0,hints=0,images=0,decoded=0;
@@ -43,6 +43,20 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
     if(gates.has(x)){
      q('game-start').click();const dlg=document.querySelector('dialog[open]');check(dlg,name+' start');
      if(dlg){games++;
+     if(i===39){
+      const zoom=dlg.querySelector('.birdZoom');
+      check(dlg.querySelectorAll('.birdPick').length===3&&zoom,'11V tre val och förstoring');
+      zoom?.click();const view=document.querySelector('#birdView47[open]');
+      check(view?.querySelector('img')&&!dlg.querySelector('.birdPick:disabled'),'11V förstoring utan svar');
+      view?.close()
+     }
+     if(i===68){
+      const next=dlg.querySelector('.h47patch[data-step="R"]'),before=dlg.querySelector('.h47hud')?.textContent;
+      next?.click();check(before&&before!==dlg.querySelector('.h47hud')?.textContent,'65V energikostnad');
+      dlg.querySelector('.jcontrols button')?.click();check(before===dlg.querySelector('.h47hud')?.textContent,'65V ångrat steg')
+     }
+     if(i===74)check(dlg.querySelectorAll('.gcSpot').length===9&&dlg.querySelector('#jround')?.textContent==='Dygn 1 av 5','71V nio grenar och fem dygn');
+     if(i===69)check(dlg.querySelector('.jumpInfo')?.textContent.includes('Vindstilla')&&dlg.querySelector('.jumpWind .now small')?.textContent==='Nu','66L aktuell vind');
      if(i===2){
       const animals=new Set();
       for(let j=0;j<3;j++){
@@ -88,6 +102,6 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
    line(decoded+' uppläsningar och '+images+' bilder avkodade. Fyra musikstycken och prasselljud testade.');
   }catch(e){errors.push(e.message)}
   line(errors.length?'Avvikelser '+errors.length:'Alla kontroller godkända');errors.forEach(line);
-  const link=document.createElement('a');link.href='./?v=46d';link.textContent='Öppna krysset';log.append(link)
+  const link=document.createElement('a');link.href='./?v=48a';link.textContent='Öppna krysset';log.append(link)
  })()
 }

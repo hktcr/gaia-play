@@ -37,10 +37,10 @@
  dlg.innerHTML='<header><h2 id="jname"></h2><strong id="jround"></strong><button class="exit">Tillbaka till krysset</button></header><div class="jbody"><section></section><aside><p></p><div class="jcontrols"></div><output aria-live="polite"></output></aside></div>';
  const $=s=>dlg.querySelector(s),stage=$('section'),pad=$('.jcontrols'),note=$('output');
  let key,level,award,dispose,over,anim,act,run;
- const levelCount=()=>key==='UTTER'?roadLevels.length:3;
+ const levelCount=()=>key==='UTTER'?roadLevels.length:key==='VÄRMEFÖRLUST'?1:3;
  const names=Object.keys(games),img=id=>'assets/r45/'+id+'.jpg';
  const button=(s,f)=>{let b=document.createElement('button');b.textContent=s;b.onclick=f;pad.append(b);return b};
- function cancel(){cancelAnimationFrame(anim);dispose?.();act=run=dispose=null}
+ function cancel(){document.querySelector('#birdView47[open]')?.close();cancelAnimationFrame(anim);dispose?.();act=run=dispose=null}
  function message(s){note.textContent=s}
  function finish(ok,text){
   cancel();pad.replaceChildren();message(text);
@@ -51,7 +51,8 @@
  }
  function start(){
   cancel();over=false;pad.replaceChildren();stage.replaceChildren();message('');dlg.scrollTop=0;
-  $('#jname').textContent=games[key][0];$('#jround').textContent='Bana '+(level+1)+' av '+levelCount();stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
+  dlg.dataset.mode=key==='NÄBB'?'beaks':key==='ENERGIBUDGET'||key==='VÄRMEFÖRLUST'?'strategy':'classic';
+  $('#jname').textContent=games[key][0];$('#jround').textContent=key==='VÄRMEFÖRLUST'?'Dygn 1 av 5':'Bana '+(level+1)+' av '+levelCount();stage.className='';stage.style.backgroundImage='url('+img(games[key][1])+')';
   [wind,river,bills,nest,branch][names.indexOf(key)]()
  }
  function tick(frame){let last=0;const next=t=>{const dt=last?Math.min(.045,(t-last)/1000):0;last=t;if(!dlg.open)return;anim=requestAnimationFrame(next);if(!document.hidden)frame(dt)};anim=requestAnimationFrame(next)}
@@ -134,39 +135,44 @@
   function round(){
    let target=queue[score];$('aside p').textContent=(score+1)+' av '+total+' · '+(level===2?['Körsbärsstenar ligger under ett träd. Vem kan krossa dem?','En insekt gömmer sig i en liten spricka. Vem når den utan att hacka?','Det vimlar av smådjur i det grunda vattnet. Vem kan sila fram dem?','Granens frön ligger bakom sega fjäll. Vem kan bända isär dem?','En larv finns djupt inne i träet. Vem kan hacka sig fram?','En fågel har fångat ett byte. Vem kan riva loss kött?'][target]:foods[target][2]+'. Vilken fågel är bäst rustad för det?');
    stage.replaceChildren();pad.replaceChildren();
-   for(let i of shuffle(pool)){let b=document.createElement('button');b.innerHTML='<img src="'+img(foods[i][0])+'" alt="Fågel '+(stage.childElementCount+1)+'">';stage.append(b);
-    b.onclick=()=>{if(i!==target){b.disabled=true;message(foods[i][1]+'. '+foods[i][3]+' Försök igen.');return}
-     for(let c of stage.children)c.disabled=true;b.className="picked";let text=foods[i][1]+'. '+foods[i][3];if(++score===total)finish(true,text);else{message(text);button('Nästa jämförelse',()=>{message('');round()}).focus()}}
+   const positions=['33% 20%','59% 0%','64% 50%','73% 50%','55% 0%','67% 0%'];
+   stage.dataset.size=pool.length;
+   message('Välj en fågel genom att trycka på bilden. Med förstoringsglaset kan du titta närmare först.');
+   for(let i of shuffle(pool)){
+    const letter=String.fromCharCode(65+stage.childElementCount),card=document.createElement('div'),b=document.createElement('button'),zoom=document.createElement('button');
+    const src=img(foods[i][0]);
+    card.className='birdCard';card.append(b,zoom);stage.append(card);
+    b.className='birdPick';b.setAttribute('aria-label','Välj fågel '+letter);
+    b.innerHTML='<img src="'+src+'" style="object-position:'+positions[i]+'" alt="Fågel '+letter+'"><span>'+letter+'</span>';
+    zoom.className='birdZoom';zoom.setAttribute('aria-label','Förstora fågel '+letter);zoom.title='Förstora fågel '+letter;
+    zoom.innerHTML='<svg viewBox="0 0 28 28" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="M17 17L25 25M7 11H15M11 7V15"/></svg>';
+    zoom.onclick=()=>{
+     const view=document.createElement('dialog');
+     view.id='birdView47';view.setAttribute('aria-label','Förstoring av fågel '+letter);
+     view.innerHTML='<div><b>Fågel '+letter+'</b><button type="button" autofocus>Tillbaka till bilderna</button></div><img src="'+src+'" alt="Fågel '+letter+' i större format">';
+     view.querySelector('button').onclick=()=>view.close();
+     view.onclose=()=>{view.remove();if(zoom.isConnected&&dlg.open)zoom.focus({preventScroll:true})};
+     document.body.append(view);view.showModal();
+    };
+    b.onclick=()=>{
+     if(i!==target){b.disabled=true;b.querySelector('span').textContent=letter+' ×';message(foods[i][1]+'. '+foods[i][3]+' Försök igen.');return}
+     for(let c of stage.querySelectorAll('.birdPick'))c.disabled=true;
+     b.classList.add('picked');b.querySelector('span').textContent=letter+' ✓';
+     let text=foods[i][1]+'. '+foods[i][3];
+     if(++score===total)finish(true,text);else{message(text);button('Nästa jämförelse',round).focus()}
+    }
    }
+   if(score||level)stage.querySelector('.birdPick').focus({preventScroll:true})
   }round()
  }
- function nest(){
-  let energy=6,leaves=0,turn=0;const budgets=[[5,5,5],[6,4,6],[6,6,5,5]][level],worms=[[4,3,2],[3,5,2],[6,2,5,2]][level],limit=worms.length;
-  function show(){
-   const cost=budgets.reduce((s,n)=>s+Math.max(1,n-leaves),0);
-   stage.innerHTML='<div class="ledger">Fettreserv <b>'+energy+'</b><br>Lövlager <b>'+leaves+'</b><br>Nattens kostnad <b>'+cost+'</b></div>';
-   $('aside p').textContent='Nattens timmar kostar '+budgets.join(' + ')+' energipoäng före skydd. Varje lövlager sparar en poäng per timme, ner till en poäng. Du behöver minst en poäng kvar i gryningen.';
-   pad.replaceChildren();
-   if(turn===limit){finish(energy>cost,'I gryningen har du '+(energy-cost)+' poäng. '+(energy>cost?'Boet bromsar värmeförlusten.':'Se när det lönar sig att hämta löv i stället för mat.'));return}
-   message('Val '+(turn+1)+' av '+limit+' · Mat ger i tur och ordning '+worms.join(', ')+' poäng. Du kan bära ett lövlager i stället.');
-   button('Leta mat · +'+worms[turn],()=>{energy+=worms[turn++];show()});button('Hämta löv',()=>{leaves++;turn++;show()})
-  }show()
- }
- function branch(){
-  const wind=[[1,3,1,2,4],[3,1,4,2,5,1],[1,5,2,4,1,6,2]][level],goal=[7,10,13][level];let i=0,e=5,food=0;
-  function show(){
-   pad.replaceChildren();stage.innerHTML='<div class="ledger">Energi <b>'+e+'</b><br>Småkryp <b>'+food+' / '+goal+'</b><br>Flygturer kvar <b>'+(wind.length-i)+'</b></div><div class="twigs">'+wind.map((w,k)=>'<b class="'+(k===i?'current':k<i?'past':'')+'">'+w+'</b>').join('')+'</div>';
-   if(e<=0||i===wind.length){finish(e>0&&food>=goal,e<=0?'Energin tog slut i vinden.':food<goal?'Du behöver fler småkryp före solnedgången.':'Nattkvisten är nådd med energi kvar!');return}
-   $('aside p').textContent='Varje flygtur för dig en gren närmare nattkvisten. Siffrorna visar hur mycket energi du förlorar i vinden. Varje flygtur kostar dessutom en poäng. Mat ger en poäng per kryp. Ha energi kvar och samla minst '+goal+' kryp.';
-   message('På nästa yttergren kostar vinden '+wind[i]+' poäng. I lä kostar den en poäng.');
-   for(const outside of [false,true])button(outside?'Yttergren · 3 kryp':'I lä · 1 kryp',()=>{let n=outside?3:1;e+=n-(outside?wind[i]:1)-1;food+=n;i++;show()})
-  }show()
- }
+ function strategy(render){stage.style.backgroundImage='none';dispose=render({stage,pad,message,finish,level,aside:$('aside p'),button,dialog:dlg})}
+ function nest(){strategy(window.Hedgehog47)}
+ function branch(){strategy(window.Goldcrest47)}
  window.addEventListener('keydown',e=>{
   if(!dlg.open||!act||key!=='UTTER'||e.altKey||e.ctrlKey||e.metaKey||e.isComposing)return;
   const k={ArrowRight:'→',ArrowUp:'↑',ArrowLeft:'←',ArrowDown:'↓',d:'→',w:'↑',a:'←',s:'↓'}[e.key?.length===1?e.key.toLowerCase():e.key];
   if(!k)return;e.preventDefault();e.stopPropagation();act(k);
  },true);
- $('.exit').onclick=()=>dlg.close();dlg.onclose=cancel;
+ $('.exit').onclick=()=>dlg.close();dlg.onclose=()=>{if(!dlg.open)cancel()};
  window.WinterPuzzles=Object.freeze({has:k=>names.includes(k)||old.has(k),name:k=>games[k]?.[0]||old.name(k),open(k,f){if(!names.includes(k))return old.open(k,f);if(dlg.open)return;key=k;award=f;level=0;window.dispatchEvent(new Event('winter-arcade-open'));dlg.showModal();start()},hide(){cancel();if(dlg.open)dlg.close();old.hide()},clear(){this.hide();old.clear()}})
 })();

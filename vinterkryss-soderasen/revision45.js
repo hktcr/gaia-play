@@ -672,8 +672,8 @@ const content=[
  },
  {
   "h": [
-   "Vad ger mat just nu, och hur länge hjälper ett nytt lager löv?",
-   "Räkna hur mycket ett lövlager sparar under hela natten. Varje timme kostar minst en poäng. Jämför besparingen med maten. Du måste ha energi kvar i gryningen."
+   "Var på vägen till boet kan du hitta både maskar och löv?",
+   "Varje steg kostar en poäng. Jämför hur mycket energi en omväg kostar med vad maten ger eller vad löven sparar under natten. Ha minst en poäng kvar i gryningen."
   ],
   "t": 28.069,
   "s": [
@@ -738,8 +738,8 @@ const content=[
  },
  {
   "h": [
-   "Jämför vinden på flera grenar framåt. När lönar det sig att flyga ut till maten?",
-   "På en yttergren får du tre småkryp. Vid vindstyrka ett eller två täcker maten både flygturen och värmen du förlorar. Sök lä när det blåser mer."
+   "Jämför grenarna på båda sidor om stammen. Var blåser det minst just nu?",
+   "Stanna tills kungsfågeln har ätit flera småkryp. När energin räcker för natten, flyg till månens kvist mitt i granen och välj Sov nu. Vinden kan vända."
   ],
   "t": 33.234,
   "s": [
