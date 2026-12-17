@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vintermusiken · Vinterspår på Söderåsen</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e8efeb;color:#143935;font:17px/1.45 system-ui,sans-serif}
+main{max-width:940px;margin:clamp(12px,3vw,42px) auto;padding:0 16px}article{box-shadow:0 16px 40px #1437311a;background:#fffdf6;border-radius:24px;overflow:hidden}
+header{position:relative;background:#12404c;color:white;isolation:isolate;overflow:hidden;min-height:184px;padding:28px clamp(18px,4vw,40px) 44px}
+header svg{position:absolute;inset:0;width:100%;height:100%;z-index:-1}h1{font:normal clamp(34px,5vw,53px)/1.12 Georgia,serif;margin:9px 0;text-shadow:0 1px 12px #082733}header p{font-size:13px;text-transform:uppercase;letter-spacing:.16em;font-weight:750;color:#ffe4a4;margin:0}
+section{padding:0 clamp(16px,4vw,40px) 24px}section>p:first-child{margin:.6em 0 1.15em;max-width:68ch}
+.controls{display:flex;gap:12px 22px;align-items:center;flex-wrap:wrap}button,input{font:inherit;cursor:pointer;accent-color:#10534f}label{display:flex;gap:9px;align-items:center;font-size:16px;font-weight:600;cursor:pointer}input{width:20px;height:20px}
+button{border:0;color:inherit}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #ce7508;outline-offset:3px}
+#music-toggle{display:flex;align-items:center;gap:.65em;font-weight:700;color:#fff;background:#115752;border-radius:50px;min-height:48px;padding:10px 22px}#music-toggle:hover{background:#0a4544}
+#status{display:block;min-height:1.55em;margin:14px 0 7px;color:#1d5655;font-size:16px;font-weight:620}
+#rail{height:5px;background:#d6e5de;border-radius:5px;overflow:hidden}#rail i{display:block;height:100%;width:0;background:#ad782c;transition:width .65s linear}
+nav{margin:20px 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+nav button{background:#eef3ed;text-align:left;display:flex;flex-direction:column;gap:4px;min-height:112px;border-radius:15px;padding:14px 16px;border:2px solid transparent}
+nav button:hover{border-color:#457f75}
+nav strong{font:normal 22px/1.17 Georgia,serif}nav small{font-size:14px;line-height:1.32}nav b{font-size:12px;letter-spacing:.085em;text-transform:uppercase;color:#376864}
+nav button[aria-pressed=true]{background:#134845;color:#fff}nav button[aria-pressed=true] b{color:#ffdc92}
+footer{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:9px;font-size:14px;color:#3e625e;padding-top:14px;border-top:1px solid #d7e4db}
+a{color:#0d5650;font-weight:700;text-underline-offset:3px}
+@media(max-width:680px){nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}header{min-height:138px}header svg{width:125%;left:-19%}nav button{padding:10px;min-height:110px}nav strong{font-size:19px}nav small{font-size:13px}section>p{font-size:16px}main{padding:0 9px}header p{font-size:11px}}
+@media(max-width:385px){nav{grid-template-columns:1fr}nav button{min-height:0}header p{max-width:19em}}
+@media(prefers-reduced-motion:reduce){#rail i{transition:none}}
+</style>
+<script defer src="winter-tools.js?v=50a"></script>
+</head>
+<body>
+<main id="musikprov"><article>
+<header>
+<svg aria-hidden="true" viewBox="0 0 940 190" preserveAspectRatio="xMidYMax slice">
+<defs>
+<linearGradient id="dusk" x2="1" y2=".3"><stop stop-color="#0d3344"/><stop offset=".59" stop-color="#204e5f"/><stop offset="1" stop-color="#7398a0"/></linearGradient>
+<radialGradient id="mist"><stop stop-color="#fbd389" stop-opacity=".54"/><stop offset="1" stop-color="#fbd389" stop-opacity="0"/></radialGradient>
+<g id="fir"><path d="M-1 0V-17L-24-12L-10-34L-20-30L-7-51L-14-49L-4-65L-9-63L0-86L10-62L4-66L15-48L7-51L20-30L11-34L25-12L2-17V0" fill="currentColor"/><path fill="#dcf3f5" opacity=".73" d="M0-86L-9-63L-3-68L2-76L7-70L0-86M-4-62L-14-49L-7-51L-2-57L1-56L-4-62M-6-48L-20-30L-10-34L-4-41L7-38Z"/></g>
+</defs>
+<rect width="940" height="190" fill="url(#dusk)"/><circle cx="751" cy="63" r="114" fill="url(#mist)"/><circle cx="751" cy="63" r="29" fill="#ffe8b1"/>
+<circle cx="0" cy="0" r="1.5" fill="white" opacity="0.3"/><circle cx="379" cy="50" r="0.85" fill="white" opacity="0.41"/><circle cx="758" cy="118" r="0.85" fill="white" opacity="0.52"/><circle cx="197" cy="47" r="0.85" fill="white" opacity="0.63"/><circle cx="576" cy="151" r="1.5" fill="white" opacity="0.74"/><circle cx="15" cy="116" r="0.85" fill="white" opacity="0.3"/><circle cx="394" cy="99" r="0.85" fill="white" opacity="0.41"/><circle cx="773" cy="100" r="0.85" fill="white" opacity="0.52"/><circle cx="212" cy="119" r="1.5" fill="white" opacity="0.63"/><circle cx="591" cy="156" r="0.85" fill="white" opacity="0.74"/><circle cx="30" cy="54" r="0.85" fill="white" opacity="0.3"/><circle cx="409" cy="127" r="0.85" fill="white" opacity="0.41"/><circle cx="788" cy="61" r="1.5" fill="white" opacity="0.52"/><circle cx="227" cy="13" r="0.85" fill="white" opacity="0.63"/><circle cx="606" cy="140" r="0.85" fill="white" opacity="0.74"/><circle cx="45" cy="128" r="0.85" fill="white" opacity="0.3"/><circle cx="424" cy="134" r="1.5" fill="white" opacity="0.41"/><circle cx="803" cy="1" r="0.85" fill="white" opacity="0.52"/><circle cx="242" cy="43" r="0.85" fill="white" opacity="0.63"/><circle cx="621" cy="103" r="0.85" fill="white" opacity="0.74"/><circle cx="60" cy="24" r="1.5" fill="white" opacity="0.3"/><circle cx="439" cy="120" r="0.85" fill="white" opacity="0.41"/><circle cx="818" cy="77" r="0.85" fill="white" opacity="0.52"/><circle cx="257" cy="52" r="0.85" fill="white" opacity="0.63"/><circle cx="636" cy="45" r="1.5" fill="white" opacity="0.74"/><circle cx="75" cy="56" r="0.85" fill="white" opacity="0.3"/><circle cx="454" cy="85" r="0.85" fill="white" opacity="0.41"/><circle cx="833" cy="132" r="0.85" fill="white" opacity="0.52"/><circle cx="272" cy="40" r="1.5" fill="white" opacity="0.63"/><circle cx="651" cy="123" r="0.85" fill="white" opacity="0.74"/><circle cx="90" cy="67" r="0.85" fill="white" opacity="0.3"/><circle cx="469" cy="29" r="0.85" fill="white" opacity="0.41"/><circle cx="848" cy="9" r="1.5" fill="white" opacity="0.52"/><circle cx="287" cy="7" r="0.85" fill="white" opacity="0.63"/><circle cx="666" cy="23" r="0.85" fill="white" opacity="0.74"/><circle cx="105" cy="57" r="0.85" fill="white" opacity="0.3"/><circle cx="484" cy="109" r="1.5" fill="white" opacity="0.41"/><circle cx="863" cy="22" r="0.85" fill="white" opacity="0.52"/><circle cx="302" cy="110" r="0.85" fill="white" opacity="0.63"/><circle cx="681" cy="59" r="0.85" fill="white" opacity="0.74"/><circle cx="120" cy="26" r="1.5" fill="white" opacity="0.3"/><circle cx="499" cy="11" r="0.85" fill="white" opacity="0.41"/><circle cx="878" cy="14" r="0.85" fill="white" opacity="0.52"/><circle cx="317" cy="35" r="0.85" fill="white" opacity="0.63"/><circle cx="696" cy="74" r="1.5" fill="white" opacity="0.74"/><circle cx="135" cy="131" r="0.85" fill="white" opacity="0.3"/><circle cx="514" cy="49" r="0.85" fill="white" opacity="0.41"/><circle cx="893" cy="142" r="0.85" fill="white" opacity="0.52"/><circle cx="332" cy="96" r="1.5" fill="white" opacity="0.63"/><circle cx="711" cy="68" r="0.85" fill="white" opacity="0.74"/><circle cx="150" cy="58" r="0.85" fill="white" opacity="0.3"/><circle cx="529" cy="66" r="0.85" fill="white" opacity="0.41"/><circle cx="908" cy="92" r="1.5" fill="white" opacity="0.52"/><circle cx="347" cy="136" r="0.85" fill="white" opacity="0.63"/><circle cx="726" cy="41" r="0.85" fill="white" opacity="0.74"/><circle cx="165" cy="121" r="0.85" fill="white" opacity="0.3"/><circle cx="544" cy="62" r="1.5" fill="white" opacity="0.41"/><circle cx="923" cy="21" r="0.85" fill="white" opacity="0.52"/><circle cx="362" cy="155" r="0.85" fill="white" opacity="0.63"/><circle cx="741" cy="150" r="0.85" fill="white" opacity="0.74"/><circle cx="180" cy="6" r="1.5" fill="white" opacity="0.3"/><circle cx="559" cy="37" r="0.85" fill="white" opacity="0.41"/><circle cx="938" cy="86" r="0.85" fill="white" opacity="0.52"/><circle cx="377" cy="153" r="0.85" fill="white" opacity="0.63"/><circle cx="756" cy="81" r="1.5" fill="white" opacity="0.74"/><circle cx="195" cy="27" r="0.85" fill="white" opacity="0.3"/><circle cx="574" cy="148" r="0.85" fill="white" opacity="0.41"/><circle cx="13" cy="130" r="0.85" fill="white" opacity="0.52"/><circle cx="392" cy="130" r="1.5" fill="white" opacity="0.63"/><circle cx="771" cy="148" r="0.85" fill="white" opacity="0.74"/><circle cx="210" cy="27" r="0.85" fill="white" opacity="0.3"/><circle cx="589" cy="81" r="0.85" fill="white" opacity="0.41"/><circle cx="28" cy="153" r="1.5" fill="white" opacity="0.52"/><circle cx="407" cy="86" r="0.85" fill="white" opacity="0.63"/><circle cx="786" cy="37" r="0.85" fill="white" opacity="0.74"/><circle cx="225" cy="6" r="0.85" fill="white" opacity="0.3"/><circle cx="604" cy="150" r="1.5" fill="white" opacity="0.41"/><circle cx="43" cy="155" r="0.85" fill="white" opacity="0.52"/><circle cx="422" cy="21" r="0.85" fill="white" opacity="0.63"/><circle cx="801" cy="62" r="0.85" fill="white" opacity="0.74"/><circle cx="240" cy="121" r="1.5" fill="white" opacity="0.3"/><circle cx="619" cy="41" r="0.85" fill="white" opacity="0.41"/>
+<path fill="#729ba6" d="M0 156Q300 164 430 137T680 119Q750 128 824 88T940 80V190H0"/>
+<path fill="#326171" d="M0 174Q175 112 370 148T647 135Q842 71 940 134V190H0"/>
+<use href="#fir" color="#1d4857" transform="translate(0 163) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(18 170) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(36 177) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(54 165) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(72 172) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(90 179) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(108 167) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(126 174) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(144 181) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(162 169) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(180 176) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(198 164) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(216 171) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(234 178) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(252 166) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(270 173) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(288 180) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(306 168) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(324 175) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(342 163) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(360 170) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(378 177) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(396 165) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(414 172) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(432 179) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(450 167) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(468 174) scale(0.27)"/><use href="#fir" color="#1d4857" transform="translate(486 181) scale(0.32)"/><use href="#fir" color="#1d4857" transform="translate(504 169) scale(0.37)"/><use href="#fir" color="#1d4857" transform="translate(522 176) scale(0.42000000000000004)"/><use href="#fir" color="#1d4857" transform="translate(540 164) scale(0.22)"/><use href="#fir" color="#1d4857" transform="translate(558 171) scale(0.49950000000000006)"/><use href="#fir" color="#1d4857" transform="translate(576 178) scale(0.5920000000000001)"/><use href="#fir" color="#1d4857" transform="translate(594 166) scale(0.6845)"/><use href="#fir" color="#1d4857" transform="translate(612 173) scale(0.7770000000000001)"/><use href="#fir" color="#1d4857" transform="translate(630 180) scale(0.40700000000000003)"/><use href="#fir" color="#1d4857" transform="translate(648 168) scale(0.49950000000000006)"/><use href="#fir" color="#1d4857" transform="translate(666 175) scale(0.5920000000000001)"/><use href="#fir" color="#1d4857" transform="translate(684 163) scale(0.6845)"/><use href="#fir" color="#1d4857" transform="translate(702 170) scale(0.7770000000000001)"/><use href="#fir" color="#1d4857" transform="translate(720 177) scale(0.40700000000000003)"/><use href="#fir" color="#1d4857" transform="translate(738 165) scale(0.49950000000000006)"/><use href="#fir" color="#1d4857" transform="translate(756 172) scale(0.5920000000000001)"/><use href="#fir" color="#1d4857" transform="translate(774 179) scale(0.6845)"/><use href="#fir" color="#1d4857" transform="translate(792 167) scale(0.7770000000000001)"/><use href="#fir" color="#1d4857" transform="translate(810 174) scale(0.40700000000000003)"/><use href="#fir" color="#1d4857" transform="translate(828 181) scale(0.49950000000000006)"/><use href="#fir" color="#1d4857" transform="translate(846 169) scale(0.5920000000000001)"/><use href="#fir" color="#1d4857" transform="translate(864 176) scale(0.6845)"/><use href="#fir" color="#1d4857" transform="translate(882 164) scale(0.7770000000000001)"/><use href="#fir" color="#1d4857" transform="translate(900 171) scale(0.40700000000000003)"/><use href="#fir" color="#1d4857" transform="translate(918 178) scale(0.49950000000000006)"/><use href="#fir" color="#1d4857" transform="translate(936 166) scale(0.5920000000000001)"/><use href="#fir" color="#1d4857" transform="translate(954 173) scale(0.6845)"/><use href="#fir" color="#1d4857" transform="translate(972 180) scale(0.7770000000000001)"/>
+<path fill="#bddbdf" d="M0 164Q200 148 390 170T695 155Q770 150 940 128V190H0"/>
+<use href="#fir" color="#103844" transform="translate(632 180) scale(1.25)"/><use href="#fir" color="#103844" transform="translate(690 174) scale(0.94)"/><use href="#fir" color="#103844" transform="translate(808 168) scale(1.12)"/><use href="#fir" color="#103844" transform="translate(837 180) scale(1.67)"/><use href="#fir" color="#103844" transform="translate(925 174) scale(1.91)"/><use href="#fir" color="#103844" transform="translate(865 168) scale(0.9)"/><use href="#fir" color="#103844" transform="translate(584 180) scale(0.75)"/>
+<path fill="#fffdf6" d="M0 174Q180 148 391 179T720 174T940 154V191H0Z"/></svg>
+<p>Vinterspår på Söderåsen</p><h1>Musiken i krysset</h1>
+</header>
+<section>
+<p>Hör hur vintermusiken förändras när du löser fler ord. Provet tar drygt två minuter. Välj ett avsnitt för att stanna där och lyssna längre.</p>
+<div class="controls"><button id="music-toggle" disabled type="button" aria-pressed="false"><span>Spela musiken</span></button><label><input id="auto" type="checkbox" checked>Spela avsnitten i följd</label></div>
+<output aria-live="polite" id="status">Redo att spela från första snön.</output><div id="rail" aria-hidden="true"><i></i></div>
+<nav aria-label="Välj ett avsnitt">
+<button type="button" aria-pressed="true"><b>Start</b><strong>Första snön</strong><small>Mjuka klanger och försiktiga anslag</small></button><button type="button" aria-pressed="false"><b>20 lösta ord</b><strong>Skogsstigen</strong><small>Gitarr och djupa stråkar</small></button><button type="button" aria-pressed="false"><b>40 lösta ord</b><strong>Stillhet</strong><small>Glesa pianotoner i skogen</small></button><button type="button" aria-pressed="false"><b>60 lösta ord</b><strong>Över åsen</strong><small>Fler stämmor och tydligare puls</small></button><button type="button" aria-pressed="false"><b>70 lösta ord</b><strong>Hemvägen</strong><small>Vintermelodin återvänder</small></button><button type="button" aria-pressed="false"><b>78 lösta ord</b><strong>Framme</strong><small>Ett kort slutparti före vilan</small></button>
+</nav>
+<footer><span>Provet påverkar inga sparade svar.</span><a href="./?v=50a">Öppna Vinterkrysset</a></footer>
+</section></article>
+<progress hidden id="progress" value="0" max="78"></progress><button type="button" hidden id="snow-toggle">Snö</button>
+</main>
+<script>
+addEventListener("DOMContentLoaded",()=>{
+ const q=s=>document.querySelector(s),main=q("#musikprov"),music=q("#music-toggle"),go=q("#auto"),status=q("#status"),bar=q("#rail i"),buttons=[...document.querySelectorAll("nav button")];
+ let index=0,last=0,finished=false;
+ const playing=()=>music.getAttribute("aria-pressed")==="true";
+ const name=k=>buttons[k].querySelector("strong").textContent;
+ function say(s){if(status.textContent!==s)status.textContent=s}
+ function choose(i){
+  index=i;finished=false;last=0;bar.style.width="0%";
+  buttons.forEach((b,n)=>b.setAttribute("aria-pressed",String(n===i)));
+  q("#progress").value=[0,20,40,60,70,78][i];
+  say("På väg till "+name(i)+" …");
+ }
+ buttons.forEach((b,i)=>b.onclick=()=>{go.checked=false;choose(i);if(!playing())music.click()});
+ go.onchange=()=>{if(go.checked)choose(0)};
+ new MutationObserver(()=>{
+  if(playing()){if(finished)choose(0);say("Förbereder "+name(index)+" …")}
+  else say(music.title|| (finished?"Provet är klart. Välj ett avsnitt eller spela igen.":"Paus. Fortsätt när du vill."));
+ }).observe(music,{attributes:true,attributeFilter:["aria-pressed"]});
+ main.addEventListener("lyssning",e=>{
+  const {age,band,cue,blending}=e.detail;
+  if(index!==band||age<0)return;
+  const title=["Första snön","Flöjt och stråkar","Ensam strängmelodi","Hemvägen","Skogsstigen","Stillhet","Över åsen","Framme"][cue];
+  say((blending?"Tonar över till ":"Nu spelas ")+title+".");
+  if(!go.checked){bar.style.width="100%";last=age;return}
+  const seconds=Math.max(0,age-last);
+  bar.style.width=Math.min(100,seconds/23*100)+"%";
+  if(seconds<23)return;
+  if(index<5)choose(index+1);
+  else{finished=true;music.click()}
+ });
+});
+</script></body></html>
