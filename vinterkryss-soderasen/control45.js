@@ -7,7 +7,7 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
   log.setAttribute("style","position:fixed;inset:5%;background:#f7f6ef;padding:28px;z-index:10000;overflow:auto;font:18px/1.6 system-ui;color:#124849;border-radius:19px;box-shadow:0 0 0 120vh #0e3236dd");
   document.body.append(log);
   const line=s=>{let p=document.createElement("div");p.textContent=s;log.append(p)};
-  line("Vinterspår på Söderåsen · Kontroll 46c");
+  line("Vinterspår på Söderåsen · Kontroll 46d");
   addEventListener("error",e=>{if(e.message)errors.push(e.message)});
   const check=(v,s)=>{if(!v)errors.push(s)};
   let count=0,maths=0,games=0,hints=0,images=0,decoded=0;
@@ -24,9 +24,12 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
     if(i===55)check(!q('extra').hidden&&q('detail').src.includes('r46/korsnabb'),'20L fågel');
     if(i===72){
      const layer=q('panel').querySelector('.scope46 svg'),btns=q('panel').querySelectorAll('.scopeTools46 button');
-     const painted=()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
-     await painted();btns[1].click();await painted();check(layer.animationsPaused()&&Math.abs(layer.getCurrentTime()-9)<.1,'69V snitt vid '+layer.getCurrentTime().toFixed(2)+' s');
-     btns[2].click();check(!layer.animationsPaused(),'69V start');btns[0].click();check(layer.animationsPaused(),'69V paus')
+     const section=layer.querySelector('.section'),lens=layer.querySelector('clipPath circle');
+     for(let j=0;j<3;j++){
+      btns[1].click();check(+section.getAttribute('opacity')===1&&+lens.getAttribute('r')===520&&layer.querySelectorAll('.particle[transform]').length===24,'69V snitt '+j);
+      btns[2].click();check(+lens.getAttribute('r')===4&&+section.getAttribute('opacity')===0&&btns[0].textContent==='Pausa','69V start '+j);
+      btns[0].click();check(btns[0].textContent==='Spela','69V paus '+j)
+     }
     }
     if(isMath(x)){
      for(let v=0;v<96;v++){const a=WinterMath.make(i,v);check(a.hints.length===2&&Number.isInteger(a.n)&&a.n>=0&&WinterMath.next(i,a).n!==a.n,name+' räknefall '+v);if(i===55){
@@ -85,6 +88,6 @@ if(tryout&&new URLSearchParams(location.search).get('kontroll')==='46'){
    line(decoded+' uppläsningar och '+images+' bilder avkodade. Fyra musikstycken och prasselljud testade.');
   }catch(e){errors.push(e.message)}
   line(errors.length?'Avvikelser '+errors.length:'Alla kontroller godkända');errors.forEach(line);
-  const link=document.createElement('a');link.href='./?v=46c';link.textContent='Öppna krysset';log.append(link)
+  const link=document.createElement('a');link.href='./?v=46d';link.textContent='Öppna krysset';log.append(link)
  })()
 }
