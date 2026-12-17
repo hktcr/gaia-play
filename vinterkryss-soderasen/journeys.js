@@ -2,18 +2,18 @@
 (()=>{
  // Road model: cells and fixed 60 Hz ticks, independent of display size/frame rate.
  const roadLevels=[
-  {name:'Skogsvägen',bands:[1,1],rate:1.9,cars:2,width:1.38,lives:3,exit:[0,10]},
-  {name:'Vägen vid åkern',bands:[2,2],rate:2.55,cars:2,width:1.48,lives:3,exit:[0,10]},
-  {name:'Kvällstrafiken',bands:[2,3],rate:3.05,cars:3,width:1.43,lives:3,exit:[0,10]},
-  {name:'Den stora vägen',bands:[3,3,2],rate:3.65,cars:3,width:1.51,lives:2,exit:[6,9]},
-  {name:'Sista luckan',bands:[5,4],rate:4.25,cars:3,width:1.61,lives:2,exit:[1,3]}
+  {name:'Skogsvägen',bands:[2],rate:1.8,cars:2,width:1.38,lives:3,exit:[0,10]},
+  {name:'Vägen vid åkern',bands:[4],rate:2.23,cars:2,width:1.48,lives:3,exit:[0,10]},
+  {name:'Kvällstrafiken',bands:[2,3],rate:2.74,cars:3,width:1.43,lives:3,exit:[0,10]},
+  {name:'Den stora vägen',bands:[4,4],rate:3.14,cars:3,width:1.51,lives:2,exit:[6,9]},
+  {name:'Sista luckan',bands:[5,4],rate:3.5,cars:3,width:1.61,lives:2,exit:[1,3]}
  ];
  function roadPlan(level){
   const spec=roadLevels[level],lanes=[], track=14;
   let row=1;
   spec.bands.forEach((count,j)=>{
    for(let k=0;k<count;k++,row++){
-    const velocity=(row%2?-1:1)*(spec.rate+.12*((row*7)%5));
+    const velocity=(row%2?-1:1)*(spec.rate+.09*((row*7)%5));
     const cars=Array.from({length:spec.cars},(_,i)=>({offset:(row*2.37 + i*track/spec.cars+(i===1&&level>=3?.59:0))%track,v:velocity}));
     lanes[row]={width:spec.width,cars};
    }
@@ -78,47 +78,76 @@
    if(h<=0)finish(d>=goal,'Du nådde '+d.toFixed(1)+' m. '+(d<goal?'Prova en hög kotte och öppna vingen i medvind.':'Ett långsamt fall i medvind ger lång spridning.'))
   })
  }
+  // Aerial road scene. Vehicle body width follows the collision model.
+ function carArt(i,j){
+  const [body,light,dark]=[['#ce4d37','#ff9e67','#80352d'],['#308598','#81d4d7','#164e68'],['#e8a439','#ffe399','#a75a27'],['#678f63','#a0c98a','#385743'],['#eae8db','#fff','#8e9baa'],['#896697','#c4a3d0','#594563']][(i*5+j*3+level)%6],wagon=(i+j)%3===0;
+  return '<svg viewBox="0 0 160 74" preserveAspectRatio="none" aria-hidden="true">'+
+   '<g fill="#1a2228"><rect x="21" y="3" width="26" height="68" rx="4"/><rect x="116" y="3" width="26" height="68" rx="4"/></g>'+
+   '<path fill="'+dark+'" stroke="#1f2a32" stroke-width="2" d="M3 17Q6 6 20 5H124Q155 6 158 24V50Q155 70 124 69H20Q3 69 3 57Z"/>'+
+   '<path fill="'+body+'" d="M6 18Q9 8 23 8H129Q154 10 155 26V49Q152 65 129 66H20Q6 65 6 56Z"/>'+
+   '<path fill="none" stroke="'+light+'" stroke-width="3" opacity=".85" d="M9 20Q9 10 26 10H127Q149 11 153 25"/>'+
+   '<path fill="#132c3a" d="M'+(wagon?14:25)+' 15Q67 8 106 14Q117 17 119 37Q118 55 106 60Q73 65 '+(wagon?14:25)+' 59Q18 39 '+(wagon?14:25)+' 15Z"/>'+
+   '<path fill="#36617a" d="M94 15L106 17Q123 36 106 57L94 59Q100 38 94 15Z"/><path fill="#a9d5dd" opacity=".74" d="M96 20L107 17L114 31L98 38ZM97 42L115 34V40L97 49Z"/>'+
+   '<rect x="'+(wagon?32:43)+'" y="16" width="'+(wagon?62:51)+'" height="42" rx="7" fill="'+body+'" stroke="'+dark+'" stroke-width="2"/>'+
+   '<path fill="none" stroke="'+light+'" stroke-width="2" stroke-linecap="round" d="M46 19H88M120 20L143 22M120 54L143 52"/>'+
+   (wagon?'<path stroke="#2b3b44" stroke-width="3" d="M34 18H92M34 56H92"/><path stroke="#c7d6da" stroke-width="3" d="M43 15V59M80 15V59"/>':'<path fill="#accdd7" opacity=".62" d="M28 19L41 26V38L26 32Z"/>')+
+   '<path stroke="'+dark+'" stroke-width="6" stroke-linecap="round" d="M96 11L93 4M96 63L93 70"/><path stroke="#fff8c8" stroke-width="5" stroke-linecap="round" d="M146 17L152 25M146 57L152 49"/><path stroke="#ff5854" stroke-width="6" stroke-linecap="round" d="M8 16V25M8 50V58"/><path stroke="#e7e8de" stroke-width="3" d="M5 32V43M156 32V43"/></svg>'
+ }
+ function brook(upper){
+  const repeat=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
+  const surface=repeat(52,k=>{const a=(k*173+17)%1000,b=7+(k*31)%86;return '<path stroke="'+(k%3?'#bcf6f5':'#052d47')+'" stroke-width="'+(1+k%2)+'" opacity=".42" stroke-linecap="round" fill="none" d="M'+a+' '+b+'q12 -4 24 0t24 0"/>'});
+  const bank=repeat(26,i=>'<g transform="translate('+i*41+' '+(98-(i*7)%8)+')"><ellipse rx="32" ry="'+(14+i%4)+'" fill="#5e7a7d"/><ellipse cy="-5" rx="30" ry="'+(11+i%5)+'" fill="#eef9fd"/><ellipse cx="-7" cy="-9" rx="13" ry="3" fill="#fff"/></g>');
+  const reeds=repeat(14,i=>'<g transform="translate('+((i*307+71)%1000)+' 84) scale('+(0.55+.16*(i%3))+')"><path stroke="#8a6036" stroke-width="3" fill="none" d="M-9 4L-14 -16M-6 3L2 -30M-1 4L11 -17M4 4L24 -11"/><path stroke="#e1b35d" stroke-width="4" d="M-14 -15L-16 -21M2 -26L4 -33M11 -17L15 -22"/></g>');
+  return '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'+surface+'<g '+(upper?'':'transform="translate(0 100) scale(1 -1)"')+'>'+bank+reeds+'</g></svg>'
+ }
+ const otterArt='<svg viewBox="0 0 88 108" aria-hidden="true"><g stroke="#321f19" stroke-width="2.7" fill="#76442d" stroke-linejoin="round">'+
+ '<path d="M31 48Q4 41 9 30Q14 26 19 33L38 33M57 48Q84 41 79 30Q73 25 69 33L50 33M36 66Q30 83 22 78Q17 74 26 63M51 65Q58 84 65 78Q68 70 61 61"/>'+
+ '<path d="M31 28C22 40 19 68 32 76C38 81 48 88 40 96Q35 102 27 104Q64 108 55 78C75 60 62 38 58 28Z" fill="#885037"/><ellipse cx="44" cy="55" rx="12" ry="16" fill="#c27f48" stroke="none"/>'+
+ '<circle cx="20" cy="15" r="8"/><circle cx="68" cy="15" r="8"/><path fill="#955837" d="M14 29Q15 4 44 4T74 29Q71 47 44 45T14 29Z"/></g>'+
+ '<path fill="#f5d39d" d="M19 30Q28 30 33 25Q44 20 55 25Q60 30 69 30Q57 53 31 41Q21 37 19 30Z"/><g fill="#201e20"><circle cx="29" cy="21" r="4"/><circle cx="59" cy="21" r="4"/><path d="M36 26Q44 21 52 26Q44 37 36 26"/></g><path fill="none" stroke="#442f23" stroke-width="2" d="M44 30V33Q39 39 35 34M44 33Q48 39 53 34"/><g fill="#fff"><circle cx="30" cy="20" r="1.55"/><circle cx="60" cy="20" r="1.55"/></g><path fill="none" stroke-linecap="round" stroke="#fff8de" stroke-width="1.8" d="M30 30L4 25M29 33L2 35M30 36L10 42M58 30L84 25M59 33L86 35M58 36L78 42"/></svg>';
  function river(){
   const plan=roadPlan(level),{top,spec,lanes}=plan,rows=[];
-  let x=5,y=0,t=0,hits=0,credit=0,lastMove=-10,started=false;
+  let x=5,y=0,t=0,hits=0,credit=0,lastMove=-10,paused=false;
+  dlg.dataset.mode='river';
   $('#jround').textContent+=' · '+spec.name;
-  $('aside p').textContent='Nå bäcken högst upp. Flytta ett steg med piltangenterna, WASD eller knapparna. Vänta på gräsremsan och läs av luckorna mellan bilarna.'+(level>=3?' Sikta på den ljusa strandöppningen.':'');
+  $('aside p').textContent='Nå bäcken högst upp. Använd piltangenterna, WASD eller knapparna. Titta efter en lucka innan du lämnar stranden.'+(spec.bands.length>1?' Du kan stanna på gräset.':'')+(level>=3?' Sikta på den ljusa öppningen.':'');
   scene('<div class="road"></div>');const road=$('.road');
   stage.tabIndex=0;stage.setAttribute('aria-label','Utterspelets bana. Använd piltangenterna eller WASD.');
   for(let i=0;i<=top;i++){
    const row=document.createElement('div');road.append(row);row.style.bottom=(i*100/(top+1))+'%';row.style.height=(100/(top+1))+'%';
    if(i===0||i===top){
-    row.className='creek';
-    if(i===top&&level>=3){const gap=document.createElement('span');gap.textContent='MÅL';gap.style.cssText='position:absolute;display:grid;place-items:center;top:0;height:100%;background:#c2ecdb;color:#173932;font-weight:800;letter-spacing:.06em;left:'+spec.exit[0]/11*100+'%;width:'+(spec.exit[1]-spec.exit[0]+1)/11*100+'%';row.append(gap)}
+    row.className='creek'+(i===top?' upper':'');row.innerHTML=brook(i===top);
+    if(i===top){const gap=document.createElement('span');gap.innerHTML='<b>↑ MÅL</b>';gap.className=level>=3?'narrow':'wide';gap.style.cssText='left:'+spec.exit[0]/11*100+'%;width:'+(spec.exit[1]-spec.exit[0]+1)/11*100+'%';row.append(gap)}
     continue
    }
-   if(!lanes[i]){row.className='bank';continue}
-   row.className='lane';
-   lanes[i].cars.forEach((vehicle,j)=>{const car=document.createElement('i');row.append(car);car.style.width=lanes[i].width/11*100+'%';car.style.backgroundColor=['#aa4939','#f2c163','#48849a'][(i+j)%3];rows.push({car,vehicle})})
+   if(!lanes[i]){row.className='bank';row.innerHTML='<svg viewBox="0 0 1000 70" preserveAspectRatio="none" aria-hidden="true">'+Array.from({length:84},(_,j)=>'<path d="M'+(j*179%1000)+' '+(15+j*7%49)+'l-4-8 6 6 2-11 1 10 7-7-4 10Z" fill="'+['#416441','#86a566','#bfbd7f'][j%3]+'" opacity=".7"/>').join('')+'</svg>';continue}
+   row.className='lane';row.innerHTML='<span>'+(lanes[i].cars[0].v>0?'›':'‹')+'</span>';
+   lanes[i].cars.forEach((vehicle,j)=>{const car=document.createElement('i');row.append(car);car.style.width=lanes[i].width/11*100+'%';car.innerHTML=carArt(i,j);rows.push({car,vehicle})})
   }
-  let ot=document.createElement('div');ot.className='ot';ot.innerHTML='<svg viewBox="0 0 64 82" height="100%" width="100%" aria-hidden="true"><g fill="#764329" stroke="#432b23" stroke-width="2.3"><path d="M22 25Q10 10 8 20L16 35L12 55L19 56L25 50Q40 63 18 79Q44 75 40 52L52 57L48 33Q63 12 51 17L43 24Q32 15 22 25Z"/><ellipse cx="32" cy="18" rx="18" ry="15"/><circle cx="15" cy="19" r="4"/><circle cx="49" cy="19" r="4"/></g><path d="M24 36Q19 47 33 50Q43 47 40 32" fill="#935937"/><g fill="#261e1e"><ellipse cx="32" cy="10" rx="10" ry="6" fill="#edce99"/><ellipse cx="32" cy="6" rx="5" ry="3"/><circle cx="23" cy="15" r="3"/><circle cx="41" cy="15" r="3"/></g><path d="M26 9L9 4M26 11L8 10M38 9L55 4M38 11L56 10" stroke="#f6eada" fill="none"/></svg>';road.append(ot);
+  let ot=document.createElement('div');ot.className='ot';ot.innerHTML=otterArt;road.append(ot);
   ot.style.height=94/(top+1)+'%';
   function place(){ot.style.left=(x+.5)*100/11+'%';ot.style.bottom=(y+.5)*100/(top+1)+'%'}
   function draw(){
    place();for(const {car,vehicle} of rows){car.style.left=carX(vehicle,t)/11*100+'%';car.style.transform=vehicle.v>0?'':'scaleX(-1)'}
   }
   function crash(){
-   hits++;x=5;y=0;lastMove=t;place();
-   if(hits>=spec.lives){finish(false,'Följ en lucka och använd gräsremsan. Du får försöka igen på samma bana.');return true}
+   hits++;x=5;y=0;lastMove=t;place();ot.animate?.([{opacity:.22},{opacity:1}],{duration:225,iterations:2});
+   if(hits>=spec.lives){finish(false,'Prova samma bana igen. Följ en lucka med blicken innan du går ut på vägen.');return true}
    message('Tillbaka vid bäcken. '+(spec.lives-hits)+' liv kvar.');return false
   }
   act=k=>{
-   if(!directions[k]||t-lastMove<10)return;
-   started=true;const priorY=y;[x,y]=roadStep(plan,x,y,k);lastMove=t;
+   if(paused||!directions[k]||t-lastMove<10)return;
+   const priorY=y;[x,y]=roadStep(plan,x,y,k);lastMove=t;
    if(k==='↑'&&priorY===top-1&&y===priorY&&level>=3)message('Gå i sidled till den ljusa strandöppningen.');
    if(isExit(plan,x,y)){draw();finish(true,level+1===levelCount()?'Framme! En strandremsa under en bro kan låta en utter följa vattnet förbi vägen.':'Framme vid nästa bäck!');return}
    if(collides(plan,x,y,t)&&crash())return;draw()
   };
   for(const k of ['↑','←','↓','→'])button(k,()=>act?.(k)).setAttribute('aria-label',({'↑':'Framåt','↓':'Backa','←':'Vänster','→':'Höger'})[k]);
-  pad.classList.add('arrows');dispose=()=>{pad.classList.remove('arrows');stage.removeAttribute('tabindex');stage.removeAttribute('aria-label')};
-  message(spec.lives+' liv · Starta med en pil eller en knapp.');
+  const pause=button('Pausa',()=>{paused=!paused;pause.textContent=paused?'Fortsätt':'Pausa';stage.classList.toggle('resting',paused);message((spec.lives-hits)+' liv kvar. '+(paused?'Trafiken är pausad.':'Se upp för bilarna.'))});pause.className='roadPause';
+  pad.classList.add('arrows');dispose=()=>{pad.classList.remove('arrows');stage.classList.remove('resting');stage.removeAttribute('tabindex');stage.removeAttribute('aria-label')};
+  message(spec.lives+' liv · Du kan vänta vid bäcken så länge du vill.');
   draw();stage.focus({preventScroll:true});
-  tick(dt=>{if(!started)return;credit+=dt*60;while(credit>=1){credit--;t++;if(collides(plan,x,y,t)&&crash())return}draw()});
+  tick(dt=>{if(paused)return;credit+=dt*60;while(credit>=1){credit--;t++;if(collides(plan,x,y,t)&&crash())return}draw()});
 
  }
  const foods=[

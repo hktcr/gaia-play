@@ -574,7 +574,7 @@ const content=[
  {
   "h": [
    "Följ en lucka med blicken innan du går ut på vägen.",
-   "Vänta på gräset mellan körfälten. Titta åt det håll bilarna kommer från i nästa fil. Om du behöver backa, kontrollera först att rutan bakom dig är fri."
+   "Vänta vid bäcken tills du ser en lucka i de första körfälten. Titta åt det håll bilarna kommer från i nästa fil. Om du behöver backa, kontrollera först att rutan bakom dig är fri."
   ],
   "t": 29.495,
   "s": [

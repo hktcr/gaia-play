@@ -183,7 +183,7 @@
    put(top[2],Math.round(dark?s.spec.cold:s.temp)+' °C');
    put(top[3],'Vind '+(s.wind>0?'→ ':'← ')+Math.abs(s.wind)+' m/s');
    bar.style.width=clamp(s.power,0,100)+'%';
-   put(bottom[0],s.caught+' fångade kryp');
+   put(bottom[0],s.caught===1?'1 fångat kryp':s.caught+' fångade kryp');
    put(bottom[1],dark?'Natt −'+s.anchor.bill:s.hold?'Landar …':s.power>s.spec.night?'Sök en grön måne':'I lä krävs '+(s.spec.night+1));
    put(bottom[2],dark?'Vid gryningen '+Math.max(0,Math.ceil(fromEnergy-s.anchor.bill)):(Math.abs(s.x-500)<86?'Lä':'Vind')+' · −'+s.loss.toFixed(1).replace('.',',')+'/s');
    if(mode!=='play')return;
