@@ -119,11 +119,25 @@
   }else s.hold=0;
   if(s.hold>=.9||s.t>=s.spec.light)return here?'land':'late';
  }
+ const meter=(key,label)=>'<div class="gcMeter"><span></span><div role="meter" aria-label="'+label+'" aria-valuemin="0" aria-valuemax="100" class="gcTrack"><i class="gc'+key+'"></i>'+(key==='Bar'?'<b class="gcMark"></b>':'')+'</div></div>';
  const css=`
  #journey section.goldcrest47{container-type:size;background:#163648;color:#fff;overflow:hidden;isolation:isolate;display:grid;grid-template-rows:auto minmax(0,1fr) auto;font:650 clamp(14px,min(2.1cqw,3.4cqh),22px)/1.2 system-ui;font-variant-numeric:tabular-nums}
  .goldcrest47 .gcTop,.goldcrest47 .gcBottom{display:flex;align-items:center;justify-content:space-between;gap:.4em;padding:.58em .88em;white-space:nowrap;background:linear-gradient(100deg,#123744,#205359)}
- .goldcrest47 .gcTop{position:relative;padding-bottom:.76em}
- .goldcrest47 .gcBar{height:.24em;background:#ffda78;position:absolute;bottom:0;left:0;box-shadow:0 0 .4em #ffd78985}
+ .goldcrest47 .gcTop{display:grid;grid-template-columns:1.2fr .96fr 1fr;font-size:clamp(13px,2.1cqw,19px);gap:1.1em;padding:.5em .85em .6em}
+ .goldcrest47 .gcTrack{position:relative;margin-top:.34em;height:.62em;border-radius:9px;background:#031e28;box-shadow:0 0 0 1px #ffffff35}
+ .goldcrest47 .gcTrack i{display:block;height:100%;border-radius:inherit;background:#ffcf64}
+ .goldcrest47 .gcTrack .gcEnough{background:#72edb3}
+ .goldcrest47 .gcTrack .gcLight{background:#a3daff}
+ .goldcrest47 .gcTrack .gcHurry{background:#ff9b68}
+ .goldcrest47 .gcTrack .gcDraft{background:#ffa57a}
+ .goldcrest47 .gcMark{position:absolute;top:-.16em;height:.94em;width:3px;transform:translateX(-50%);background:#fff;border-radius:2px;box-shadow:0 0 0 1px #132e46}
+ .goldcrest47 .gcBottom{gap:.4em;flex-wrap:wrap;justify-content:space-evenly}
+ #journey .jbody:has(.goldcrest47) aside{gap:8px}
+ #journey .jbody:has(.goldcrest47) aside p{line-height:1.38}
+ #journey .jbody:has(.goldcrest47) output{padding:10px}
+ @media(max-height:690px){#journey .jbody:has(.goldcrest47) aside{font-size:15px}}
+ @container (max-width:535px){.goldcrest47 .gcTop{grid-template-columns:1.24fr .98fr 1fr;gap:.62em;white-space:normal}.goldcrest47 .gcMeter{display:flex;flex-direction:column;justify-content:space-between;height:100%}}
+
  .goldcrest47 .gcBottom{font-size:.9em}.goldcrest47 .gcBottom b{color:#ffe599}
  .goldcrest47 .gcField{position:relative;overflow:hidden;touch-action:none;user-select:none;-webkit-user-select:none;cursor:crosshair}
  .goldcrest47 .gcField *{pointer-events:none}
@@ -156,8 +170,8 @@
  `;
  window.Goldcrest47=function({stage,pad,message,finish,aside,button,dialog}){
   stage.className='goldcrest47';stage.style.backgroundImage='none';
-  stage.innerHTML='<style>'+css+'</style><div class="gcTop"><span></span><span></span><span></span><span></span><i class="gcBar"></i></div><div class="gcField" aria-label="Flyg genom småkrypen. Landa vid en grön måne.">'+sky()+'<div class="gcDim"></div><div class="gcWind"></div><div class="gcTargets"></div><i class="gcBeacon" hidden></i><div class="gcBird" aria-hidden="true">'+bird+'<b class="gcLand"></b></div><div class="gcState"></div></div><div class="gcBottom"><span></span><b></b><span></span></div>';
-  const get=q=>stage.querySelector('.gc'+q),round=dialog.querySelector('#jround'),field=get('Field'),targets=get('Targets'),body=get('Bird'),wing=body.querySelector('svg'),bar=get('Bar'),banner=get('State'),wind=get('Wind'),dim=get('Dim'),beacon=get('Beacon'),land=get('Land'),top=get('Top').children,bottom=get('Bottom').children;
+  stage.innerHTML='<style>'+css+'</style><div class="gcTop">'+meter('Bar','Energi')+meter('Light','Återstående tid')+meter('Draft','Vindens påverkan')+'</div><div class="gcField" aria-label="Flyg genom småkrypen. Landa vid en grön måne.">'+sky()+'<div class="gcDim"></div><div class="gcWind"></div><div class="gcTargets"></div><i class="gcBeacon" hidden></i><div class="gcBird" aria-hidden="true">'+bird+'<b class="gcLand"></b></div><div class="gcState"></div></div><div class="gcBottom"><span></span><b></b><span></span></div>';
+  const get=q=>stage.querySelector('.gc'+q),round=dialog.querySelector('#jround'),field=get('Field'),targets=get('Targets'),body=get('Bird'),wing=body.querySelector('svg'),bar=get('Bar'),banner=get('State'),wind=get('Wind'),dim=get('Dim'),beacon=get('Beacon'),land=get('Land'),top=get('Top').querySelectorAll("span"),light=get("Light"),draft=get("Draft"),mark=get("Mark"),bottom=get('Bottom').children;
   let day=0,dawn=34,s,mode='ready',raf=0,stamp=null,closed=false,gust,tag='',prior,nightTime,fromEnergy,pauseBtn,aim,pointer;
   const keys={right:false,left:false,up:false,down:false};
   const clear=()=>{for(const k of Object.keys(keys))keys[k]=false;aim=pointer=null;beacon.hidden=true};
@@ -165,6 +179,12 @@
   const place=(el,p)=>{el.style.left=p.x/10+'%';el.style.top=p.y/6+'%'};
   const make=(type,html,p)=>{const el=document.createElement('div');el.className='gc'+type;el.innerHTML=html;place(el,p);targets.append(el);return el};
   const put=(el,txt)=>{if(el.textContent!==txt)el.textContent=txt};
+  function setMeter(el,percent,hint){
+   const n=clamp(percent,0,100),track=el.parentElement;
+   el.style.width=n+'%';
+   if(track.getAttribute('aria-valuenow')!==String(Math.round(n)))track.setAttribute('aria-valuenow',String(Math.round(n)));
+   if(track.getAttribute('aria-valuetext')!==hint)track.setAttribute('aria-valuetext',hint);
+  }
   function render(){
    const dark=mode==='night'||mode==='won'||(mode==='pause'&&prior==='night');
    if(gust!==s.wind){
@@ -178,18 +198,29 @@
    land.style.transform='scaleX('+Math.min(1,s.hold/.9)+')';
    for(const f of s.food){f.el.hidden=dark||f.delay>0;if(!f.el.hidden)place(f.el,f)}
    for(const p of s.sites)p.el.classList.toggle('gcOpen',s.power>p.bill&&!dark);
-   put(top[0],'Energi '+Math.ceil(s.power));
-   put(top[1],dark?'Natt':(s.t>s.spec.light*.58?'Kväll':'Dag')+' · '+Math.ceil(s.spec.light-s.t)+' s');
-   put(top[2],Math.round(dark?s.spec.cold:s.temp)+' °C');
-   put(top[3],'Vind '+(s.wind>0?'→ ':'← ')+Math.abs(s.wind)+' m/s');
-   bar.style.width=clamp(s.power,0,100)+'%';
-   put(bottom[0],s.caught===1?'1 fångat kryp':s.caught+' fångade kryp');
-   put(bottom[1],dark?'Natt −'+s.anchor.bill:s.hold?'Landar …':s.power>s.spec.night?'Sök en grön måne':'I lä krävs '+(s.spec.night+1));
-   put(bottom[2],dark?'Vid gryningen '+Math.max(0,Math.ceil(fromEnergy-s.anchor.bill)):(Math.abs(s.x-500)<86?'Lä':'Vind')+' · −'+s.loss.toFixed(1).replace('.',',')+'/s');
+   const need=(dark?s.anchor.bill:s.spec.night)+1,left=Math.ceil(s.spec.light-s.t);
+   const extra=dark?s.anchor.bill-s.spec.night:Math.abs(s.push)*.63;
+   const exposure=dark?extra/20:extra/(6*1.46*.63);
+   const rate=n=>n.toFixed(1).replace('.',',');
+   const phase=dark?(mode==='won'?'Gryning':'Natt kvar'):'Ljus kvar '+left+' s';
+   const air=dark?(extra?'Vind +'+extra:'I lä'):extra<.05?'I lä':'Vind −'+rate(extra)+'/s';
+   const power=Math.ceil(s.power);
+   put(top[0],'Energi '+power+(dark?' / 100':' · Mål '+need));
+   put(top[1],phase);
+   put(top[2],air);
+   mark.style.left=need+'%';mark.hidden=dark;
+   bar.classList.toggle('gcEnough',!dark&&power>=need);
+   light.classList.toggle('gcHurry',!dark&&left<=6);
+   setMeter(bar,s.power,power+' av 100'+(dark?'':'. Minst '+need+' för natten i lä.'));
+   setMeter(light,100*(dark?1-nightTime/1.8:1-s.t/s.spec.light),phase);
+   setMeter(draft,100*exposure,dark?extra+' extra under natten':rate(extra)+' extra energi per sekund');
+   put(bottom[0],Math.round(dark?s.spec.cold:s.temp)+' °C · '+(s.wind>0?'→ ':'← ')+Math.abs(s.wind)+' m/s');
+   put(bottom[1],dark?'Natt −'+s.anchor.bill:s.hold?'Landar …':s.power>s.spec.night?'Till en grön måne':'Kryp '+s.caught+' · Ät fler');
+   put(bottom[2],dark?'Gryning '+Math.max(0,Math.ceil(fromEnergy-s.anchor.bill)):'Totalt −'+rate(s.loss)+'/s');
    if(mode!=='play')return;
    const status=s.anchor&&s.power>s.anchor.bill?'stop':s.power>s.spec.night?'land':s.t>s.spec.light*.65?'dusk':'eat';
    if(tag!==status){
-    tag=status;message(({stop:'Släpp tangenterna och stanna vid månen tills stapeln är fylld.',land:'Nu kan du sova. Flyg till en grön måne med en bock. Vid stammen går det åt minst energi.',dusk:'Snart mörkt! Sikta på krypen nära stammen och håll koll på tiden.',eat:'Fånga kryp i farten. Vid stammen är det lä. Längre ut tappar du mer energi när det blåser.'})[tag]);
+    tag=status;message(({stop:'Stanna vid månen. Släpp pilarna och vänta tills strecket under fågeln är fyllt.',land:'Nu kan du sova. Flyg till en grön måne med en bock. Vid stammen går det åt minst energi.',dusk:'Snart mörkt! Sikta på krypen nära stammen och håll koll på tiden.',eat:'Den orange stapeln visar hur mycket extra energi vinden tar varje sekund. Nära stammen är det lä.'})[tag]);
    }
   }
   function prepare(){
@@ -198,15 +229,15 @@
    targets.replaceChildren();banner.textContent='';pad.replaceChildren();
    for(const p of s.sites)p.el=make('Roost',moon+p.bill,p);
    for(const f of s.food)f.el=make('Midge',bug,f);
-   aside.textContent='Klara fem nätter. Håll ner piltangenterna eller dra över granen för att flyga. Fånga de lysande småkrypen. Varje kryp ger upp till 10 energi.';
+   aside.textContent='Överlev fem nätter. Flyg med pilarna eller klicka i granen. Fånga lysande kryp tills energin når det vita strecket. Varje kryp ger upp till 10 energi.';
    button('Starta dygn '+(day+1),start);
-   message('Siffran vid månen visar vad natten kostar. När månen blir grön kan du landa där. Stanna en sekund innan det blir mörkt.');
+   message('Landa vid en grön måne före mörkret. Stanna där en sekund. Siffran är nattens kostnad. Vid stammen är det lä och energin räcker längst.');
    render();
   }
   function start(){
    if(closed||mode!=='ready')return;
    mode='play';field.classList.remove('gcRest');body.classList.add('gcFlap');pad.replaceChildren();
-   aside.textContent='Flyg med pilar, WASD eller tryck dit du vill flyga. Varje kryp ger upp till 10 energi. Stanna vid en grön måne i en sekund före mörkret.';
+   aside.textContent='Fånga kryp och landa vid en grön måne innan ljuset tar slut. Stanna där en sekund. Det vita strecket visar hur mycket energi du behöver vid stammen.';
    pauseBtn=button('Pausa',pause);render();raf=requestAnimationFrame(frame);
   }
   function pause(){

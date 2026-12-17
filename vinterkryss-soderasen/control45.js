@@ -7,7 +7,7 @@ if(tryout&&['46','47','48','49'].includes(new URLSearchParams(location.search).g
   log.setAttribute("style","position:fixed;inset:5%;background:#f7f6ef;padding:28px;z-index:10000;overflow:auto;font:18px/1.6 system-ui;color:#124849;border-radius:19px;box-shadow:0 0 0 120vh #0e3236dd");
   document.body.append(log);
   const line=s=>{let p=document.createElement("div");p.textContent=s;log.append(p)};
-  line("Vinterspår på Söderåsen · Kontroll 49b");
+  line("Vinterspår på Söderåsen · Kontroll 49c");
   addEventListener("error",e=>{if(e.message)errors.push(e.message)});
   const check=(v,s)=>{if(!v)errors.push(s)};
   let count=0,maths=0,games=0,hints=0,images=0,decoded=0;
@@ -99,6 +99,6 @@ if(tryout&&['46','47','48','49'].includes(new URLSearchParams(location.search).g
    line(decoded+' uppläsningar och '+images+' bilder avkodade. Fyra musikstycken och prasselljud testade.');
   }catch(e){errors.push(e.message)}
   line(errors.length?'Avvikelser '+errors.length:'Alla kontroller godkända');errors.forEach(line);
-  const link=document.createElement('a');link.href='./?v=49b';link.textContent='Öppna krysset';log.append(link)
+  const link=document.createElement('a');link.href='./?v=49c';link.textContent='Öppna krysset';log.append(link)
  })()
 }

@@ -100,11 +100,25 @@
   const reeds=repeat(14,i=>'<g transform="translate('+((i*307+71)%1000)+' 84) scale('+(0.55+.16*(i%3))+')"><path stroke="#8a6036" stroke-width="3" fill="none" d="M-9 4L-14 -16M-6 3L2 -30M-1 4L11 -17M4 4L24 -11"/><path stroke="#e1b35d" stroke-width="4" d="M-14 -15L-16 -21M2 -26L4 -33M11 -17L15 -22"/></g>');
   return '<svg viewBox="0 0 1000 100" preserveAspectRatio="none" aria-hidden="true">'+surface+'<g '+(upper?'':'transform="translate(0 100) scale(1 -1)"')+'>'+bank+reeds+'</g></svg>'
  }
- const otterArt='<svg viewBox="0 0 88 108" aria-hidden="true"><g stroke="#321f19" stroke-width="2.7" fill="#76442d" stroke-linejoin="round">'+
- '<path d="M31 48Q4 41 9 30Q14 26 19 33L38 33M57 48Q84 41 79 30Q73 25 69 33L50 33M36 66Q30 83 22 78Q17 74 26 63M51 65Q58 84 65 78Q68 70 61 61"/>'+
- '<path d="M31 28C22 40 19 68 32 76C38 81 48 88 40 96Q35 102 27 104Q64 108 55 78C75 60 62 38 58 28Z" fill="#885037"/><ellipse cx="44" cy="55" rx="12" ry="16" fill="#c27f48" stroke="none"/>'+
- '<circle cx="20" cy="15" r="8"/><circle cx="68" cy="15" r="8"/><path fill="#955837" d="M14 29Q15 4 44 4T74 29Q71 47 44 45T14 29Z"/></g>'+
- '<path fill="#f5d39d" d="M19 30Q28 30 33 25Q44 20 55 25Q60 30 69 30Q57 53 31 41Q21 37 19 30Z"/><g fill="#201e20"><circle cx="29" cy="21" r="4"/><circle cx="59" cy="21" r="4"/><path d="M36 26Q44 21 52 26Q44 37 36 26"/></g><path fill="none" stroke="#442f23" stroke-width="2" d="M44 30V33Q39 39 35 34M44 33Q48 39 53 34"/><g fill="#fff"><circle cx="30" cy="20" r="1.55"/><circle cx="60" cy="20" r="1.55"/></g><path fill="none" stroke-linecap="round" stroke="#fff8de" stroke-width="1.8" d="M30 30L4 25M29 33L2 35M30 36L10 42M58 30L84 25M59 33L86 35M58 36L78 42"/></svg>';
+ // Seen from above, like the cars. The nose points toward the upper brook.
+ const otterArt=`<svg viewBox="0 0 88 114" aria-hidden="true">
+  <defs>
+   <linearGradient id="ot50fur"><stop stop-color="#512d22"/><stop offset=".28" stop-color="#955534"/><stop offset=".52" stop-color="#b97445"/><stop offset=".8" stop-color="#85432b"/><stop offset="1" stop-color="#46251c"/></linearGradient>
+   <radialGradient id="ot50head" cx="48%" cy="30%" r="72%"><stop stop-color="#dc9760"/><stop offset=".67" stop-color="#a15836"/><stop offset="1" stop-color="#6c3824"/></radialGradient>
+  </defs>
+  <g stroke="#351e18" stroke-width="2.6" stroke-linejoin="round" fill="#74412c">
+   <path d="M32 42Q17 33 13 31C8 30 6 34 8 38L11 39Q11 45 27 52M54 42Q69 34 75 32C81 31 83 35 80 39L77 40Q76 47 62 52"/>
+   <path d="M32 59Q14 70 18 81Q23 86 32 73M57 58Q73 71 70 79Q65 84 56 73"/>
+   <path fill="url(#ot50fur)" d="M30 25C29 42 20 49 25 66C29 79 49 80 47 92Q46 103 24 108Q19 111 27 112C50 113 65 99 58 81C55 75 68 67 64 51Q58 35 58 25Z"/>
+   <path fill="none" stroke="#efb67d" stroke-opacity=".53" stroke-linecap="round" stroke-width="3.5" d="M35 39Q21 66 42 74Q57 80 54 94"/>
+   <path fill="url(#ot50head)" d="M22 25Q21 17 32 11Q34 4 44 4Q54 3 56 11Q67 17 66 25C65 38 24 38 22 25Z"/>
+   <path d="M27 25C13 21 18 37 29 32M61 25C75 21 70 37 59 32" fill="#76432e"/>
+  </g>
+  <path fill="#ffe1a7" d="M31 13Q34 3 44 4Q54 3 57 13Q54 19 44 14Q34 19 31 13"/>
+  <g fill="#211717"><path d="M36 6Q36 0 44 1Q52 0 52 6Q44 14 36 6"/><circle cx="31" cy="19" r="3.8"/><circle cx="57" cy="19" r="3.8"/></g>
+  <g fill="#fff"><ellipse cx="42" cy="4" rx="3" ry="1.3"/><circle cx="30" cy="18" r="1.45"/><circle cx="56" cy="18" r="1.45"/></g>
+  <path fill="none" stroke-linecap="round" stroke="#fff6da" stroke-width="1.8" d="M35 10L13 5M34 12L9 12M31 14L10 19M53 10L75 5M54 12L79 12M57 14L78 19"/>
+ </svg>`;
  function river(){
   const plan=roadPlan(level),{top,spec,lanes}=plan,rows=[];
   let x=5,y=0,t=0,hits=0,credit=0,lastMove=-10,paused=false;

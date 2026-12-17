@@ -89,14 +89,23 @@ window.Hedgehog47=function({stage,pad,aside,dialog,level,button,finish,message})
  function showMoves(){
   busy=false;mode='choose';clear();dieValue=Number(rolls[s.t]);dieLine(dieValue);
   targets=m.options(s,dieValue);
-  aside.textContent='Tryck på en markerad ruta eller välj här. Du stannar alltid vid ett utropstecken och vid boet.';
+  const stop=m.goal(s),limit=stop-s.p<dieValue+1,where=stop===end?'boet':'väderrutan';
+  const choices=targets.map(mv=>mv.steps);
+  const list=choices.length===3?choices[0]+', '+choices[1]+' eller '+choices[2]:choices.join(' eller ');
+  aside.textContent=limit
+    ? (choices.length===1?'Gå '+list+' steg. ':'Välj '+list+' steg. ')+'Du kommer högst till '+where+' på ruta '+stop+'.'
+    : 'Välj '+list+' steg. Du får ändra slaget med ett steg. Tryck på en markerad ruta.';
+  pad.querySelector('.h49die').setAttribute('role','status');
   for(const [idx,mv] of targets.entries()){
    const {p,kind,steps}=mv,[x,y]=art.points[p];
    const b=action('Ruta '+p+' · '+labels[kind],()=>walk(mv),'h49go');b.dataset.destination=p;
-   b.innerHTML='<span><b>'+p+'</b> '+labels[kind]+'</span><small>−'+steps+' energi</small>';
-   b.setAttribute('aria-label','Ruta '+p+', '+labels[kind]+', '+steps+' steg. Kostar '+steps+' energi.');
+   const exact=steps===dieValue;
+   b.classList.toggle('h50exact',exact);b.dataset.steps=steps;
+   b.innerHTML='<span><b>'+steps+' steg</b> '+labels[kind]+'</span><small>Ruta '+p+' · −'+steps+' energi</small>';
+   b.setAttribute('aria-label',steps+' steg'+(exact?', enligt slaget':'')+'. Ruta '+p+', '+labels[kind]+'. Kostar '+steps+' energi.');
    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
    g.innerHTML='<circle cx="'+x+'" cy="'+y+'" r="38" fill="transparent" stroke="#172f34" stroke-width="10"/><circle cx="'+x+'" cy="'+y+'" r="38" stroke="#ffdc57" stroke-width="6" fill="transparent"/>';
+   if(exact)g.lastElementChild.setAttribute('stroke','#78f6dc');
    g.onclick=()=>b.click();halos.append(g);
    b.onmouseenter=b.onfocus=()=>g.classList.add('lit');b.onmouseleave=b.onblur=()=>g.classList.remove('lit')
   }
@@ -156,7 +165,7 @@ window.Hedgehog47=function({stage,pad,aside,dialog,level,button,finish,message})
  const keys=e=>{
   if(cancelled||busy||!dialog.open||e.altKey||e.ctrlKey||e.metaKey||e.repeat)return;
   let b=null;
-  if(mode==='choose'&&/^[1-3]$/.test(e.key))b=pad.querySelectorAll('.h49go')[Number(e.key)-1];
+  if(mode==='choose'&&/^[1-7]$/.test(e.key))b=pad.querySelector('[data-steps="'+e.key+'"]');
   if((e.key===' '||e.key==='Enter')&&mode==='ready'&&!e.target?.closest?.('button'))b=pad.querySelector('.h49roll');
   if(b){e.stopPropagation();e.preventDefault();b.click()}
  };
